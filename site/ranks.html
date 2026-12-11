@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboards · Christmas Clash</title>
+<meta name="theme-color" content="#1a0f2e">
+<link rel="icon" href="assets/icons/icon-192.png">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(assets/fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(assets/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(assets/fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+:root{--plum:#1a0f2e;--plum2:#2a1747;--snow:#f6f1ff;--mute:#c9bde6;--gold:#ffcf4a;--violet:#a43cff;--line:rgba(246,241,255,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(60% 40% at 15% 0,rgba(255,207,74,.18),transparent 70%),radial-gradient(60% 40% at 85% 0,rgba(164,60,255,.25),transparent 70%),var(--plum);color:var(--snow);font:400 17px/1.5 "DM Sans",system-ui,sans-serif;min-height:100vh}
+a{color:var(--gold)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+h1{font:900 clamp(44px,9vw,84px)/.9 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase;font-style:italic;margin:10px 0 6px}
+.back{font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 12px}
+button,select{font:700 16px "DM Sans",system-ui,sans-serif;padding:11px 18px;border-radius:6px;border:1px solid #6a4aa0;background:var(--plum2);color:var(--snow);cursor:pointer}
+button.on{background:var(--gold);color:#241500;border-color:var(--gold)}
+select{min-width:240px;margin-bottom:10px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-size:14px}
+td:first-child{width:48px;color:var(--gold);font-weight:700}
+tr:nth-child(2) td:first-child,tr:nth-child(3) td:first-child{color:#fff}
+.msg{color:var(--mute);padding:18px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <a class="back" href="index.html">&larr; Back to Christmas Clash</a>
+ <h1>Leaderboards</h1>
+ <div class="tabs" id="tabs"></div>
+ <div id="sel"></div>
+ <div id="out" class="msg">Loading...</div>
+</div>
+<script src="config.js"></script>
+<script>
+const CFG=window.CCLASH_CONFIG||{},names=i=>i===0?'Archangel':'Fighter '+String(i+1).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tab='wins',ch='',range='all';
+const rpc=async(fn,a)=>{const r=await fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(a)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+const tabs=[['wins','Top wins'],['mastery','Mastery'],['gauntlet','Gauntlet']];
+function draw(){
+  document.getElementById('tabs').innerHTML=tabs.map(t=>'<button data-t="'+t[0]+'"'+(tab==t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('');
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();load()});
+  document.getElementById('sel').innerHTML=(tab!='mastery'?'<div class="tabs"><button data-r="all"'+(range=='all'?' class="on"':'')+'>All time</button><button data-r="week"'+(range=='week'?' class="on"':'')+'>This week</button></div>'+(range=='week'?'<p class="msg" style="padding:0 0 8px">Resets every Monday (UTC).</p>':''):'')+(tab=='mastery'?'<select id="c" aria-label="Fighter"><option value="">All fighters (total XP)</option>'+Array.from({length:49},(_,i)=>'<option value="'+i+'"'+(ch===String(i)?' selected':'')+'>'+names(i)+'</option>').join('')+'</select>':'');
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=b.dataset.r;draw();load()});
+  const c=document.getElementById('c');if(c)c.onchange=()=>{ch=c.value;load()};
+}
+async function load(){
+  const out=document.getElementById('out');
+  if(!CFG.url||!CFG.key){out.textContent='The leaderboards are not connected yet. The site owner needs to fill in config.js (see SETUP-ONLINE.md).';return}
+  out.textContent='Loading...';
+  try{
+    let rows,cols;
+    if(tab=='wins'){rows=await rpc(range=='week'?'lb_wins_week':'lb_wins',{lim:50});cols=[['Player','username'],['Wins','wins'],['Matches','matches']]}
+    else if(tab=='mastery'){if(ch===''){rows=await rpc('lb_mastery_total',{lim:50});cols=[['Player','username'],['Total XP','total_xp'],['Fighters mastered','mastered']]}else{rows=await rpc('lb_mastery_char',{cid:+ch,lim:50});cols=[['Player','username'],['XP','xp'],['Wins','wins']]}}
+    else{rows=await rpc(range=='week'?'lb_gauntlet_week':'lb_gauntlet',{lim:50});cols=[['Player','username'],['Stages cleared','stage'],['Fighter','char_id']]}
+    out.innerHTML=rows.length?'<table><tr><th>#</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+r.rank+'</td>'+cols.map(c=>'<td>'+esc(c[1]=='char_id'?names(r.char_id):r[c[1]])+'</td>').join('')+'</tr>').join('')+'</table>':'No results yet. Be the first!';
+  }catch(e){out.textContent='Could not load the leaderboard. Please try again in a moment.'}
+}
+draw();load();
+</script>
+</body>
+</html>

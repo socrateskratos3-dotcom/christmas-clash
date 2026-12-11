@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Clash: a 49-fighter Christmas fighting game</title>
+<meta name="description" content="Christmas Clash is a free fighting game with 49 caricature fighters, supers with full-screen cut-ins, tag matches, online 1v1 and mastery skins. Play in your browser or on Android.">
+<meta property="og:title" content="Christmas Clash">
+<meta property="og:description" content="49 fighters. Four skills, a combo and a super each. Play free in your browser or on Android.">
+<meta property="og:image" content="assets/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a0f2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(assets/fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(assets/fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(assets/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(assets/fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+:root{--plum:#1a0f2e;--plum2:#2a1747;--snow:#f6f1ff;--mute:#c9bde6;--gold:#ffcf4a;--violet:#a43cff;--line:rgba(246,241,255,.14);
+ --disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--plum);color:var(--snow);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--disp);font-weight:900;margin:0;line-height:.95;letter-spacing:.005em}
+h2{font-size:clamp(38px,6vw,64px);text-transform:uppercase;font-style:italic}
+.btn{display:inline-block;padding:14px 26px;border-radius:6px;font:800 21px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;background:var(--gold);color:#241500;border:2px solid var(--gold);cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-3px)}
+.btn.ghost{background:transparent;color:var(--snow);border-color:var(--snow)}
+
+/* hero: the versus screen */
+.hero{position:relative;min-height:min(100svh,900px);overflow:hidden;display:grid;justify-items:center;align-content:start;padding:clamp(24px,6vh,64px) 20px 0;
+ background:radial-gradient(55% 70% at 17% 64%,rgba(255,207,74,.36),transparent 70%),radial-gradient(55% 70% at 83% 64%,rgba(164,60,255,.44),transparent 70%),var(--plum)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(104deg,transparent 49.75%,rgba(246,241,255,.8) 50%,transparent 50.25%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash .7s .55s ease-out both}
+.fighter{position:absolute;bottom:0;height:clamp(280px,60vh,600px);width:auto;max-width:48vw;object-fit:contain;filter:drop-shadow(0 0 40px var(--glow))}
+.fritz{left:-5vw;--glow:rgba(255,207,74,.55);animation:inL .8s cubic-bezier(.2,.9,.2,1) both}
+.jin{right:-5vw;--glow:rgba(164,60,255,.65);animation:inR .8s cubic-bezier(.2,.9,.2,1) both}
+.cap{position:absolute;z-index:3;bottom:14px;margin:0;padding:6px 10px;border-radius:4px;background:rgba(26,15,46,.78);font:800 20px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 12px #000}
+.capL{left:20px;color:var(--gold)}.capR{right:20px;color:#d9a8ff}
+.title{position:relative;z-index:2;text-align:center}
+h1{font-size:clamp(66px,13.5vw,184px);text-transform:uppercase;transform:skewX(-7deg);line-height:.82}
+h1 span{display:block;background:linear-gradient(100deg,var(--gold) 0 45%,#fff 50%,var(--violet) 55%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.title p{max-width:30ch;margin:18px auto 22px;padding:6px 14px;border-radius:6px;background:rgba(26,15,46,.6);font-size:clamp(17px,2.2vw,21px);color:var(--snow)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@keyframes inL{from{transform:translateX(-60%);opacity:0}}
+@keyframes inR{from{transform:translateX(60%);opacity:0}}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+
+section{padding:clamp(56px,9vw,104px) 0}
+.sub{max-width:56ch;color:var(--mute);margin:12px 0 0}
+
+/* roster = the select screen */
+.roster{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:30px}
+.tile{position:relative;aspect-ratio:4/5;background:rgba(246,241,255,.05);border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;padding:6px;transition:border-color .15s,background .15s}
+.tile{overflow:hidden}.tile img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
+.tile b{position:absolute;left:0;right:0;bottom:0;padding:3px 2px;background:rgba(26,15,46,.92);font:700 12px/1.2 var(--body);text-align:center;opacity:0;transition:opacity .15s}
+.tile:hover,.tile:focus-visible{border-color:var(--gold);background:rgba(255,207,74,.12)}
+.tile:hover b,.tile:focus-visible b{opacity:1}
+.tile .star{position:absolute;top:2px;right:5px;color:var(--gold);font-size:15px}
+
+/* features */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;margin:34px 0 0}
+.feat div{border-left:4px solid var(--gold);padding-left:16px}
+.feat div:nth-child(even){border-color:var(--violet)}
+.feat dt{font:800 28px/1 var(--disp);text-transform:uppercase;font-style:italic;margin-bottom:6px}
+.feat dd{margin:0;color:var(--mute)}
+
+/* mastery */
+.mastery{background:linear-gradient(180deg,var(--plum2),var(--plum))}
+.m-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.xp{margin:26px 0 8px}
+.bar{height:16px;border-radius:99px;background:rgba(246,241,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--violet))}
+.marks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:6px}
+table{border-collapse:collapse;width:100%;margin-top:18px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+.mastery td:last-child,.mastery th:last-child{text-align:right;font-weight:700;color:var(--gold)}
+th{font-weight:700;color:var(--mute);font-size:14px}
+.duo{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 10px}
+.duo img{height:clamp(180px,22vw,280px);width:auto;max-width:100%;object-fit:contain}
+.duo figure{margin:0;text-align:center}
+.duo figure:last-child:nth-child(odd){grid-column:1/-1}
+.duo img{margin:0 auto;filter:drop-shadow(0 0 28px var(--g))}
+.duo figcaption{font:800 20px/1.1 var(--disp);text-transform:uppercase;margin-top:8px}
+
+/* play */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:34px}
+.cols h3{font-size:34px;text-transform:uppercase;font-style:italic;margin-bottom:10px}
+.cols p,.cols li{color:var(--mute);margin:0 0 10px}
+.cols ol{padding-left:20px;margin:0}
+.cols .btn{margin:6px 8px 0 0}
+.note{font-size:14px}
+#inst{display:none}
+.ctl{margin-top:26px}
+footer{padding:36px 0 52px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+
+@media (max-width:860px){
+ .roster{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .feat,.m-grid,.cols{grid-template-columns:1fr}
+ .m-grid{gap:34px}
+ .fighter{height:clamp(200px,40vh,360px);max-width:46vw}
+ .hero{min-height:min(100svh,780px)}
+ .cap{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.fritz,.jin,.hero::after{animation:none}.btn{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <img class="fighter fritz" src="assets/skins/fritz.webp" alt="Supreme Angel Fritz, a golden angel warrior with a glowing sword">
+ <img class="fighter jin" src="assets/skins/jin.webp" alt="Evil Jin Sam, a muscular gingerbread demon with purple flame wings">
+ <div class="title">
+  <h1><span>Christmas</span><span>Clash</span></h1>
+  <p>49 fighters. Four skills, a secret combo and a super each.</p>
+  <div class="cta"><a class="btn" href="play.html">Play in your browser</a><a class="btn ghost" href="#play">Get the Android app</a></div>
+ </div>
+ <p class="cap capL">Supreme Angel Fritz</p><p class="cap capR">Evil Jin Sam</p>
+</header>
+
+<main>
+<section id="roster"><div class="wrap">
+ <h2>Pick your fighter</h2>
+ <p class="sub">Every fighter has their own stats, their own four skills and their own super. The eight stars have a mastery skin you can unlock.</p>
+ <div class="roster" id="grid"></div>
+</div></section>
+
+<section id="fight"><div class="wrap">
+ <h2>What happens in a fight</h2>
+ <dl class="feat">
+  <div><dt>Supers</dt><dd>Fill the bar and the screen freezes on a cut-in of your fighter. Then the move hits and changes the whole stage.</dd></div>
+  <div><dt>Tag matches</dt><dd>Pick two fighters per side and swap mid-fight. Your partner dives in with a strike, and a knocked-out fighter is replaced automatically.</dd></div>
+  <div><dt>Online 1v1</dt><dd>Host a room, send the five-letter code to a friend, and fight over the internet.</dd></div>
+  <div><dt>Block and parry</dt><dd>Hold block to guard. Tap it just before a hit lands to parry and stun your opponent.</dd></div>
+  <div><dt>Secret combos</dt><dd>Every fighter has a three-skill combo. Press Q, W, E and R in the right order to trigger it.</dd></div>
+  <div><dt>Four skills each</dt><dd>No two fighters share a skill set, so every pick plays differently.</dd></div>
+  <div><dt>Gauntlet</dt><dd>Fight CPU fighters from the easiest to the hardest. Every tenth stage is a boss with extra health and a full super bar. It never stops until you lose, and the stage you reach goes on the weekly and all-time leaderboards.</dd></div>
+  <div><dt>Accounts and rankings</dt><dd>Sign in to keep your mastery on every device and compete for top wins, top mastery and the highest gauntlet stage.</dd></div>
+ </dl>
+ <p style="margin-top:28px"><a class="btn ghost" href="ranks.html">See the leaderboards</a></p>
+</div></section>
+
+<section class="mastery" id="mastery"><div class="wrap m-grid">
+ <div>
+  <h2>Master a fighter, unlock their skin</h2>
+  <p class="sub">Mastery skins are earned, not bought. Play a fighter until they reach 300 mastery XP and their skin unlocks, with a bigger look, a glowing aura, smoke when they move and a super that fills the stage with their face.</p>
+  <div class="xp" role="img" aria-label="Progress bar from 0 to 300 mastery XP"><div class="bar"><i></i></div><div class="marks"><span>0 XP</span><span>150</span><span>300 XP: mastered</span></div></div>
+  <table><thead><tr><th>You do this</th><th>XP</th></tr></thead><tbody>
+   <tr><td>Play a match</td><td>+10</td></tr><tr><td>Win a round</td><td>+5</td></tr>
+   <tr><td>Win the match</td><td>+30</td></tr><tr><td>Win a round without taking damage</td><td>+20</td></tr>
+  </tbody></table>
+ </div>
+ <div class="duo">
+  <figure style="--g:rgba(255,207,74,.6)"><img src="assets/skins/fritz.webp" alt="Supreme Angel Fritz" loading="lazy"><figcaption>Supreme Angel Fritz</figcaption></figure>
+  <figure style="--g:rgba(255,176,46,.65)"><img src="assets/skins/king.webp" alt="Gingerbread King" loading="lazy"><figcaption>Gingerbread King</figcaption></figure>
+  <figure style="--g:rgba(164,60,255,.7)"><img src="assets/skins/jin.webp" alt="Evil Jin Sam" loading="lazy"><figcaption>Evil Jin Sam</figcaption></figure>
+  <figure style="--g:rgba(255,58,58,.65)"><img src="assets/skins/sheldon.webp" alt="Sheldon the Mafia Santa" loading="lazy"><figcaption>Sheldon the Mafia Santa</figcaption></figure>
+  <figure style="--g:rgba(91,140,255,.7)"><img src="assets/skins/nutcracker.webp" alt="General Nutcracker" loading="lazy"><figcaption>General Nutcracker</figcaption></figure>
+  <figure style="--g:rgba(61,220,132,.6)"><img src="assets/skins/north-pole-nightmare.webp" alt="The North Pole Nightmare" loading="lazy"><figcaption>The North Pole Nightmare</figcaption></figure>
+  <figure style="--g:rgba(255,42,42,.6)"><img src="assets/skins/rudolph-bravo.webp" alt="Rudolph Bravo, the Ho-Ho-Hunk" loading="lazy"><figcaption>Rudolph Bravo</figcaption></figure>
+ <figure style="--g:rgba(224,32,74,.6)"><img src="assets/skins/evil-elf-jester.webp" alt="Evil Elf Jester, the Christmas Nightmare" loading="lazy"><figcaption>Evil Elf Jester</figcaption></figure>
+ </div>
+</div></section>
+
+<section id="play"><div class="wrap">
+ <h2>Play it</h2>
+ <div class="cols">
+  <div><h3>In your browser</h3><p>Nothing to install. It works on phones, tablets and computers.</p>
+   <a class="btn" href="play.html">Play now</a><button class="btn ghost" id="inst" type="button">Install as app</button>
+   <p class="note">Turn your phone sideways for the best fit. Your mastery progress is saved on your device.</p></div>
+  <div><h3>On Android</h3>
+   <ol><li>Download the APK file.</li><li>Open it from your downloads.</li><li>If Android asks, allow installs from this source.</li><li>Tap Install, then open Christmas Clash.</li></ol>
+   <a class="btn" href="downloads/christmas-clash.apk" download>Download APK</a></div>
+  <div><h3>With a friend</h3><p>On the select screen, tap Play Online. Leave the box empty to host a room and send the five-letter code to your friend, or type their code to join.</p>
+   <p class="note">Online play works in the installed app and on this site. You both need the same version.</p></div>
+ </div>
+ <table class="ctl"><thead><tr><th>Action</th><th>Keyboard</th><th>Touch</th></tr></thead><tbody>
+  <tr><td>Move and jump</td><td>Arrow keys</td><td>Left, right and up buttons</td></tr>
+  <tr><td>Attack, dodge, block</td><td>Space, Shift, Down or Z</td><td>ATK, DODGE, BLOCK</td></tr>
+  <tr><td>Skills and super</td><td>Q W E R, X</td><td>Q W E R, SPECIAL</td></tr>
+  <tr><td>Swap partner (tag match)</td><td>C</td><td>TAG</td></tr>
+ </tbody></table>
+</div></section>
+</main>
+
+<footer><div class="wrap">Christmas Clash. <a href="ranks.html">Leaderboards</a>. Sign in inside the game to keep your progress on every device. Works offline once installed.</div></footer>
+
+<script>
+const g=document.getElementById('grid');
+for(let i=1;i<=49;i++){
+  const name=i===1?'Archangel':'Fighter '+String(i).padStart(2,'0'),star=i===1||i===3||i===4||i===5||i===9||i===28||i===33||i===48;
+  const t=document.createElement('div');t.className='tile';t.tabIndex=0;t.setAttribute('aria-label',name+(star?', has a mastery skin':''));
+  t.innerHTML='<img loading="lazy" alt="" src="assets/fighters/'+String(i).padStart(2,'0')+'.webp">'+(star?'<span class="star" aria-hidden="true">★</span>':'')+'<b>'+name+'</b>';
+  g.appendChild(t);
+}
+let dp;const inst=document.getElementById('inst');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;inst.style.display='inline-block'});
+inst.onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;inst.style.display='none'};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
