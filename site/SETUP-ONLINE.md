@@ -14,6 +14,11 @@ ACCOUNT and RANKS buttons just say "not set up yet".
 3. Paste it into the SQL Editor and click **Run**. You should see "Success. No rows returned".
    (It is safe to run again if you are not sure.)
 
+### Updating an existing setup (Quick Match, Who's online, Online W/L, online history)
+If you already ran `schema.sql` before, run it **again**: open SQL Editor, paste the whole new file, press Run.
+It is safe to run more than once. It keeps all existing accounts and scores and only adds the new parts.
+Until you do this, Quick Match and the new tabs show "The online database needs the new update".
+
 ## Step 3: Let players sign up with just a username
 Players sign in with a username and password. The game quietly turns the username into a hidden email, so players never need a real email address. For that to work:
 1. Left menu: **Authentication**, then **Sign In / Providers** (older dashboards: **Providers**).
@@ -54,3 +59,10 @@ The website page `ranks.html` shows the same boards.
 - **Removing a cheater:** Supabase **Table Editor > profiles**, delete their row. Their scores disappear from the boards.
 - **Free plan:** Supabase pauses a free project after a week with no use. Open the dashboard and click Restore.
 - **Cheating:** the database refuses silly results (XP is worked out by the server, results come at most every 15 seconds, and the gauntlet can only climb a few stages at a time, no faster than 12 seconds per stage). Someone who writes their own code could still fake a believable result. That is fine for friends and a community. A big competitive leaderboard would need the server to check each fight, which is a larger project.
+
+## Online features (v2)
+- **Quick Match** (QUICK MATCH button, or the M key): finds another signed-in player automatically. Players must be signed in.
+- **Who's online** (WHO'S ONLINE button, or the N key): signed-in players seen in the last minute and what they are doing.
+- **Online W/L** leaderboard tab: wins and losses from online matches between two signed-in players. A match counts only when both players' games report the same result.
+- **Online history** tab: the latest online matches, for everyone or just your own.
+

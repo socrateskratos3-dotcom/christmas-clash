@@ -44,11 +44,12 @@ const CFG=window.CCLASH_CONFIG||{},names=i=>i===0?'Archangel':'Fighter '+String(
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tab='wins',ch='',range='all';
 const rpc=async(fn,a)=>{const r=await fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(a)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
-const tabs=[['wins','Top wins'],['mastery','Mastery'],['gauntlet','Gauntlet']];
+const tabs=[['wins','Top wins'],['online','Online W/L'],['history','Online history'],['now','Online now'],['mastery','Mastery'],['gauntlet','Gauntlet']];
+const ago=t=>{const s=Math.max(0,(Date.now()-new Date(t))/1000);return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
 function draw(){
   document.getElementById('tabs').innerHTML=tabs.map(t=>'<button data-t="'+t[0]+'"'+(tab==t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('');
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();load()});
-  document.getElementById('sel').innerHTML=(tab!='mastery'?'<div class="tabs"><button data-r="all"'+(range=='all'?' class="on"':'')+'>All time</button><button data-r="week"'+(range=='week'?' class="on"':'')+'>This week</button></div>'+(range=='week'?'<p class="msg" style="padding:0 0 8px">Resets every Monday (UTC).</p>':''):'')+(tab=='mastery'?'<select id="c" aria-label="Fighter"><option value="">All fighters (total XP)</option>'+Array.from({length:49},(_,i)=>'<option value="'+i+'"'+(ch===String(i)?' selected':'')+'>'+names(i)+'</option>').join('')+'</select>':'');
+  document.getElementById('sel').innerHTML=(tab!='mastery'&&tab!='history'&&tab!='now'?'<div class="tabs"><button data-r="all"'+(range=='all'?' class="on"':'')+'>All time</button><button data-r="week"'+(range=='week'?' class="on"':'')+'>This week</button></div>'+(range=='week'?'<p class="msg" style="padding:0 0 8px">Resets every Monday (UTC).</p>':''):'')+(tab=='mastery'?'<select id="c" aria-label="Fighter"><option value="">All fighters (total XP)</option>'+Array.from({length:49},(_,i)=>'<option value="'+i+'"'+(ch===String(i)?' selected':'')+'>'+names(i)+'</option>').join('')+'</select>':'');
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=b.dataset.r;draw();load()});
   const c=document.getElementById('c');if(c)c.onchange=()=>{ch=c.value;load()};
 }
@@ -58,7 +59,10 @@ async function load(){
   out.textContent='Loading...';
   try{
     let rows,cols;
-    if(tab=='wins'){rows=await rpc(range=='week'?'lb_wins_week':'lb_wins',{lim:50});cols=[['Player','username'],['Wins','wins'],['Matches','matches']]}
+    if(tab=='history'){rows=await rpc('online_history',{lim:50,mine:false});out.innerHTML=rows.length?'<table><tr><th>Winner</th><th>Score</th><th>Loser</th><th>When</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.winner)+'<br><small>'+names(r.winner_char)+'</small></td><td>'+r.winner_rounds+'-'+r.loser_rounds+'</td><td>'+esc(r.loser)+'<br><small>'+names(r.loser_char)+'</small></td><td>'+ago(r.played_at)+'</td></tr>').join('')+'</table>':'No online matches yet.';return}
+    if(tab=='now'){const lab={menu:'In the menu',queue:'Looking for a Quick Match',lobby:'In an online room',playing:'In a match'};rows=await rpc('online_players',{});out.innerHTML=rows.length?'<table><tr><th>Player</th><th>Status</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.username)+'</td><td>'+(lab[r.status]||esc(r.status))+'</td></tr>').join('')+'</table>':'Nobody is online right now.';return}
+    if(tab=='online'){rows=await rpc('lb_online',{lim:50,wk:range=='week'});rows.forEach(r=>r.pct=Math.round(100*r.wins/Math.max(1,+r.wins + +r.losses))+'%');cols=[['Player','username'],['W','wins'],['L','losses'],['Win %','pct']]}
+    else if(tab=='wins'){rows=await rpc(range=='week'?'lb_wins_week':'lb_wins',{lim:50});cols=[['Player','username'],['Wins','wins'],['Matches','matches']]}
     else if(tab=='mastery'){if(ch===''){rows=await rpc('lb_mastery_total',{lim:50});cols=[['Player','username'],['Total XP','total_xp'],['Fighters mastered','mastered']]}else{rows=await rpc('lb_mastery_char',{cid:+ch,lim:50});cols=[['Player','username'],['XP','xp'],['Wins','wins']]}}
     else{rows=await rpc(range=='week'?'lb_gauntlet_week':'lb_gauntlet',{lim:50});cols=[['Player','username'],['Stages cleared','stage'],['Fighter','char_id']]}
     out.innerHTML=rows.length?'<table><tr><th>#</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+r.rank+'</td>'+cols.map(c=>'<td>'+esc(c[1]=='char_id'?names(r.char_id):r[c[1]])+'</td>').join('')+'</tr>').join('')+'</table>':'No results yet. Be the first!';
