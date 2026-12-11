@@ -7,8 +7,9 @@ android {
         applicationId "com.christmasclash.game"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // CI sets these from the GitHub build number so each new APK installs over the old one
+        versionCode((System.getenv("CC_VERSION_CODE") ?: "1") as int)
+        versionName(System.getenv("CC_VERSION_NAME") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +17,21 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing comes from environment variables (GitHub Secrets in CI). Never commit a keystore.
+    def ks = System.getenv("CC_KEYSTORE_PATH")
+    signingConfigs {
+        if (ks) {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv("CC_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CC_KEY_ALIAS")
+                keyPassword System.getenv("CC_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (ks) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

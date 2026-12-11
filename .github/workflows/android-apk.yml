@@ -1,0 +1,95 @@
+name: Build Android APK
+
+# Runs on every push that touches the game or the Android project, and on demand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android-app/**'
+      - 'christmas-clash.html'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CC_VERSION_CODE: ${{ github.run_number }}
+      CC_VERSION_NAME: 1.${{ github.run_number }}
+      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Use the latest game file
+        run: cp ../christmas-clash.html www/index.html
+
+      - name: Install and sync Capacitor
+        run: |
+          npm ci
+          npx cap sync android
+
+      # The debug key is kept in the GitHub Actions cache so builds keep the same
+      # signature and can update each other. If the cache expires (7 days unused),
+      # players may need to uninstall once before installing the new APK.
+      - name: Restore debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: cc-debug-keystore
+
+      - name: Build debug APK
+        working-directory: android-app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/ChristmasClash-1.${{ github.run_number }}-debug.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChristmasClash-debug-apk
+          path: android-app/out/*.apk
+
+      # Optional: signed release APK + AAB for the Play Store.
+      # Runs only when these repository secrets exist:
+      # KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+      - name: Build signed release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          CC_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          CC_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          CC_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        if: env.HAS_KEYSTORE == 'true'
+        working-directory: android-app/android
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export CC_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          ./gradlew assembleRelease bundleRelease --no-daemon
+          mkdir -p ../out-release
+          cp app/build/outputs/apk/release/app-release.apk "../out-release/ChristmasClash-1.${{ github.run_number }}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "../out-release/ChristmasClash-1.${{ github.run_number }}.aab"
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('android-app/out-release/*') != ''
+        with:
+          name: ChristmasClash-release
+          path: android-app/out-release/*
