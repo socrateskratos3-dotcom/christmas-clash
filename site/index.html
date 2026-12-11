@@ -4,204 +4,335 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Christmas Clash: a 49-fighter Christmas fighting game</title>
-<meta name="description" content="Christmas Clash is a free fighting game with 49 caricature fighters, supers with full-screen cut-ins, tag matches, online 1v1 and mastery skins. Play in your browser or on Android.">
+<meta name="description" content="Christmas Clash is a free fighting game with 49 caricature fighters, legendary mastery skins, supers with full-screen cut-ins, tag matches, Quick Match online 1v1 and leaderboards. Play in your browser or on Android.">
 <meta property="og:title" content="Christmas Clash">
-<meta property="og:description" content="49 fighters. Four skills, a combo and a super each. Play free in your browser or on Android.">
+<meta property="og:description" content="49 fighters. Four skills, a combo and a super each. Quick Match online. Play free in your browser or on Android.">
 <meta property="og:image" content="assets/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a0f2e">
+<meta name="theme-color" content="#0a0517">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/icon-192.png">
+<link rel="preload" href="assets/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
 <style>
-@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(assets/fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(assets/fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
-@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(assets/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(assets/fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
-:root{--plum:#1a0f2e;--plum2:#2a1747;--snow:#f6f1ff;--mute:#c9bde6;--gold:#ffcf4a;--violet:#a43cff;--line:rgba(246,241,255,.14);
- --disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--plum);color:var(--snow);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-h1,h2,h3{font-family:var(--disp);font-weight:900;margin:0;line-height:.95;letter-spacing:.005em}
-h2{font-size:clamp(38px,6vw,64px);text-transform:uppercase;font-style:italic}
-.btn{display:inline-block;padding:14px 26px;border-radius:6px;font:800 21px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;background:var(--gold);color:#241500;border:2px solid var(--gold);cursor:pointer;transition:transform .15s}
-.btn:hover{transform:translateY(-3px)}
-.btn.ghost{background:transparent;color:var(--snow);border-color:var(--snow)}
-
-/* hero: the versus screen */
-.hero{position:relative;min-height:min(100svh,900px);overflow:hidden;display:grid;justify-items:center;align-content:start;padding:clamp(24px,6vh,64px) 20px 0;
- background:radial-gradient(55% 70% at 17% 64%,rgba(255,207,74,.36),transparent 70%),radial-gradient(55% 70% at 83% 64%,rgba(164,60,255,.44),transparent 70%),var(--plum)}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(104deg,transparent 49.75%,rgba(246,241,255,.8) 50%,transparent 50.25%);pointer-events:none}
-.hero::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash .7s .55s ease-out both}
-.fighter{position:absolute;bottom:0;height:clamp(280px,60vh,600px);width:auto;max-width:48vw;object-fit:contain;filter:drop-shadow(0 0 40px var(--glow))}
-.fritz{left:-5vw;--glow:rgba(255,207,74,.55);animation:inL .8s cubic-bezier(.2,.9,.2,1) both}
-.jin{right:-5vw;--glow:rgba(164,60,255,.65);animation:inR .8s cubic-bezier(.2,.9,.2,1) both}
-.cap{position:absolute;z-index:3;bottom:14px;margin:0;padding:6px 10px;border-radius:4px;background:rgba(26,15,46,.78);font:800 20px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 12px #000}
-.capL{left:20px;color:var(--gold)}.capR{right:20px;color:#d9a8ff}
-.title{position:relative;z-index:2;text-align:center}
-h1{font-size:clamp(66px,13.5vw,184px);text-transform:uppercase;transform:skewX(-7deg);line-height:.82}
-h1 span{display:block;background:linear-gradient(100deg,var(--gold) 0 45%,#fff 50%,var(--violet) 55%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
-.title p{max-width:30ch;margin:18px auto 22px;padding:6px 14px;border-radius:6px;background:rgba(26,15,46,.6);font-size:clamp(17px,2.2vw,21px);color:var(--snow)}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:min(100svh,940px);overflow:hidden;display:grid;justify-items:center;align-content:center;padding:96px 20px 120px;isolation:isolate}
+.hero .glowL,.hero .glowR{position:absolute;bottom:-10%;width:60vw;height:80%;z-index:-1;filter:blur(40px);opacity:.75}
+.hero .glowL{left:-15vw;background:radial-gradient(closest-side,rgba(255,210,74,.55),transparent)}
+.hero .glowR{right:-15vw;background:radial-gradient(closest-side,rgba(164,60,255,.65),transparent)}
+.floor{position:absolute;left:-50%;right:-50%;bottom:0;height:42%;z-index:-1;transform:perspective(520px) rotateX(62deg);transform-origin:bottom;
+ background-image:linear-gradient(rgba(74,242,255,.35) 2px,transparent 2px),linear-gradient(90deg,rgba(74,242,255,.35) 2px,transparent 2px);background-size:64px 64px;
+ -webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%);animation:grid 2.4s linear infinite}
+@keyframes grid{to{background-position:0 64px}}
+.slash{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(104deg,transparent 49.6%,rgba(255,255,255,.9) 50%,transparent 50.4%);filter:drop-shadow(0 0 12px #fff);opacity:.55;animation:slash 1s .5s ease-out both}
+@keyframes slash{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.fighter{position:absolute;bottom:0;z-index:1;height:clamp(300px,68vh,660px);width:auto;max-width:46vw;object-fit:contain;pointer-events:none}
+.f1{left:-3vw;filter:drop-shadow(0 0 36px rgba(255,210,74,.65));animation:inL .9s cubic-bezier(.2,.9,.2,1) both,bob 5s 1s ease-in-out infinite}
+.f2{right:-3vw;filter:drop-shadow(0 0 36px rgba(164,60,255,.75));animation:inR .9s cubic-bezier(.2,.9,.2,1) both,bob 5s 3.5s ease-in-out infinite}
 @keyframes inL{from{transform:translateX(-60%);opacity:0}}
 @keyframes inR{from{transform:translateX(60%);opacity:0}}
-@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+@keyframes bob{50%{translate:0 -10px}}
+.vs{position:absolute;left:50%;bottom:22%;z-index:1;transform:translateX(-50%) skewX(-8deg);font:900 clamp(70px,12vw,160px)/1 var(--disp);color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.18);pointer-events:none}
+.title{position:relative;z-index:2;text-align:center;display:grid;justify-items:center;gap:18px}
+h1{font-size:clamp(70px,13.5vw,190px);text-transform:uppercase;transform:skewX(-8deg);line-height:.8;font-style:italic}
+h1 span{display:block}
+h1 .a{color:#fff3c4;text-shadow:0 0 6px #fff,0 0 24px var(--gold),0 0 60px rgba(255,170,30,.8),0 6px 0 #7a3c00;animation:flick 6s infinite}
+h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(255,46,99,.8),0 6px 0 #6a0024}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}97%{opacity:1}}
+.tag{max-width:34ch;margin:0;padding:8px 16px;border-radius:10px;background:rgba(10,5,23,.6);backdrop-filter:blur(6px);font-size:clamp(17px,2.2vw,21px)}
+.tag b{color:var(--gold)}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
+.caps{position:absolute;bottom:18px;left:20px;right:20px;z-index:3;display:flex;justify-content:space-between;pointer-events:none}
+.caps span{padding:6px 12px;border-radius:8px;background:rgba(10,5,23,.75);font:800 19px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.caps span:first-child{color:var(--gold);box-shadow:0 0 0 1px rgba(255,210,74,.4)}.caps span:last-child{color:#d9a8ff;box-shadow:0 0 0 1px rgba(164,60,255,.5)}
 
-section{padding:clamp(56px,9vw,104px) 0}
-.sub{max-width:56ch;color:var(--mute);margin:12px 0 0}
+/* ---------- ticker ---------- */
+.ticker{overflow:hidden;border-block:1px solid var(--line);background:linear-gradient(90deg,rgba(255,46,99,.14),rgba(164,60,255,.14),rgba(74,242,255,.12));padding:14px 0}
+.ticker div{display:flex;gap:44px;width:max-content;animation:tick 36s linear infinite;font:900 24px/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;font-style:italic;white-space:nowrap}
+.ticker span:nth-child(3n+1){color:var(--gold)}.ticker span:nth-child(3n+2){color:var(--snow)}.ticker span:nth-child(3n){color:var(--cyan)}
+.ticker i{color:var(--red);font-style:normal}
+@keyframes tick{to{transform:translateX(-50%)}}
 
-/* roster = the select screen */
-.roster{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:30px}
-.tile{position:relative;aspect-ratio:4/5;background:rgba(246,241,255,.05);border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;padding:6px;transition:border-color .15s,background .15s}
-.tile{overflow:hidden}.tile img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
-.tile b{position:absolute;left:0;right:0;bottom:0;padding:3px 2px;background:rgba(26,15,46,.92);font:700 12px/1.2 var(--body);text-align:center;opacity:0;transition:opacity .15s}
-.tile:hover,.tile:focus-visible{border-color:var(--gold);background:rgba(255,207,74,.12)}
-.tile:hover b,.tile:focus-visible b{opacity:1}
-.tile .star{position:absolute;top:2px;right:5px;color:var(--gold);font-size:15px}
+/* ---------- trailer ---------- */
+.screen{position:relative;margin-top:34px;border-radius:18px;padding:10px;background:linear-gradient(135deg,var(--gold),var(--red) 40%,var(--violet) 70%,var(--cyan));box-shadow:0 0 60px rgba(164,60,255,.45),0 0 120px rgba(255,46,99,.2)}
+.screen video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;object-fit:cover}
+.screen::after{content:"";position:absolute;inset:10px;border-radius:10px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.rec{position:absolute;top:24px;left:26px;z-index:2;display:flex;align-items:center;gap:8px;font:800 16px/1 var(--disp);letter-spacing:.14em;color:#fff;text-shadow:0 0 8px #000}
+.rec::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:pulse 1.2s infinite}
+.tgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:36px;align-items:center}
+.facts{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.facts li{display:flex;gap:14px;align-items:baseline}
+.facts b{font:900 42px/1 var(--disp);min-width:72px;color:var(--gold);text-shadow:0 0 18px rgba(255,210,74,.5)}
+.facts li:nth-child(2) b{color:var(--red);text-shadow:0 0 18px rgba(255,46,99,.5)}
+.facts li:nth-child(3) b{color:var(--cyan);text-shadow:0 0 18px rgba(74,242,255,.5)}
+.facts li:nth-child(4) b{color:#c58bff;text-shadow:0 0 18px rgba(164,60,255,.6)}
+.facts span{color:var(--mute)}
 
-/* features */
-.feat{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;margin:34px 0 0}
-.feat div{border-left:4px solid var(--gold);padding-left:16px}
-.feat div:nth-child(even){border-color:var(--violet)}
-.feat dt{font:800 28px/1 var(--disp);text-transform:uppercase;font-style:italic;margin-bottom:6px}
-.feat dd{margin:0;color:var(--mute)}
+/* ---------- live arena ---------- */
+.arena{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.arena .card{min-height:300px}
+.arena .card::before{content:"";position:absolute;left:22px;right:22px;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--c);box-shadow:0 0 16px var(--c)}
+.arena h3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:26px}
+.arena h3 small{font:700 13px/1 var(--body);color:var(--mute);font-style:normal;text-transform:none}
+.rows{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rows li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid transparent;font-size:15px}
+.rows li:hover{border-color:var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mute)}
+.dot.queue{background:var(--green);box-shadow:0 0 8px var(--green)}.dot.playing{background:var(--gold);box-shadow:0 0 8px var(--gold)}.dot.lobby{background:var(--cyan)}
+.rows .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows .st{color:var(--mute);font-size:13px}
+.rk{font:900 22px/1 var(--disp);width:26px;color:var(--mute)}
+.rows li:nth-child(1) .rk{color:var(--gold)}.rows li:nth-child(2) .rk{color:#dfe6ff}.rows li:nth-child(3) .rk{color:#ff9f5a}
+.wl{font:800 18px/1 var(--disp);letter-spacing:.04em}.wl .w{color:var(--green)}.wl .l{color:#ff7a9a}
+.vsr{flex:1;min-width:0;display:grid;gap:2px}.vsr b{color:var(--green)}.vsr em{font-style:normal;color:#ff9bb0}
+.empty{color:var(--mute);font-size:15px;padding:12px 2px}
+.arena .more{margin-top:14px;display:inline-block;color:var(--cyan);font-weight:700;text-decoration:none;font-size:15px}
 
-/* mastery */
-.mastery{background:linear-gradient(180deg,var(--plum2),var(--plum))}
-.m-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
-.xp{margin:26px 0 8px}
-.bar{height:16px;border-radius:99px;background:rgba(246,241,255,.12);overflow:hidden}
-.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--violet))}
-.marks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:6px}
-table{border-collapse:collapse;width:100%;margin-top:18px}
-th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
-.mastery td:last-child,.mastery th:last-child{text-align:right;font-weight:700;color:var(--gold)}
-th{font-weight:700;color:var(--mute);font-size:14px}
-.duo{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 10px}
-.duo img{height:clamp(180px,22vw,280px);width:auto;max-width:100%;object-fit:contain}
-.duo figure{margin:0;text-align:center}
-.duo figure:last-child:nth-child(odd){grid-column:1/-1}
-.duo img{margin:0 auto;filter:drop-shadow(0 0 28px var(--g))}
-.duo figcaption{font:800 20px/1.1 var(--disp);text-transform:uppercase;margin-top:8px}
+/* ---------- legends ---------- */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px 4px 18px;margin:0 -4px;scrollbar-width:thin;scrollbar-color:var(--violet) transparent}
+.leg{scroll-snap-align:start;position:relative;border-radius:18px;padding:18px 18px 20px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(20,10,43,.9) 62%);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);overflow:hidden;transition:transform .25s,box-shadow .25s}
+.leg:hover{transform:translateY(-8px);box-shadow:0 18px 50px color-mix(in srgb,var(--c) 45%,transparent),0 0 0 1px var(--c)}
+.leg img{height:270px;width:100%;object-fit:contain;filter:drop-shadow(0 0 22px var(--c));transition:transform .35s}
+.leg:hover img{transform:scale(1.06)}
+.leg .no{position:absolute;top:14px;left:16px;font:900 46px/1 var(--disp);color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--c) 80%,#fff)}
+.leg .badge{position:absolute;top:16px;right:14px;padding:5px 9px;border-radius:999px;font:800 12px/1 var(--disp);letter-spacing:.14em;background:var(--c);color:#130a00;box-shadow:0 0 14px var(--c)}
+.leg h3{font-size:30px;text-transform:uppercase;font-style:italic;margin-top:10px}
+.leg p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.leg p b{color:var(--snow)}
+.hint{color:var(--mute);font-size:14px}
 
-/* play */
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:34px}
-.cols h3{font-size:34px;text-transform:uppercase;font-style:italic;margin-bottom:10px}
-.cols p,.cols li{color:var(--mute);margin:0 0 10px}
-.cols ol{padding-left:20px;margin:0}
-.cols .btn{margin:6px 8px 0 0}
-.note{font-size:14px}
-#inst{display:none}
+/* ---------- roster ---------- */
+.rhead{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:28px}
+.tile{position:relative;aspect-ratio:4/5;border-radius:12px;background:linear-gradient(180deg,rgba(164,60,255,.16),rgba(255,255,255,.03));border:1px solid var(--line);overflow:hidden;cursor:default;transition:transform .2s,border-color .2s,box-shadow .2s}
+.tile img{position:absolute;inset:8px 8px 26px;width:calc(100% - 16px);height:calc(100% - 34px);object-fit:contain;transition:transform .25s}
+.tile b{position:absolute;left:0;right:0;bottom:0;padding:6px 4px;background:rgba(10,5,23,.85);font:800 15px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;text-align:center;color:var(--mute)}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 0 24px rgba(74,242,255,.35)}
+.tile:hover img,.tile:focus-visible img{transform:scale(1.1)}
+.tile:hover b{color:var(--snow)}
+.tile.star{border-color:rgba(255,210,74,.6);background:linear-gradient(180deg,rgba(255,210,74,.2),rgba(255,255,255,.03))}
+.tile.star::after{content:"★ LEGEND";position:absolute;top:6px;left:6px;padding:3px 6px;border-radius:6px;font:800 11px/1 var(--disp);letter-spacing:.12em;background:var(--gold);color:#1d1000;box-shadow:0 0 10px rgba(255,210,74,.7)}
+.tile.star b{color:var(--gold)}
+.tile.hide{display:none}
+
+/* ---------- modes ---------- */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+.mode{border-radius:16px;padding:22px;background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.mode:hover{transform:translateY(-4px);border-color:var(--c)}
+.mode::before{content:"";position:absolute;width:160px;height:160px;right:-60px;top:-60px;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.35}
+.mode svg{width:40px;height:40px;color:var(--c);filter:drop-shadow(0 0 8px var(--c))}
+.mode h3{font-size:28px;text-transform:uppercase;font-style:italic;margin:14px 0 6px}
+.mode p{margin:0;color:var(--mute);font-size:15px}
+.mode .new{position:absolute;top:18px;right:18px;padding:4px 8px;border-radius:6px;background:var(--green);color:#002a12;font:800 12px/1 var(--disp);letter-spacing:.14em}
+
+/* ---------- mastery ---------- */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.xpbar{margin:26px 0 10px;height:18px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red),var(--violet));box-shadow:0 0 20px rgba(255,46,99,.7);transition:width 2.2s cubic-bezier(.2,.8,.2,1)}
+.xpbar.go i{width:100%}
+.marks{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.xpt td:last-child{text-align:right;font:900 22px/1 var(--disp);color:var(--gold)}
+.mshow{position:relative;display:grid;place-items:center;min-height:420px}
+.mshow img{position:absolute;height:400px;width:auto;object-fit:contain;transition:opacity .6s,transform .6s;filter:drop-shadow(0 0 40px var(--c))}
+.mshow img:not(.on){opacity:0;transform:scale(.92)}
+.mshow .ring{position:absolute;width:340px;height:340px;border-radius:50%;border:2px dashed rgba(255,210,74,.35);animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- play ---------- */
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.ways .card p,.ways li{color:var(--mute);font-size:15px}
+.ways ol{padding-left:20px;margin:10px 0 14px}
+.ways .btn{margin-top:6px}
 .ctl{margin-top:26px}
-footer{padding:36px 0 52px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+#inst{display:none}
+.final{text-align:center;padding:clamp(70px,10vw,120px) 20px;background:radial-gradient(50% 70% at 50% 50%,rgba(255,46,99,.22),transparent 70%)}
+.final h2{font-size:clamp(46px,8vw,100px)}
+.final p{color:var(--mute);margin:14px auto 28px;max-width:46ch}
 
+@media (max-width:980px){.modes{grid-template-columns:repeat(2,1fr)}.arena{grid-template-columns:1fr}.arena .card{min-height:0}}
 @media (max-width:860px){
- .roster{grid-template-columns:repeat(4,minmax(0,1fr))}
- .feat,.m-grid,.cols{grid-template-columns:1fr}
- .m-grid{gap:34px}
- .fighter{height:clamp(200px,40vh,360px);max-width:46vw}
- .hero{min-height:min(100svh,780px)}
- .cap{font-size:15px}
+ .tgrid,.mgrid,.ways{grid-template-columns:1fr}
+ .fighter{height:clamp(220px,44vh,380px);max-width:50vw}
+ .hero{padding-bottom:170px}
+ .caps span{font-size:14px}
+ .mshow{min-height:340px}.mshow img{height:320px}.mshow .ring{width:280px;height:280px}
 }
-@media (prefers-reduced-motion:reduce){.fritz,.jin,.hero::after{animation:none}.btn{transition:none}html{scroll-behavior:auto}}
+@media (max-width:520px){.modes{grid-template-columns:1fr}.roster{grid-template-columns:repeat(3,1fr)}.btn.xl{padding:18px 30px}}
 </style>
 </head>
 <body>
-<header class="hero">
- <img class="fighter fritz" src="assets/skins/fritz.webp" alt="Supreme Angel Fritz, a golden angel warrior with a glowing sword">
- <img class="fighter jin" src="assets/skins/jin.webp" alt="Evil Jin Sam, a muscular gingerbread demon with purple flame wings">
- <div class="title">
-  <h1><span>Christmas</span><span>Clash</span></h1>
-  <p>49 fighters. Four skills, a secret combo and a super each.</p>
-  <div class="cta"><a class="btn" href="play.html">Play in your browser</a><a class="btn ghost" href="#play">Get the Android app</a></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<nav class="nav" aria-label="Main"><div class="wrap">
+ <a class="logo" href="#top"><b>Christmas</b> <i>Clash</i></a>
+ <div class="links"><a href="#trailer">Trailer</a><a href="#arena">Live arena</a><a href="#legends">Legends</a><a href="#roster">Roster</a><a href="#modes">Modes</a><a href="ranks.html">Rankings</a></div>
+ <div class="right" style="display:flex;gap:10px;align-items:center">
+  <button class="ico" id="music" type="button" aria-pressed="false" title="Music off" aria-label="Background music"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.2l12-2.4v12.7a3 3 0 1 1-2-2.83V6.04L9 7.64z"/></svg></button>
+  <a class="btn sm" href="play.html">Play now</a>
  </div>
- <p class="cap capL">Supreme Angel Fritz</p><p class="cap capR">Evil Jin Sam</p>
+</div></nav>
+
+<header class="hero" id="top">
+ <div class="glowL"></div><div class="glowR"></div><div class="floor"></div><div class="slash"></div>
+ <img class="fighter f1" src="assets/skins/fritz.webp" alt="Supreme Angel Fritz, a golden angel warrior with a glowing sword" fetchpriority="high">
+ <img class="fighter f2" src="assets/skins/jin.webp" alt="Evil Jin Sam, a muscular gingerbread demon with purple flame wings">
+ <div class="vs" aria-hidden="true">VS</div>
+ <div class="title">
+  <span class="live" id="liveBadge" hidden>0 players online</span>
+  <h1><span class="a">Christmas</span><span class="b">Clash</span></h1>
+  <p class="tag"><b>49 fighters.</b> Four skills, a secret combo and a super each. Free in your browser.</p>
+  <div class="cta">
+   <a class="btn xl" href="play.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play now</a>
+   <a class="btn ghost" href="#trailer">Watch trailer</a>
+  </div>
+ </div>
+ <div class="caps" aria-hidden="true"><span>Supreme Angel Fritz</span><span>Evil Jin Sam</span></div>
 </header>
 
+<div class="ticker" aria-hidden="true"><div id="tk"></div></div>
+
 <main>
-<section id="roster"><div class="wrap">
- <h2>Pick your fighter</h2>
- <p class="sub">Every fighter has their own stats, their own four skills and their own super. The eight stars have a mastery skin you can unlock.</p>
+<section id="trailer"><div class="wrap tgrid">
+ <div>
+  <span class="kick">Gameplay</span>
+  <h2>See it <span class="r">in action</span></h2>
+  <div class="screen"><span class="rec">LIVE GAMEPLAY</span>
+   <video src="assets/media/trailer.mp4" poster="assets/media/poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Gameplay clip: Evil Elf Jester against Evil Jin Sam, Rudolph Bravo against General Nutcracker, and Supreme Angel Fritz against Sheldon the Mafia Santa"></video>
+  </div>
+ </div>
+ <ul class="facts">
+  <li><b>49</b><span>caricature fighters, each with their own stats</span></li>
+  <li><b>4+1</b><span>skills and a full-screen super per fighter</span></li>
+  <li><b>8</b><span>legendary skins earned through mastery</span></li>
+  <li><b>1v1</b><span>online with Quick Match, bans and rankings</span></li>
+ </ul>
+</div></section>
+
+<section id="arena" style="padding-top:0"><div class="wrap">
+ <span class="kick">Right now</span>
+ <h2>Live <span class="g">arena</span></h2>
+ <p class="sub">Straight from the game server. Sign in inside the game and you show up here.</p>
+ <div class="arena">
+  <div class="card" style="--c:var(--green)"><h3>Online now <small id="onCount"></small></h3><ul class="rows" id="onList"><li class="empty">Loading…</li></ul></div>
+  <div class="card" style="--c:var(--gold)"><h3>Top online W/L <small>all time</small></h3><ul class="rows" id="wlList"><li class="empty">Loading…</li></ul><a class="more" href="ranks.html?tab=online">Full rankings →</a></div>
+  <div class="card" style="--c:var(--red)"><h3>Latest matches</h3><ul class="rows" id="hList"><li class="empty">Loading…</li></ul><a class="more" href="ranks.html?tab=history">All matches →</a></div>
+ </div>
+</div></section>
+
+<section id="legends" style="padding-top:0"><div class="wrap">
+ <span class="kick">Mastery skins</span>
+ <h2>The <span class="g">legends</span></h2>
+ <p class="sub">Eight fighters hide a legendary form with new skills, a glowing aura and a super that takes over the stage. You can't buy them. You earn them.</p>
+ <div class="rail" id="rail"></div>
+ <p class="hint">Swipe or scroll sideways to see all eight.</p>
+</div></section>
+
+<section id="roster" style="padding-top:0"><div class="wrap">
+ <div class="rhead">
+  <div><span class="kick">Select screen</span><h2>Pick your <span class="r">fighter</span></h2></div>
+  <div class="tabs" role="group" aria-label="Filter fighters"><button class="on" data-f="all" type="button">All 49</button><button data-f="star" type="button">★ Legends</button></div>
+ </div>
  <div class="roster" id="grid"></div>
 </div></section>
 
-<section id="fight"><div class="wrap">
- <h2>What happens in a fight</h2>
- <dl class="feat">
-  <div><dt>Supers</dt><dd>Fill the bar and the screen freezes on a cut-in of your fighter. Then the move hits and changes the whole stage.</dd></div>
-  <div><dt>Tag matches</dt><dd>Pick two fighters per side and swap mid-fight. Your partner dives in with a strike, and a knocked-out fighter is replaced automatically.</dd></div>
-  <div><dt>Online 1v1</dt><dd>Host a room, send the five-letter code to a friend, and fight over the internet.</dd></div>
-  <div><dt>Block and parry</dt><dd>Hold block to guard. Tap it just before a hit lands to parry and stun your opponent.</dd></div>
-  <div><dt>Secret combos</dt><dd>Every fighter has a three-skill combo. Press Q, W, E and R in the right order to trigger it.</dd></div>
-  <div><dt>Four skills each</dt><dd>No two fighters share a skill set, so every pick plays differently.</dd></div>
-  <div><dt>Gauntlet</dt><dd>Fight CPU fighters from the easiest to the hardest. Every tenth stage is a boss with extra health and a full super bar. It never stops until you lose, and the stage you reach goes on the weekly and all-time leaderboards.</dd></div>
-  <div><dt>Accounts and rankings</dt><dd>Sign in to keep your mastery on every device and compete for top wins, top mastery and the highest gauntlet stage.</dd></div>
- </dl>
- <p style="margin-top:28px"><a class="btn ghost" href="ranks.html">See the leaderboards</a></p>
+<section id="modes" style="padding-top:0"><div class="wrap">
+ <span class="kick">Ways to fight</span>
+ <h2>Game <span class="g">modes</span></h2>
+ <div class="modes">
+  <div class="mode" style="--c:var(--green)"><span class="new">NEW</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><h3>Quick Match</h3><p>One tap finds another player online. No codes to share.</p></div>
+  <div class="mode" style="--c:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><h3>Online 1v1</h3><p>Host a room with a five-letter code and fight a friend anywhere.</p></div>
+  <div class="mode" style="--c:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><h3>Ban phase</h3><p>Each player bans one fighter before every online match.</p></div>
+  <div class="mode" style="--c:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg><h3>Tag match</h3><p>Two fighters per side. Swap mid-fight with a tag-in strike.</p></div>
+  <div class="mode" style="--c:var(--gold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Gauntlet</h3><p>Endless CPU fights from easiest to hardest, with a boss every tenth stage.</p></div>
+  <div class="mode" style="--c:#ff9f1a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><h3>Rankings</h3><p>Top wins, online W/L, mastery and gauntlet, weekly and all time.</p></div>
+  <div class="mode" style="--c:#ff5ad1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg><h3>Supers</h3><p>Fill the bar for a full-screen cut-in and a move that changes the stage.</p></div>
+  <div class="mode" style="--c:#7aa8ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h3>Block &amp; parry</h3><p>Hold to guard, or tap right before a hit to parry and stun.</p></div>
+ </div>
 </div></section>
 
-<section class="mastery" id="mastery"><div class="wrap m-grid">
+<section id="mastery" style="padding-top:0"><div class="wrap mgrid">
  <div>
-  <h2>Master a fighter, unlock their skin</h2>
-  <p class="sub">Mastery skins are earned, not bought. Play a fighter until they reach 300 mastery XP and their skin unlocks, with a bigger look, a glowing aura, smoke when they move and a super that fills the stage with their face.</p>
-  <div class="xp" role="img" aria-label="Progress bar from 0 to 300 mastery XP"><div class="bar"><i></i></div><div class="marks"><span>0 XP</span><span>150</span><span>300 XP: mastered</span></div></div>
-  <table><thead><tr><th>You do this</th><th>XP</th></tr></thead><tbody>
+  <span class="kick">Progression</span>
+  <h2>Master them. <span class="g">Unlock them.</span></h2>
+  <p class="sub">Play a legend until they reach 300 mastery XP and their legendary skin is yours, on every device when you sign in.</p>
+  <div class="xpbar" id="xpbar" role="img" aria-label="Progress bar from 0 to 300 mastery XP"><i></i></div>
+  <div class="marks"><span>0 XP</span><span>150</span><span>300 XP · mastered</span></div>
+  <table class="xpt" style="margin-top:18px"><tbody>
    <tr><td>Play a match</td><td>+10</td></tr><tr><td>Win a round</td><td>+5</td></tr>
    <tr><td>Win the match</td><td>+30</td></tr><tr><td>Win a round without taking damage</td><td>+20</td></tr>
   </tbody></table>
  </div>
- <div class="duo">
-  <figure style="--g:rgba(255,207,74,.6)"><img src="assets/skins/fritz.webp" alt="Supreme Angel Fritz" loading="lazy"><figcaption>Supreme Angel Fritz</figcaption></figure>
-  <figure style="--g:rgba(255,176,46,.65)"><img src="assets/skins/king.webp" alt="Gingerbread King" loading="lazy"><figcaption>Gingerbread King</figcaption></figure>
-  <figure style="--g:rgba(164,60,255,.7)"><img src="assets/skins/jin.webp" alt="Evil Jin Sam" loading="lazy"><figcaption>Evil Jin Sam</figcaption></figure>
-  <figure style="--g:rgba(255,58,58,.65)"><img src="assets/skins/sheldon.webp" alt="Sheldon the Mafia Santa" loading="lazy"><figcaption>Sheldon the Mafia Santa</figcaption></figure>
-  <figure style="--g:rgba(91,140,255,.7)"><img src="assets/skins/nutcracker.webp" alt="General Nutcracker" loading="lazy"><figcaption>General Nutcracker</figcaption></figure>
-  <figure style="--g:rgba(61,220,132,.6)"><img src="assets/skins/north-pole-nightmare.webp" alt="The North Pole Nightmare" loading="lazy"><figcaption>The North Pole Nightmare</figcaption></figure>
-  <figure style="--g:rgba(255,42,42,.6)"><img src="assets/skins/rudolph-bravo.webp" alt="Rudolph Bravo, the Ho-Ho-Hunk" loading="lazy"><figcaption>Rudolph Bravo</figcaption></figure>
- <figure style="--g:rgba(224,32,74,.6)"><img src="assets/skins/evil-elf-jester.webp" alt="Evil Elf Jester, the Christmas Nightmare" loading="lazy"><figcaption>Evil Elf Jester</figcaption></figure>
- </div>
+ <div class="mshow" id="mshow" aria-hidden="true"><div class="ring"></div></div>
 </div></section>
 
-<section id="play"><div class="wrap">
- <h2>Play it</h2>
- <div class="cols">
-  <div><h3>In your browser</h3><p>Nothing to install. It works on phones, tablets and computers.</p>
-   <a class="btn" href="play.html">Play now</a><button class="btn ghost" id="inst" type="button">Install as app</button>
-   <p class="note">Turn your phone sideways for the best fit. Your mastery progress is saved on your device.</p></div>
-  <div><h3>On Android</h3>
+<section id="play" style="padding-top:0"><div class="wrap">
+ <span class="kick">Get in</span>
+ <h2>Play <span class="r">it</span></h2>
+ <div class="ways">
+  <div class="card"><h3>In your browser</h3><p>Nothing to install. Works on phones, tablets and computers. Turn your phone sideways for the best fit.</p>
+   <a class="btn" href="play.html">Play now</a> <button class="btn ghost" id="inst" type="button">Install as app</button></div>
+  <div class="card"><h3>On Android</h3>
    <ol><li>Download the APK file.</li><li>Open it from your downloads.</li><li>If Android asks, allow installs from this source.</li><li>Tap Install, then open Christmas Clash.</li></ol>
-   <a class="btn" href="downloads/christmas-clash.apk" download>Download APK</a></div>
-  <div><h3>With a friend</h3><p>On the select screen, tap Play Online. Leave the box empty to host a room and send the five-letter code to your friend, or type their code to join.</p>
-   <p class="note">Online play works in the installed app and on this site. You both need the same version.</p></div>
+   <a class="btn ghost" href="downloads/christmas-clash.apk" download>Download APK</a></div>
+  <div class="card"><h3>Online</h3><p>Sign in on the select screen, then tap <b>QUICK MATCH</b> to find an opponent, or <b>PLAY ONLINE</b> to host a room for a friend. Both players need the same version.</p>
+   <a class="btn ghost" href="ranks.html">See rankings</a></div>
  </div>
- <table class="ctl"><thead><tr><th>Action</th><th>Keyboard</th><th>Touch</th></tr></thead><tbody>
+ <div class="card ctl"><table><thead><tr><th>Action</th><th>Keyboard</th><th>Touch</th></tr></thead><tbody>
   <tr><td>Move and jump</td><td>Arrow keys</td><td>Left, right and up buttons</td></tr>
   <tr><td>Attack, dodge, block</td><td>Space, Shift, Down or Z</td><td>ATK, DODGE, BLOCK</td></tr>
   <tr><td>Skills and super</td><td>Q W E R, X</td><td>Q W E R, SPECIAL</td></tr>
   <tr><td>Swap partner (tag match)</td><td>C</td><td>TAG</td></tr>
- </tbody></table>
+  <tr><td>Quick Match / Who's online</td><td>M / N on the select screen</td><td>Top-right buttons</td></tr>
+ </tbody></table></div>
 </div></section>
+
+<section class="final"><h2>Ready to <span class="g">clash?</span></h2><p>Pick a fighter and jump in. No account needed to play. Sign in when you want the rankings.</p><a class="btn xl" href="play.html">Play now</a></section>
 </main>
 
-<footer><div class="wrap">Christmas Clash. <a href="ranks.html">Leaderboards</a>. Sign in inside the game to keep your progress on every device. Works offline once installed.</div></footer>
+<footer><div class="wrap"><span>Christmas Clash · Works offline once installed.</span><span><a href="ranks.html">Rankings</a> · <a href="play.html">Play</a> · <a href="#legends">Legends</a></span></div></footer>
 
+<script src="config.js"></script>
+<script src="assets/site.js"></script>
 <script>
+const LEG=[
+ ['fritz',1,'Supreme Angel Fritz','Eternal Judgment','#ffd24a'],
+ ['jin',33,'Evil Jin Sam',"Krampus' Holiday Rift",'#b03cff'],
+ ['evil-elf-jester',48,'Evil Elf Jester','The Chaos Trinity','#e0204a'],
+ ['rudolph-bravo',4,'Rudolph Bravo',"Rudolph's Revenge",'#ff2a2a'],
+ ['nutcracker',3,'General Nutcracker','Operation Christmas Doom','#5b8cff'],
+ ['sheldon',9,'Sheldon the Mafia Santa','Death Mark','#ff3a3a'],
+ ['north-pole-nightmare',28,'North Pole Nightmare','North Pole Devastator','#3ddc84'],
+ ['king',5,'Gingerbread King','The Gingerbread Apocalypse','#ffb02e']];
+const STAR=new Set(LEG.map(l=>l[1]));
+/* ticker */
+const tk=['49 Fighters','8 Legendary Skins','Quick Match','Online 1v1','Ban Phase','Tag Matches','Gauntlet','Weekly Rankings','Supers','Secret Combos'];
+document.getElementById('tk').innerHTML=[...tk,...tk].map(t=>'<span>'+t+'</span><i>✦</i>').join('');
+/* legends */
+document.getElementById('rail').innerHTML=LEG.map(([f,n,name,sup,c])=>'<article class="leg" style="--c:'+c+'"><span class="no">'+String(n).padStart(2,'0')+'</span><span class="badge">LEGEND</span><img loading="lazy" src="assets/skins/'+f+'.webp" alt="'+name+'"><h3>'+name+'</h3><p>Super: <b>'+sup.replace(/&/g,'&amp;')+'</b></p></article>').join('');
+/* roster */
 const g=document.getElementById('grid');
-for(let i=1;i<=49;i++){
-  const name=i===1?'Archangel':'Fighter '+String(i).padStart(2,'0'),star=i===1||i===3||i===4||i===5||i===9||i===28||i===33||i===48;
-  const t=document.createElement('div');t.className='tile';t.tabIndex=0;t.setAttribute('aria-label',name+(star?', has a mastery skin':''));
-  t.innerHTML='<img loading="lazy" alt="" src="assets/fighters/'+String(i).padStart(2,'0')+'.webp">'+(star?'<span class="star" aria-hidden="true">★</span>':'')+'<b>'+name+'</b>';
-  g.appendChild(t);
-}
-let dp;const inst=document.getElementById('inst');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;inst.style.display='inline-block'});
+for(let i=1;i<=49;i++){const s=STAR.has(i),n=i===1?'Archangel':'Fighter '+String(i).padStart(2,'0'),t=document.createElement('div');
+ t.className='tile'+(s?' star':'');t.tabIndex=0;t.setAttribute('aria-label',n+(s?', has a legendary skin':''));
+ t.innerHTML='<img loading="lazy" alt="" src="assets/fighters/'+String(i).padStart(2,'0')+'.webp"><b>'+n+'</b>';g.appendChild(t)}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));
+ g.querySelectorAll('.tile').forEach(t=>t.classList.toggle('hide',b.dataset.f=='star'&&!t.classList.contains('star')))});
+/* mastery showcase */
+const ms=document.getElementById('mshow');LEG.forEach(([f,,name,,c],k)=>{const im=new Image();im.src='assets/skins/'+f+'.webp';im.alt='';im.loading='lazy';im.style.setProperty('--c',c);if(!k)im.className='on';ms.appendChild(im)});
+let mi=0;setInterval(()=>{const ims=ms.querySelectorAll('img');ims[mi].classList.remove('on');mi=(mi+1)%ims.length;ims[mi].classList.add('on')},2600);
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){document.getElementById('xpbar').classList.add('go');o.disconnect()}},{threshold:.6}).observe(document.getElementById('xpbar'));
+/* live arena */
+const E=CC.esc,$=id=>document.getElementById(id),none=(id,t)=>$(id).innerHTML='<li class="empty">'+t+'</li>';
+async function live(){if(!CC.ok){['onList','wlList','hList'].forEach(i=>none(i,'The live arena is not connected yet.'));return}
+ CC.rpc('online_players').then(r=>{const b=$('liveBadge');b.hidden=false;b.textContent=r.length+(r.length==1?' player':' players')+' online now';$('onCount').textContent=r.length+' online';
+  $('onList').innerHTML=r.length?r.slice(0,7).map(p=>'<li><span class="dot '+E(p.status)+'"></span><span class="nm">'+E(p.username)+'</span><span class="st">'+(CC.status[p.status]||E(p.status))+'</span></li>').join('')+(r.length>7?'<li class="empty">+'+(r.length-7)+' more</li>':''):'<li class="empty">Nobody is online right now. Be the first!</li>'}).catch(()=>none('onList','Could not reach the game server.'));
+ CC.rpc('lb_online',{lim:6,wk:false}).then(r=>{$('wlList').innerHTML=r.length?r.map(p=>'<li><span class="rk">'+p.rank+'</span><span class="nm">'+E(p.username)+'</span><span class="wl"><span class="w">'+p.wins+'W</span> · <span class="l">'+p.losses+'L</span></span></li>').join(''):'<li class="empty">No online matches yet. Win the first one!</li>'}).catch(()=>none('wlList','Could not load the rankings.'));
+ CC.rpc('online_history',{lim:6,mine:false}).then(r=>{$('hList').innerHTML=r.length?r.map(m=>'<li><span class="vsr"><span><b>'+E(m.winner)+'</b> beat <em>'+E(m.loser)+'</em></span><small>'+CC.name(m.winner_char)+' vs '+CC.name(m.loser_char)+' · '+m.winner_rounds+'-'+m.loser_rounds+'</small></span><span class="st">'+CC.ago(m.played_at)+'</span></li>').join(''):'<li class="empty">No online matches yet.</li>'}).catch(()=>none('hList','Could not load matches.'))}
+live();setInterval(()=>{if(!document.hidden)live()},30000);
+/* install prompt */
+let dp;const inst=$('inst');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;inst.style.display='inline-flex'});
 inst.onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;inst.style.display='none'};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

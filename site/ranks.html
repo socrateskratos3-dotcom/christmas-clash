@@ -3,72 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leaderboards · Christmas Clash</title>
-<meta name="theme-color" content="#1a0f2e">
+<title>Rankings · Christmas Clash</title>
+<meta name="theme-color" content="#0a0517">
 <link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(assets/fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
-@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(assets/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(assets/fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
-:root{--plum:#1a0f2e;--plum2:#2a1747;--snow:#f6f1ff;--mute:#c9bde6;--gold:#ffcf4a;--violet:#a43cff;--line:rgba(246,241,255,.14)}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(60% 40% at 15% 0,rgba(255,207,74,.18),transparent 70%),radial-gradient(60% 40% at 85% 0,rgba(164,60,255,.25),transparent 70%),var(--plum);color:var(--snow);font:400 17px/1.5 "DM Sans",system-ui,sans-serif;min-height:100vh}
-a{color:var(--gold)}
-.wrap{max-width:760px;margin:0 auto;padding:28px 20px 60px}
-h1{font:900 clamp(44px,9vw,84px)/.9 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase;font-style:italic;margin:10px 0 6px}
-.back{font-size:15px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 12px}
-button,select{font:700 16px "DM Sans",system-ui,sans-serif;padding:11px 18px;border-radius:6px;border:1px solid #6a4aa0;background:var(--plum2);color:var(--snow);cursor:pointer}
-button.on{background:var(--gold);color:#241500;border-color:var(--gold)}
-select{min-width:240px;margin-bottom:10px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-table{width:100%;border-collapse:collapse;margin-top:6px}
-th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--mute);font-size:14px}
-td:first-child{width:48px;color:var(--gold);font-weight:700}
-tr:nth-child(2) td:first-child,tr:nth-child(3) td:first-child{color:#fff}
-.msg{color:var(--mute);padding:18px 0}
+main{padding:110px 0 70px}
+.wrap.narrow{max-width:900px}
+h1{font-size:clamp(54px,10vw,110px);text-transform:uppercase;font-style:italic;color:#fff3c4;text-shadow:0 0 6px #fff,0 0 24px var(--gold),0 0 60px rgba(255,170,30,.7)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+#tabs{margin:26px 0 12px}
+#sel{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+#sel .tabs button{font-size:15px;padding:8px 14px}
+.note{color:var(--mute);font-size:14px;margin:0}
+.board{padding:10px 18px 18px}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:end;margin:6px 0 18px}
+.pod{text-align:center;border-radius:16px;padding:18px 10px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,transparent),rgba(20,10,43,.9));border:1px solid color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--c) 25%,transparent)}
+.pod.p1{padding:28px 10px;--c:var(--gold)}.pod.p2{--c:#cfd8ff}.pod.p3{--c:#ff9f5a}
+.pod .m{font:900 44px/1 var(--disp);color:var(--c);text-shadow:0 0 18px var(--c)}
+.pod .n{font:800 22px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.04em;margin-top:6px;word-break:break-word}
+.pod .v{color:var(--mute);font-size:14px;margin-top:4px}
+td.rk{width:52px;font:900 22px/1 var(--disp);color:var(--mute)}
+tr.r1 td.rk{color:var(--gold)}tr.r2 td.rk{color:#cfd8ff}tr.r3 td.rk{color:#ff9f5a}
+td.pl{font-weight:700}
+.w{color:var(--green);font-weight:700}.l{color:#ff7a9a;font-weight:700}
+.st{display:inline-flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}.dot.queue{background:var(--green);box-shadow:0 0 8px var(--green)}.dot.playing{background:var(--gold);box-shadow:0 0 8px var(--gold)}.dot.lobby{background:var(--cyan)}
+.msg{color:var(--mute);padding:24px 4px}
+@media (max-width:560px){.podium{grid-template-columns:1fr}.pod.p1{order:-1}}
 </style>
 </head>
 <body>
-<div class="wrap">
- <a class="back" href="index.html">&larr; Back to Christmas Clash</a>
- <h1>Leaderboards</h1>
+<canvas id="snow" aria-hidden="true"></canvas>
+<nav class="nav" aria-label="Main"><div class="wrap">
+ <a class="logo" href="index.html"><b>Christmas</b> <i>Clash</i></a>
+ <div class="links"><a href="index.html#trailer">Trailer</a><a href="index.html#arena">Live arena</a><a href="index.html#legends">Legends</a><a href="index.html#roster">Roster</a><a href="ranks.html" aria-current="page">Rankings</a></div>
+ <div class="right" style="display:flex;gap:10px;align-items:center">
+  <button class="ico" id="music" type="button" aria-pressed="false" title="Music off" aria-label="Background music"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.2l12-2.4v12.7a3 3 0 1 1-2-2.83V6.04L9 7.64z"/></svg></button>
+  <a class="btn sm" href="play.html">Play now</a>
+ </div>
+</div></nav>
+<main><div class="wrap narrow">
+ <div class="top"><div><span class="kick">Hall of fame</span><h1>Rankings</h1></div><span class="live" id="liveBadge" hidden></span></div>
  <div class="tabs" id="tabs"></div>
  <div id="sel"></div>
- <div id="out" class="msg">Loading...</div>
-</div>
+ <div class="card board"><div id="pod"></div><div id="out" class="msg">Loading…</div></div>
+</div></main>
+<footer><div class="wrap"><span>Christmas Clash · Sign in inside the game to appear here.</span><span><a href="index.html">Home</a> · <a href="play.html">Play</a></span></div></footer>
 <script src="config.js"></script>
+<script src="assets/site.js"></script>
 <script>
-const CFG=window.CCLASH_CONFIG||{},names=i=>i===0?'Archangel':'Fighter '+String(i+1).padStart(2,'0');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tab='wins',ch='',range='all';
-const rpc=async(fn,a)=>{const r=await fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(a)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+const E=CC.esc;let tab=new URLSearchParams(location.search).get('tab')||'wins',ch='',range='all';
 const tabs=[['wins','Top wins'],['online','Online W/L'],['history','Online history'],['now','Online now'],['mastery','Mastery'],['gauntlet','Gauntlet']];
-const ago=t=>{const s=Math.max(0,(Date.now()-new Date(t))/1000);return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
+if(!tabs.some(t=>t[0]==tab))tab='wins';
 function draw(){
-  document.getElementById('tabs').innerHTML=tabs.map(t=>'<button data-t="'+t[0]+'"'+(tab==t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('');
-  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();load()});
-  document.getElementById('sel').innerHTML=(tab!='mastery'&&tab!='history'&&tab!='now'?'<div class="tabs"><button data-r="all"'+(range=='all'?' class="on"':'')+'>All time</button><button data-r="week"'+(range=='week'?' class="on"':'')+'>This week</button></div>'+(range=='week'?'<p class="msg" style="padding:0 0 8px">Resets every Monday (UTC).</p>':''):'')+(tab=='mastery'?'<select id="c" aria-label="Fighter"><option value="">All fighters (total XP)</option>'+Array.from({length:49},(_,i)=>'<option value="'+i+'"'+(ch===String(i)?' selected':'')+'>'+names(i)+'</option>').join('')+'</select>':'');
-  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=b.dataset.r;draw();load()});
-  const c=document.getElementById('c');if(c)c.onchange=()=>{ch=c.value;load()};
+ document.getElementById('tabs').innerHTML=tabs.map(t=>'<button type="button" data-t="'+t[0]+'"'+(tab==t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('');
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;history.replaceState(null,'','?tab='+tab);draw();load()});
+ const ranged=tab=='wins'||tab=='online'||tab=='gauntlet';
+ document.getElementById('sel').innerHTML=(ranged?'<div class="tabs"><button type="button" data-r="all"'+(range=='all'?' class="on"':'')+'>All time</button><button type="button" data-r="week"'+(range=='week'?' class="on"':'')+'>This week</button></div>'+(range=='week'?'<p class="note">Resets every Monday (UTC).</p>':''):'')+(tab=='mastery'?'<select id="c" aria-label="Fighter"><option value="">All fighters (total XP)</option>'+Array.from({length:49},(_,i)=>'<option value="'+i+'"'+(ch===String(i)?' selected':'')+'>'+CC.name(i)+'</option>').join('')+'</select>':'')+(tab=='online'?'<p class="note">Only matches confirmed by both players count.</p>':'');
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=b.dataset.r;draw();load()});
+ const c=document.getElementById('c');if(c)c.onchange=()=>{ch=c.value;load()};
 }
+const pod=(rows,val)=>rows.length<3?'':'<div class="podium">'+[1,0,2].map(i=>'<div class="pod p'+(i+1)+'"><div class="m">#'+(i+1)+'</div><div class="n">'+E(rows[i].username)+'</div><div class="v">'+val(rows[i])+'</div></div>').join('')+'</div>';
 async function load(){
-  const out=document.getElementById('out');
-  if(!CFG.url||!CFG.key){out.textContent='The leaderboards are not connected yet. The site owner needs to fill in config.js (see SETUP-ONLINE.md).';return}
-  out.textContent='Loading...';
-  try{
-    let rows,cols;
-    if(tab=='history'){rows=await rpc('online_history',{lim:50,mine:false});out.innerHTML=rows.length?'<table><tr><th>Winner</th><th>Score</th><th>Loser</th><th>When</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.winner)+'<br><small>'+names(r.winner_char)+'</small></td><td>'+r.winner_rounds+'-'+r.loser_rounds+'</td><td>'+esc(r.loser)+'<br><small>'+names(r.loser_char)+'</small></td><td>'+ago(r.played_at)+'</td></tr>').join('')+'</table>':'No online matches yet.';return}
-    if(tab=='now'){const lab={menu:'In the menu',queue:'Looking for a Quick Match',lobby:'In an online room',playing:'In a match'};rows=await rpc('online_players',{});out.innerHTML=rows.length?'<table><tr><th>Player</th><th>Status</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.username)+'</td><td>'+(lab[r.status]||esc(r.status))+'</td></tr>').join('')+'</table>':'Nobody is online right now.';return}
-    if(tab=='online'){rows=await rpc('lb_online',{lim:50,wk:range=='week'});rows.forEach(r=>r.pct=Math.round(100*r.wins/Math.max(1,+r.wins + +r.losses))+'%');cols=[['Player','username'],['W','wins'],['L','losses'],['Win %','pct']]}
-    else if(tab=='wins'){rows=await rpc(range=='week'?'lb_wins_week':'lb_wins',{lim:50});cols=[['Player','username'],['Wins','wins'],['Matches','matches']]}
-    else if(tab=='mastery'){if(ch===''){rows=await rpc('lb_mastery_total',{lim:50});cols=[['Player','username'],['Total XP','total_xp'],['Fighters mastered','mastered']]}else{rows=await rpc('lb_mastery_char',{cid:+ch,lim:50});cols=[['Player','username'],['XP','xp'],['Wins','wins']]}}
-    else{rows=await rpc(range=='week'?'lb_gauntlet_week':'lb_gauntlet',{lim:50});cols=[['Player','username'],['Stages cleared','stage'],['Fighter','char_id']]}
-    out.innerHTML=rows.length?'<table><tr><th>#</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+r.rank+'</td>'+cols.map(c=>'<td>'+esc(c[1]=='char_id'?names(r.char_id):r[c[1]])+'</td>').join('')+'</tr>').join('')+'</table>':'No results yet. Be the first!';
-  }catch(e){out.textContent='Could not load the leaderboard. Please try again in a moment.'}
+ const out=document.getElementById('out'),pd=document.getElementById('pod');pd.innerHTML='';
+ if(!CC.ok){out.textContent='The rankings are not connected yet. The site owner needs to fill in config.js (see SETUP-ONLINE.md).';return}
+ out.className='msg';out.textContent='Loading…';
+ try{let rows,cols,pv;
+  if(tab=='history'){rows=await CC.rpc('online_history',{lim:50,mine:false});out.className='';out.innerHTML=rows.length?'<table><tr><th>Winner</th><th>Score</th><th>Loser</th><th>When</th></tr>'+rows.map(r=>'<tr><td><span class="w">'+E(r.winner)+'</span><br><small>'+CC.name(r.winner_char)+'</small></td><td>'+r.winner_rounds+'-'+r.loser_rounds+'</td><td><span class="l">'+E(r.loser)+'</span><br><small>'+CC.name(r.loser_char)+'</small></td><td>'+CC.ago(r.played_at)+'</td></tr>').join('')+'</table>':'<p class="msg">No online matches yet.</p>';return}
+  if(tab=='now'){rows=await CC.rpc('online_players',{});out.className='';out.innerHTML=rows.length?'<table><tr><th>Player</th><th>Status</th></tr>'+rows.map(r=>'<tr><td class="pl">'+E(r.username)+'</td><td><span class="st"><span class="dot '+E(r.status)+'"></span>'+(CC.status[r.status]||E(r.status))+'</span></td></tr>').join('')+'</table>':'<p class="msg">Nobody is online right now.</p>';return}
+  if(tab=='online'){rows=await CC.rpc('lb_online',{lim:50,wk:range=='week'});rows.forEach(r=>r.pct=Math.round(100*r.wins/Math.max(1,+r.wins + +r.losses))+'%');cols=[['Player','username'],['W','wins','w'],['L','losses','l'],['Win %','pct']];pv=r=>'<span class="w">'+r.wins+'W</span> · <span class="l">'+r.losses+'L</span>'}
+  else if(tab=='wins'){rows=await CC.rpc(range=='week'?'lb_wins_week':'lb_wins',{lim:50});cols=[['Player','username'],['Wins','wins'],['Matches','matches']];pv=r=>r.wins+' wins'}
+  else if(tab=='mastery'){if(ch===''){rows=await CC.rpc('lb_mastery_total',{lim:50});cols=[['Player','username'],['Total XP','total_xp'],['Mastered','mastered']];pv=r=>r.total_xp+' XP'}else{rows=await CC.rpc('lb_mastery_char',{cid:+ch,lim:50});cols=[['Player','username'],['XP','xp'],['Wins','wins']];pv=r=>r.xp+' XP'}}
+  else{rows=await CC.rpc(range=='week'?'lb_gauntlet_week':'lb_gauntlet',{lim:50});cols=[['Player','username'],['Stage','stage'],['Fighter','char_id']];pv=r=>'Stage '+r.stage}
+  pd.innerHTML=pod(rows,pv);out.className='';
+  out.innerHTML=rows.length?'<table><tr><th>#</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr>'+rows.map(r=>'<tr class="r'+r.rank+'"><td class="rk">'+r.rank+'</td>'+cols.map(c=>'<td'+(c[2]?' class="'+c[2]+'"':c[1]=='username'?' class="pl"':'')+'>'+E(c[1]=='char_id'?CC.name(r.char_id):r[c[1]])+'</td>').join('')+'</tr>').join('')+'</table>':'<p class="msg">No results yet. Be the first!</p>';
+ }catch(e){out.className='msg';out.textContent='Could not load the rankings. Please try again in a moment.'}
 }
 draw();load();
+if(CC.ok)CC.rpc('online_players').then(r=>{const b=document.getElementById('liveBadge');b.hidden=false;b.textContent=r.length+' online now'}).catch(()=>{});
 </script>
 </body>
 </html>
