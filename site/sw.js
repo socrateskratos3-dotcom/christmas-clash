@@ -1,5 +1,5 @@
 // Offline cache. Change VERSION whenever you upload a new game file so players get the update.
-const VERSION = 'cclash-v16',CORE=['./','index.html','play.html','ranks.html','manifest.webmanifest','assets/site.css','assets/site.js'];
+const VERSION = 'cclash-v17',CORE=['./','index.html','play.html','ranks.html','manifest.webmanifest','assets/site.css','assets/site.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

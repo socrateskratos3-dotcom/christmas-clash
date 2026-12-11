@@ -61,7 +61,7 @@ The website page `ranks.html` shows the same boards.
 - **Cheating:** the database refuses silly results (XP is worked out by the server, results come at most every 15 seconds, and the gauntlet can only climb a few stages at a time, no faster than 12 seconds per stage). Someone who writes their own code could still fake a believable result. That is fine for friends and a community. A big competitive leaderboard would need the server to check each fight, which is a larger project.
 
 ## Online features (v2)
-- **Quick Match** (QUICK MATCH button, or the M key): finds another signed-in player automatically. Players must be signed in.
+- **Quick Match** (QUICK MATCH button, or the J key): finds another signed-in player automatically. Players must be signed in.
 - **Who's online** (WHO'S ONLINE button, or the N key): signed-in players seen in the last minute and what they are doing.
 - **Online W/L** leaderboard tab: wins and losses from online matches between two signed-in players. A match counts only when both players' games report the same result.
 - **Online history** tab: the latest online matches, for everyone or just your own.
