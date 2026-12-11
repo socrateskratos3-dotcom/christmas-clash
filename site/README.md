@@ -3,7 +3,7 @@
 ## What is in this folder
 - `index.html`  The landing page (the front door of your site).
 - `play.html`  The game itself. The "Play" buttons open this.
-- `downloads/`  Put your APK here (see step 2).
+- The Download APK buttons link to the GitHub Release `android-latest`, which GitHub Actions updates on every build.
 - `assets/`  Pictures and fonts. Do not rename anything inside.
 - `manifest.webmanifest` and `sw.js`  These let people install the game as an app and play it offline.
 - `ranks.html`  The public leaderboards page.

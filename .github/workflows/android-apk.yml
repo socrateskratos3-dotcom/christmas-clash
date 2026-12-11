@@ -10,6 +10,9 @@ on:
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -65,6 +68,21 @@ jobs:
         run: |
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk "out/ChristmasClash-1.${{ github.run_number }}-debug.apk"
+
+      # Public download link used by the website:
+      # https://github.com/socrateskratos3-dotcom/christmas-clash/releases/download/android-latest/ChristmasClash.apk
+      - name: Publish to the android-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp out/*.apk out/ChristmasClash.apk
+          NOTES="Latest Android build of Christmas Clash (version 1.${{ github.run_number }}). Built automatically from commit ${GITHUB_SHA::7}."
+          if gh release view android-latest > /dev/null 2>&1; then
+            gh release edit android-latest --title "Christmas Clash 1.${{ github.run_number }}" --notes "$NOTES"
+          else
+            gh release create android-latest --title "Christmas Clash 1.${{ github.run_number }}" --notes "$NOTES" --target main
+          fi
+          gh release upload android-latest out/ChristmasClash.apk --clobber
 
       - uses: actions/upload-artifact@v4
         with:

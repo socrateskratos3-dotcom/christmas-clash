@@ -178,6 +178,7 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
 #patch .hint{color:var(--mute);font-size:12.5px;margin-top:14px}
 @media (max-width:980px){.pgrid,.pgrid.two{grid-template-columns:1fr}.plegs{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.plegs{grid-template-columns:1fr}#patch td:nth-child(4),#patch th:nth-child(4){display:none}}
+.btn.apk svg{color:var(--green);margin-right:2px}.apkv{display:block;margin-top:8px;color:var(--mute);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -203,6 +204,7 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
   <p class="tag"><b>49 fighters.</b> Four skills, a secret combo and a super each. Free in your browser.</p>
   <div class="cta">
    <a class="btn xl" href="play.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play now</a>
+   <a class="btn ghost apk" href="https://github.com/socrateskratos3-dotcom/christmas-clash/releases/download/android-latest/ChristmasClash.apk" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.7-.4l-1.86 3.22a11.4 11.4 0 0 0-9.76 0L5.26 5.9a.4.4 0 1 0-.7.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Android APK</a>
    <a class="btn ghost" href="#trailer">Watch trailer</a>
   </div>
  </div>
@@ -322,7 +324,7 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
    <a class="btn" href="play.html">Play now</a> <button class="btn ghost" id="inst" type="button">Install as app</button></div>
   <div class="card"><h3>On Android</h3>
    <ol><li>Download the APK file.</li><li>Open it from your downloads.</li><li>If Android asks, allow installs from this source.</li><li>Tap Install, then open Christmas Clash.</li></ol>
-   <a class="btn ghost" href="downloads/christmas-clash.apk" download>Download APK</a></div>
+   <a class="btn" href="https://github.com/socrateskratos3-dotcom/christmas-clash/releases/download/android-latest/ChristmasClash.apk" rel="noopener">Download APK</a> <small class="apkv" data-apkv></small></div>
   <div class="card"><h3>Online</h3><p>Sign in on the select screen, then tap <b>QUICK MATCH</b> to find an opponent, or <b>PLAY ONLINE</b> to host a room for a friend. Both players need the same version.</p>
    <a class="btn ghost" href="ranks.html">See rankings</a></div>
  </div>
@@ -335,7 +337,7 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
  </tbody></table></div>
 </div></section>
 
-<section class="final"><h2>Ready to <span class="g">clash?</span></h2><p>Pick a fighter and jump in. No account needed to play. Sign in when you want the rankings.</p><a class="btn xl" href="play.html">Play now</a></section>
+<section class="final"><h2>Ready to <span class="g">clash?</span></h2><p>Pick a fighter and jump in. No account needed to play. Sign in when you want the rankings.</p><a class="btn xl" href="play.html">Play now</a> <a class="btn ghost apk" href="https://github.com/socrateskratos3-dotcom/christmas-clash/releases/download/android-latest/ChristmasClash.apk" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.7-.4l-1.86 3.22a11.4 11.4 0 0 0-9.76 0L5.26 5.9a.4.4 0 1 0-.7.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Download APK</a></section>
 </main>
 
 <footer><div class="wrap"><span>Christmas Clash · Works offline once installed.</span><span><a href="ranks.html">Rankings</a> · <a href="play.html">Play</a> · <a href="#patch">Patch notes</a><a href="#legends">Legends</a></span></div></footer>
@@ -369,6 +371,9 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{document.querySe
 const ms=document.getElementById('mshow');LEG.forEach(([f,,name,,c],k)=>{const im=new Image();im.src='assets/skins/'+f+'.webp';im.alt='';im.loading='lazy';im.style.setProperty('--c',c);if(!k)im.className='on';ms.appendChild(im)});
 let mi=0;setInterval(()=>{const ims=ms.querySelectorAll('img');ims[mi].classList.remove('on');mi=(mi+1)%ims.length;ims[mi].classList.add('on')},2600);
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){document.getElementById('xpbar').classList.add('go');o.disconnect()}},{threshold:.6}).observe(document.getElementById('xpbar'));
+/* latest APK version */
+fetch('https://api.github.com/repos/socrateskratos3-dotcom/christmas-clash/releases/tags/android-latest').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const a=(j.assets||[]).find(x=>x.name=='ChristmasClash.apk');if(!a)return;
+ document.querySelectorAll('[data-apkv]').forEach(e=>e.textContent=(j.name||'Latest build')+' · '+(a.size/1048576).toFixed(1)+' MB · updated '+CC.ago(a.updated_at))}).catch(()=>{});
 /* live arena */
 const E=CC.esc,$=id=>document.getElementById(id),none=(id,t)=>$(id).innerHTML='<li class="empty">'+t+'</li>';
 async function live(){if(!CC.ok){['onList','wlList','hList'].forEach(i=>none(i,'The live arena is not connected yet.'));return}
