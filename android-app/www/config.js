@@ -1,6 +1,7 @@
-// Fill these in after you create your Supabase project (see SETUP-ONLINE.md).
-// The anon key is meant to be public. NEVER paste the service_role key here.
+// Supabase configuration
+// The anon key is public. NEVER use your service_role key here.
+
 window.CCLASH_CONFIG = {
-  url: '',   // example: 'https://abcdxyz.supabase.co'
-  key: ''    // example: 'eyJhbGciOi...'  (the "anon public" key)
+  url: 'https://lmmtrozwuvlopflvprtn.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxtbXRyb3p3dXZsb3BmbHZwcnRuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDU4MjUsImV4cCI6MjExMjIyMTgyNX0.s3W1gao0Ib-_9EfqiIs8bbiBhohWFXpVSem7zLfiDn4'
 };
