@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0620">
+<title>Christmas Clash Online · Frostpine Village</title>
+<style>
+:root{--bg:#0b0620;--panel:rgba(18,10,48,.88);--line:rgba(160,120,255,.35);--cyan:#35e0ff;--pink:#ff3fa4;--snow:#f3f0ff;--mute:#a89cd0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--snow);font:14px/1.4 system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh}
+.hud{position:fixed;left:0;right:0;pointer-events:none}
+#top{top:max(8px,env(safe-area-inset-top));padding:0 10px;display:flex;justify-content:space-between;gap:8px}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:700;font-size:12.5px;letter-spacing:.03em}
+#log{left:10px;bottom:max(54px,calc(env(safe-area-inset-bottom) + 50px));width:min(420px,70vw);max-height:30vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font-size:12.5px;text-shadow:0 1px 2px #000}
+#log div{background:rgba(8,4,28,.55);padding:2px 8px;border-radius:8px;width:fit-content;max-width:100%;word-break:break-word}
+#log .n{color:var(--cyan);font-weight:700}#log .s{color:var(--mute);font-style:italic}
+#bar{bottom:max(8px,env(safe-area-inset-bottom));padding:0 10px;display:flex;gap:8px;pointer-events:auto}
+#bar input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--snow);border-radius:12px;padding:9px 12px;font:inherit;outline:none}
+#bar input:focus{border-color:var(--cyan)}
+button{font:inherit;font-weight:800;letter-spacing:.04em;color:#07031a;background:linear-gradient(135deg,var(--cyan),#7a6bff);border:0;border-radius:12px;padding:9px 16px;cursor:pointer}
+#join{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 20%,#241060,#0b0620 70%);z-index:5;padding:12px;overflow:auto}
+#join .box{width:min(760px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 0 40px rgba(122,107,255,.25)}
+#join h1{margin:0 0 4px;font-size:22px;letter-spacing:.05em}#join p{margin:0 0 12px;color:var(--mute)}
+#join .row{display:flex;gap:8px;margin-bottom:12px}#join input{flex:1;min-width:0;background:#120a30;border:1px solid var(--line);color:var(--snow);border-radius:12px;padding:10px 12px;font:inherit;outline:none}
+#heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;max-height:34vh;overflow:auto;padding:2px;margin-bottom:12px;touch-action:pan-y}
+#heroes img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid transparent;background:#1a1040;cursor:pointer}
+#heroes img.on{border-color:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+#msg{color:var(--pink);min-height:1.4em;margin-top:8px;font-weight:700}
+a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="top"><div class="pill" id="loc">Frostpine Village</div><div class="pill" id="cnt">0 online</div></div>
+<div class="hud" id="log"></div>
+<div class="hud" id="bar"><input id="chat" maxlength="120" placeholder="Say something… (Enter)" autocomplete="off" enterkeyhint="send"><button id="send">SEND</button></div>
+<div id="join"><div class="box">
+  <h1>CHRISTMAS CLASH ONLINE</h1>
+  <p>Frostpine Village · early test. Pick a hero, enter a name and walk around. Click or tap the ground to move.</p>
+  <div class="row"><input id="name" maxlength="16" placeholder="Your name" autocomplete="off"><button id="go">ENTER WORLD</button></div>
+  <div id="heroes"></div>
+  <div id="msg"></div>
+  <p style="margin:8px 0 0;font-size:12px"><a href="index.html">← Back to Christmas Clash</a></p>
+</div></div>
+<script src="config.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('c'),x=cv.getContext('2d');
+const qs=new URLSearchParams(location.search);
+const local=['localhost','127.0.0.1',''].includes(location.hostname);
+const SERVER=qs.get('server')||(window.CCLASH_CONFIG&&window.CCLASH_CONFIG.mmoServer)||(local?'ws://'+(location.hostname||'localhost')+':8080':'');
+let hero=+(localStorage.getItem('cco.hero')||0),ws=null,W=null,me=0,players=new Map(),bubbles=new Map(),cam={x:0,y:0},tapFx=null,logEl=$('log'),connected=false;
+const imgs={};const img=h=>imgs[h]||(imgs[h]=Object.assign(new Image(),{src:'assets/fighters/'+String(h+1).padStart(2,'0')+'.webp'}));
+$('name').value=localStorage.getItem('cco.name')||'';
+const H=$('heroes');for(let i=0;i<49;i++){const im=new Image();im.src='assets/fighters/'+String(i+1).padStart(2,'0')+'.webp';im.alt='';im.loading='lazy';if(i===hero)im.className='on';im.onclick=()=>{hero=i;[...H.children].forEach((e,k)=>e.className=k===i?'on':'')};H.appendChild(im)}
+function say(who,text,sys){const d=document.createElement('div');if(sys){d.className='s';d.textContent=text}else{const n=document.createElement('span');n.className='n';n.textContent=who+': ';d.append(n,document.createTextNode(text))}logEl.appendChild(d);while(logEl.children.length>7)logEl.firstChild.remove()}
+function fail(t){$('msg').textContent=t;$('join').style.display='flex'}
+function connect(){
+  if(!SERVER){fail('The game server is not set up yet. Ask the host to add mmoServer in config.js.');return}
+  $('msg').textContent='Connecting…';
+  try{ws=new WebSocket(SERVER)}catch(e){fail('Could not reach the server.');return}
+  ws.onopen=()=>ws.send(JSON.stringify({t:'join',name:$('name').value.trim(),hero}));
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch{return}
+    if(m.t==='welcome'){W=m;W.solid=Uint8Array.from(atob(m.solid),c=>c.charCodeAt(0));me=m.id;connected=true;$('join').style.display='none';say('', 'Welcome to Frostpine Village!',1)}
+    else if(m.t==='snap'){const seen=new Set();for(const p of m.p){seen.add(p.id);let o=players.get(p.id);if(!o){o={x:p.x,y:p.y};players.set(p.id,o)}Object.assign(o,{tx:p.x,ty:p.y,n:p.n,h:p.h,f:p.f,mv:p.mv,id:p.id})}
+      for(const k of players.keys())if(!seen.has(k))players.delete(k);$('cnt').textContent=players.size+' online'}
+    else if(m.t==='chat'){say(m.n,m.m);bubbles.set(m.id,{m:m.m,t:5})}
+    else if(m.t==='sys')say('',m.m,1);
+    else if(m.t==='left')say('',m.n+' left',1);
+    else if(m.t==='full')fail('The village is full. Try again in a moment.')};
+  ws.onclose=()=>{if(connected){connected=false;say('','Disconnected. Reload to reconnect.',1);$('msg').textContent='Disconnected.';}else if(!$('msg').textContent.startsWith('The'))fail('Could not reach the server.')};
+}
+$('go').onclick=()=>{localStorage.setItem('cco.name',$('name').value.trim());localStorage.setItem('cco.hero',hero);connect()};
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+function sendChat(){const v=$('chat').value.trim();if(v&&ws&&connected)ws.send(JSON.stringify({t:'chat',m:v}));$('chat').value='';$('chat').blur()}
+$('send').onclick=sendChat;
+addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement!==$('chat')&&connected){e.preventDefault();$('chat').focus()}else if(e.key==='Enter'&&document.activeElement===$('chat')){e.preventDefault();sendChat()}else if(e.key==='Escape')$('chat').blur()});
+// view
+let VW=960,VH=540,scale=1,dpr=1;
+function fit(){dpr=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;scale=Math.max(.55,Math.min(1.6,Math.min(w/820,h/460)))*(w<700?1.05:1);VW=w/scale;VH=h/scale}
+addEventListener('resize',fit);fit();
+function toWorld(cx,cy){return{x:cx/scale+cam.x,y:cy/scale+cam.y}}
+cv.addEventListener('pointerdown',e=>{if(!connected||!W)return;const p=toWorld(e.clientX,e.clientY);ws.send(JSON.stringify({t:'move',x:p.x,y:p.y}));tapFx={x:p.x,y:p.y,t:.6}});
+// drawing
+function ground(){const T=W.tile;x.fillStyle='#dfeaf7';x.fillRect(0,0,W.cols*T,W.rows*T);
+  for(let j=0;j<W.rows;j++)for(let i=0;i<W.cols;i++){if((i+j)%2===0){x.fillStyle='rgba(180,205,235,.28)';x.fillRect(i*T,j*T,T,T)}}
+  // paths
+  x.fillStyle='rgba(150,120,95,.35)';x.fillRect(2*T,12*T,36*T,3*T);x.fillRect(19*T,2*T,2*T,24*T);
+  const p=W.pond;x.fillStyle='#9fd6f5';x.beginPath();x.roundRect(p.x*T,p.y*T,p.w*T,p.h*T,26);x.fill();x.strokeStyle='#e9f7ff';x.lineWidth=4;x.stroke();
+  x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2;x.beginPath();x.moveTo((p.x+1)*T,(p.y+2)*T);x.lineTo((p.x+3)*T,(p.y+1.5)*T);x.moveTo((p.x+4)*T,(p.y+4)*T);x.lineTo((p.x+7)*T,(p.y+3.4)*T);x.stroke()}
+function pine(px,py,s){x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(px,py+2,16*s,6*s,0,0,7);x.fill();x.fillStyle='#6b4a2a';x.fillRect(px-4*s,py-12*s,8*s,14*s);
+  for(let k=0;k<3;k++){x.fillStyle=k%2?'#1f7a4c':'#27935c';x.beginPath();x.moveTo(px,py-62*s+k*18*s);x.lineTo(px+(20+k*5)*s,py-16*s+k*8*s-6*s);x.lineTo(px-(20+k*5)*s,py-16*s+k*8*s-6*s);x.fill();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.moveTo(px,py-62*s+k*18*s);x.lineTo(px+7*s,py-48*s+k*18*s);x.lineTo(px-7*s,py-48*s+k*18*s);x.fill()}}
+function building(b){const T=W.tile,px=b.x*T,py=b.y*T,w=b.w*T,h=b.h*T;x.fillStyle='rgba(0,0,0,.2)';x.fillRect(px+8,py+h-4,w,10);
+  x.fillStyle='#b5523a';x.fillRect(px,py+20,w,h-20);x.fillStyle='#8f3d2b';for(let k=0;k<b.w;k++)x.fillRect(px+k*T+2,py+24,3,h-28);
+  x.fillStyle='#f4f7ff';x.beginPath();x.moveTo(px-10,py+28);x.lineTo(px+w/2,py-18);x.lineTo(px+w+10,py+28);x.closePath();x.fill();x.strokeStyle='#9bb2d6';x.lineWidth=3;x.stroke();
+  x.fillStyle='#3a2410';x.fillRect(px+w/2-14,py+h-40,28,40);x.fillStyle='#ffd98a';for(const dx of[-w/2+22,w/2-48])x.fillRect(px+w/2+dx,py+40,26,22);
+  x.font='700 13px system-ui';x.textAlign='center';x.fillStyle='rgba(8,4,28,.7)';const tw=x.measureText(b.name).width+16;x.beginPath();x.roundRect(px+w/2-tw/2,py-44,tw,22,8);x.fill();x.fillStyle='#fff';x.fillText(b.name,px+w/2,py-28)}
+function player(p,self,T){const px=p.x,py=p.y,bob=p.mv?Math.sin(T*14)*3:Math.sin(T*2)*1;
+  x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(px,py,18,7,0,0,7);x.fill();
+  const r=24,cy=py-r-8+bob,im=img(p.h);x.save();x.beginPath();x.arc(px,cy,r,0,7);x.clip();if(im.complete&&im.naturalWidth)x.drawImage(im,px-r,cy-r,r*2,r*2);else{x.fillStyle='#4a3a8a';x.fill()}x.restore();
+  x.lineWidth=self?4:3;x.strokeStyle=self?'#35e0ff':'#fff';x.beginPath();x.arc(px,cy,r,0,7);x.stroke();
+  x.font='700 12px system-ui';x.textAlign='center';const tw=x.measureText(p.n).width+12;x.fillStyle='rgba(8,4,28,.72)';x.beginPath();x.roundRect(px-tw/2,py+4,tw,17,8);x.fill();x.fillStyle=self?'#7ff0ff':'#fff';x.fillText(p.n,px,py+16);
+  const b=bubbles.get(p.id);if(b){x.font='600 12.5px system-ui';const lines=wrap(b.m,26),bw=Math.min(190,Math.max(...lines.map(l=>x.measureText(l).width))+16),bh=lines.length*15+10,by=cy-r-bh-12;x.globalAlpha=Math.min(1,b.t);x.fillStyle='#fff';x.beginPath();x.roundRect(px-bw/2,by,bw,bh,9);x.fill();x.beginPath();x.moveTo(px-5,by+bh);x.lineTo(px,by+bh+7);x.lineTo(px+5,by+bh);x.fill();x.fillStyle='#1b1240';lines.forEach((l,k)=>x.fillText(l,px,by+16+k*15));x.globalAlpha=1}}
+function wrap(s,n){const w=s.split(' '),o=[];let l='';for(const t of w){if((l+' '+t).trim().length>n){if(l)o.push(l);l=t.slice(0,n)}else l=(l+' '+t).trim()}if(l)o.push(l);return o.slice(0,4)}
+let last=performance.now(),T=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;T+=dt;
+  x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#0b0620';x.fillRect(0,0,innerWidth,innerHeight);
+  if(!W){return}
+  for(const p of players.values()){const k=1-Math.pow(.0005,dt);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
+  for(const [k,b] of bubbles){b.t-=dt;if(b.t<=0)bubbles.delete(k)}
+  const mp=players.get(me);if(mp){cam.x+=(mp.x-VW/2-cam.x)*Math.min(1,dt*8);cam.y+=(mp.y-VH/2-cam.y)*Math.min(1,dt*8)}
+  const mw=W.cols*W.tile,mh=W.rows*W.tile;cam.x=Math.max(0,Math.min(Math.max(0,mw-VW),cam.x));cam.y=Math.max(0,Math.min(Math.max(0,mh-VH),cam.y));if(mw<VW)cam.x=-(VW-mw)/2;if(mh<VH)cam.y=-(VH-mh)/2;
+  x.save();x.scale(scale,scale);x.translate(-Math.round(cam.x),-Math.round(cam.y));
+  ground();
+  // border trees
+  const T32=W.tile,items=[];
+  for(let i=0;i<W.cols;i++){items.push({y:T32,d:()=>pine(i*T32+16,T32+6,.9)},{y:(W.rows)*T32,d:()=>pine(i*T32+16,W.rows*T32+4,.9)})}
+  for(let j=1;j<W.rows-1;j++){items.push({y:(j+1)*T32,d:()=>pine(16,(j+1)*T32,.9)},{y:(j+1)*T32,d:()=>pine(W.cols*T32-16,(j+1)*T32,.9)})}
+  for(const [i,j] of W.trees)items.push({y:(j+1)*T32,d:()=>pine(i*T32+16,(j+1)*T32,1.05)});
+  for(const b of W.buildings)items.push({y:(b.y+b.h)*T32,d:()=>building(b)});
+  for(const p of players.values())items.push({y:p.y,d:()=>player(p,p.id===me,T)});
+  items.sort((a,b)=>a.y-b.y);for(const it of items)it.d();
+  if(tapFx){tapFx.t-=dt;if(tapFx.t<=0)tapFx=null;else{x.strokeStyle='rgba(53,224,255,'+tapFx.t/.6+')';x.lineWidth=3;x.beginPath();x.ellipse(tapFx.x,tapFx.y,22*(1.2-tapFx.t),10*(1.2-tapFx.t),0,0,7);x.stroke()}}
+  // snow
+  x.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<70;i++){const sx=(i*137+T*18*(1+i%3*.3))%VW,sy=(i*71+T*40*(1+i%4*.25))%VH;x.fillRect(cam.x+sx,cam.y+sy,2+i%2,2+i%2)}
+  x.restore()}
+requestAnimationFrame(frame);
+window.__cco={get players(){return players},get me(){return me},get connected(){return connected},get W(){return W},send:o=>ws&&ws.send(JSON.stringify(o))};
+})();
+</script>
+</body>
+</html>
