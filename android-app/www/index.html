@@ -89,6 +89,7 @@ function prs(id,i){if(i>=0){TH[id]=i;K[TB[i][0]]=1;PR[TB[i][0]]=1}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const[px,py]=tp(e);au();if(py<30&&px>W-160){px>W-77?tgl():goFS();return}if(TOUCH&&!fsT){fsT=1;goFS()}
  if(S=='sel'&&px<160&&py<24){if(!ONL){TS=3-TS;pk=0;SL=[[],[]]}sf('ok');return}
  if(S=='sel'&&px>=160&&px<316&&py<24){sf('ok');ntoggle();return}
+ if(S=='sel'&&py>=27&&py<49&&px>=288&&px<382&&window.CCB){sf('ok');CCB.open();return}
  if(S=='sel'&&py>=30&&py<54&&px>=W-296){sf('ok');px<W-150?qmStart():onUI();return}
  if(S=='sel'&&py>=24&&py<52&&px<290){sf('ok');if(px<96)tglGl();else if(px<192)lbUI();else acUI();return}
  if(S=='sel'&&py>=100&&py<=128&&SKINID(cur)&&((px>10&&px<290&&pk==0)||(px>670&&px<950&&pk==1))){tglSkin(cur);return}
@@ -1006,7 +1007,7 @@ function draw(){bg();
   [...SL[1],...(pk==1?[cur]:[])].forEach(id=>{x.strokeStyle='#ff6b6b';x.strokeRect(gx+(id%7)*cw+4,gy+Math.floor(id/7)*ch+4,cw-8,ch-8)});
   [[A,150,'P1','#ffd24a'],[B,810,M==2?'P2':'CPU','#ff6b6b']].forEach(([id,px,l,c],si)=>{txt(l+(TS>1?'  '+(SL[si].length+(pk==si?1:0))+'/'+TS:''),px,80,22,c);if(id<0){txt('waiting…',px,300,18,'#fff9');return}const sk=skinOn(id)&&!(px>W/2&&M==1);spr(sk?100+id:id,px,400,300,px>W/2?-1:1);mbar(px,id);if(id==cur&&SKINID(id))skbtn(px,id);txt(nm(id,sk),px,428,20);const q=ST(id,sk);txt(q.tag+' · HP '+q.hp+' SPD '+q.sp+' POW '+Math.round(q.pw*100)+'% CD '+Math.round(q.cr*100)+'%',px,447,11,'#fffc');
    (sk&&id==4?KSK:sk&&id==8?GSK:sk&&id==2?NSK:sk&&id==27?NPSK:sk&&id==32?JKSK:sk&&id==3?RBSK:sk&&id==47?EJSK:SKL(id)).forEach((k,i)=>txt(LET[i]+' · '+k.n,px,462+i*14,13,k.c));txt('★ '+spn(id,sk),px,520,12,'#fff');txt('Combo: '+CS(id).map(q=>LET[q]).join(' › ')+'  '+cbn(id),px,534,11,'#ffd24a')});
-  if(!TOUCH)txt(pk==0?(M==1?'1 PLAYER vs CPU':'2 PLAYERS')+'  ·  P1: arrows pick, Enter confirm  ·  Tab: mode  ·  V: tag match '+(TS>1?'ON':'OFF'):(M==1?'Pick your CPU opponent  ·  R: random':'P2: pick your fighter')+'  ·  Enter confirm  ·  Backspace: back',W/2,H-10,14,'#fffc');nbtn('TAG MATCH: '+(TS>1?'ON':'OFF'),6,2,150,20,TS>1?'#ffd24a':'#cbb8ee',TS>1);nbtn(ONL?'ONLINE: CONNECTED':peer&&!QM?'ONLINE: WAITING…':'PLAY ONLINE',162,2,154,20,ONL?'#6bff7a':'#4af2ff',ONL||(peer&&!QM));[['GAUNTLET: '+(GM?'ON':'OFF'),6,GM?'#ffd24a':'#fffd'],['RANKS',100,'#ff9f1a'],[SES?SES.name.slice(0,11):'SIGN IN',194,SES?'#6bff7a':'#fffd']].forEach(([t,bx,c])=>nbtn(t,bx,27,90,20,c,c!='#fffd'));{const sq=QM&&!ONL;[[sq?'SEARCHING… (CANCEL)':'QUICK MATCH',W-296,144,sq?(Math.sin(T*6)>0?'#ffd24a':'#fff'):'#6bff7a'],['WHO\'S ONLINE'+(ONPok?' ('+ONP.length+')':''),W-148,144,'#7ad7ff']].forEach(([t,bx,bw,c],k)=>nbtn(t,bx,30,bw-4,21,c,k==0||sq))};if(tipT>0||nst)txt(tipT>0?tip:nst,W/2,58,13,tipT>0?'#ffd24a':'#7ad7ff');if(SAVE.dev)txt('DEV UNLOCK ON',8,H-6,10,'#ff6b6b','left');if(TOUCH){x.fillStyle='#120a14';x.fillRect(260,H-26,440,26);txt(pk==0?'Tap your fighter · tap again to confirm':'Tap opponent · again to FIGHT · left: back · right: random',W/2,H-8,16,'#ffd24a')}return}
+  if(!TOUCH)txt(pk==0?(M==1?'1 PLAYER vs CPU':'2 PLAYERS')+'  ·  P1: arrows pick, Enter confirm  ·  Tab: mode  ·  V: tag match '+(TS>1?'ON':'OFF'):(M==1?'Pick your CPU opponent  ·  R: random':'P2: pick your fighter')+'  ·  Enter confirm  ·  Backspace: back',W/2,H-10,14,'#fffc');nbtn('TAG MATCH: '+(TS>1?'ON':'OFF'),6,2,150,20,TS>1?'#ffd24a':'#cbb8ee',TS>1);nbtn(ONL?'ONLINE: CONNECTED':peer&&!QM?'ONLINE: WAITING…':'PLAY ONLINE',162,2,154,20,ONL?'#6bff7a':'#4af2ff',ONL||(peer&&!QM));[['GAUNTLET: '+(GM?'ON':'OFF'),6,GM?'#ffd24a':'#fffd'],['RANKS',100,'#ff9f1a'],[SES?SES.name.slice(0,11):'SIGN IN',194,SES?'#6bff7a':'#fffd'],['CARD BATTLE',288,'#ff7ad9']].forEach(([t,bx,c])=>nbtn(t,bx,27,90,20,c,c!='#fffd'));{const sq=QM&&!ONL;[[sq?'SEARCHING… (CANCEL)':'QUICK MATCH',W-296,144,sq?(Math.sin(T*6)>0?'#ffd24a':'#fff'):'#6bff7a'],['WHO\'S ONLINE'+(ONPok?' ('+ONP.length+')':''),W-148,144,'#7ad7ff']].forEach(([t,bx,bw,c],k)=>nbtn(t,bx,30,bw-4,21,c,k==0||sq))};if(tipT>0||nst)txt(tipT>0?tip:nst,W/2,58,13,tipT>0?'#ffd24a':'#7ad7ff');if(SAVE.dev)txt('DEV UNLOCK ON',8,H-6,10,'#ff6b6b','left');if(TOUCH){x.fillStyle='#120a14';x.fillRect(260,H-26,440,26);txt(pk==0?'Tap your fighter · tap again to confirm':'Tap opponent · again to FIGHT · left: back · right: random',W/2,H-8,16,'#ffd24a')}return}
  x.fillStyle='#e8f1ff';x.fillRect(0,GY,W,H-GY);for(const z of ZN)drawZn(z);
  for(const a of F){x.fillStyle='#0004';x.beginPath();x.ellipse(a.x,GY+2,50,10,0,0,7);x.fill()}
  for(const a of F){x.save();x.translate(a.x,a.y);const on=a.at>0,s=a.cs,am=.8+.1*(a.id%5),sn=Math.sin(T*40);
@@ -1072,4 +1073,727 @@ requestAnimationFrame(loop);
   rb.classList.toggle('rdy',!!(a&&a.mt>=100));tg.style.opacity=TS>1?1:.45},100);
  addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#psp'))e.preventDefault()});
 })();
-</script></body></html>
+</script><!--CB:START--><script id="cardbattle">window.CC_CARDS=[{"id":1,"name":"Stapler Shot","cost":1,"cat":"Attack","cls":"Rusher","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":25,"hits":1}],"text":"25 damage"},{"id":2,"name":"Paperwork Barrage","cost":2,"cat":"Attack","cls":"Rusher","rarity":"Rare","tgt":"E","fx":[{"k":"dmg","v":15,"hits":3}],"text":"15 damage × 3 hits"},{"id":3,"name":"Coffee-Fueled Rage","cost":1,"cat":"Attack","cls":"Brawler","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":20,"hits":1},{"k":"hype","v":10,"on":"self"}],"text":"20 damage; gain 10 Hype","sheetText":"20 damage; gain 1 Hype","note":"Hype 1 became 10 (Hype is a 0-100 meter)."},{"id":4,"name":"Deadline Slam","cost":2,"cat":"Attack","cls":"Brawler","rarity":"Rare","tgt":"E","fx":[{"k":"dmg","v":45,"hits":1}],"text":"45 damage"},{"id":5,"name":"Keyboard Smash","cost":1,"cat":"Attack","cls":"Caster","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":20,"hits":1},{"k":"status","name":"jam","dur":1,"chance":0.2}],"text":"20 damage; 20% chance to Jam"},{"id":6,"name":"Office Chair Charge","cost":2,"cat":"Attack","cls":"Brawler","rarity":"Rare","tgt":"E","fx":[{"k":"dmg","v":40,"hits":1},{"k":"push"}],"text":"40 damage; push target back","note":"Push = target acts last this round."},{"id":7,"name":"Printer Punch","cost":1,"cat":"Attack","cls":"Tank","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":25,"hits":1,"bonusIf":"shield","bonus":10}],"text":"25 damage; bonus vs. Shield","note":"Assumed +10 damage if the target has Shield."},{"id":8,"name":"Desk Dive","cost":2,"cat":"Attack","cls":"Rusher","rarity":"Rare","tgt":"ER","fx":[{"k":"dmg","v":35,"hits":1}],"text":"35 damage to a random enemy"},{"id":9,"name":"File Cabinet Drop","cost":3,"cat":"Attack","cls":"Brawler","rarity":"Epic","tgt":"E","fx":[{"k":"dmg","v":65,"hits":1}],"text":"65 damage"},{"id":10,"name":"Angry Email","cost":1,"cat":"Attack","cls":"Caster","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":20,"hits":1},{"k":"atkmod","pct":-10,"dur":2}],"text":"20 damage; reduce Attack by 10% for 2 rounds","sheetText":"20 damage; reduce Attack by 5","note":"Flat Attack 5 became a percentage; assumed 2 rounds."},{"id":11,"name":"Spreadsheet Strike","cost":1,"cat":"Attack","cls":"Tank","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":25,"hits":1}],"text":"25 damage","note":"Same effect as Stapler Shot."},{"id":12,"name":"Mouse Click Combo","cost":1,"cat":"Attack","cls":"Rusher","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":10,"hits":3}],"text":"10 damage × 3 hits"},{"id":13,"name":"Overtime Elbow","cost":2,"cat":"Attack","cls":"Brawler","rarity":"Rare","tgt":"E","fx":[{"k":"dmg","v":45,"hits":1},{"k":"selfhp","v":-10,"on":"self"}],"text":"45 damage; lose 10 HP"},{"id":14,"name":"Meeting Room Brawl","cost":2,"cat":"Attack","cls":"Brawler","rarity":"Rare","tgt":"EA","fx":[{"k":"dmg","v":25,"hits":1}],"text":"25 damage to all enemies"},{"id":15,"name":"Project Deadline","cost":3,"cat":"Attack","cls":"Brawler","rarity":"Epic","tgt":"E","fx":[{"k":"dmg","v":70,"hits":1}],"text":"70 damage"},{"id":16,"name":"Coffee Mug Swing","cost":1,"cat":"Attack","cls":"Tank","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":30,"hits":1}],"text":"30 damage"},{"id":17,"name":"Double Monitor Slam","cost":2,"cat":"Attack","cls":"Brawler","rarity":"Rare","tgt":"E","fx":[{"k":"dmg","v":50,"hits":1}],"text":"50 damage"},{"id":18,"name":"Lunch Break Ambush","cost":1,"cat":"Attack","cls":"Tank","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":25,"hits":1},{"k":"shield","v":10,"on":"self"}],"text":"25 damage; gain 10 Shield"},{"id":19,"name":"Office Supply Frenzy","cost":2,"cat":"Attack","cls":"Rusher","rarity":"Rare","tgt":"E","fx":[{"k":"dmg","v":20,"hits":2}],"text":"20 damage × 2 hits"},{"id":20,"name":"Report Submission","cost":1,"cat":"Attack","cls":"Rusher","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":25,"hits":1},{"k":"draw","n":1,"on":"self"}],"text":"25 damage; draw 1 card"},{"id":21,"name":"Boss's Desk Slam","cost":3,"cat":"Attack","cls":"Brawler","rarity":"Epic","tgt":"E","fx":[{"k":"dmg","v":60,"hits":1},{"k":"status","name":"stun","dur":1,"ifHpBelow":0.3}],"text":"60 damage; Stun if target below 30% HP"},{"id":22,"name":"Rubber Stamp Strike","cost":1,"cat":"Attack","cls":"Caster","rarity":"Common","tgt":"E","fx":[{"k":"dmg","v":20,"hits":1},{"k":"status","name":"mark","dur":1}],"text":"20 damage; apply Mark"},{"id":23,"name":"Contract Crusher","cost":2,"cat":"Attack","cls":"Tank","rarity":"Rare","tgt":"E","fx":[{"k":"removeshield","v":20},{"k":"dmg","v":40,"hits":1}],"text":"40 damage; remove 20 Shield","note":"Assumed the 20 Shield is removed before the damage lands."},{"id":24,"name":"Annual Review Beatdown","cost":2,"cat":"Attack","cls":"Caster","rarity":"Rare","tgt":"E","fx":[{"k":"dmg","v":50,"hits":1,"bonusIf":"debuffed","bonus":15}],"text":"50 damage; bonus vs. debuffed targets","note":"Assumed +15 damage if the target has any debuff."},{"id":25,"name":"Corporate Chaos","cost":3,"cat":"Attack","cls":"Caster","rarity":"Epic","tgt":"EA","fx":[{"k":"dmg","v":30,"hits":1}],"text":"30 damage to all enemies"},{"id":26,"name":"Office Chair Shield","cost":1,"cat":"Defense","cls":"Tank","rarity":"Common","tgt":"S","fx":[{"k":"shield","v":35}],"text":"Gain 35 Shield"},{"id":27,"name":"Paper Armor","cost":1,"cat":"Defense","cls":"Rusher","rarity":"Common","tgt":"S","fx":[{"k":"shield","v":25},{"k":"draw","n":1}],"text":"Gain 25 Shield; draw 1 card"},{"id":28,"name":"Laptop Block","cost":1,"cat":"Defense","cls":"Tank","rarity":"Common","tgt":"S","fx":[{"k":"shield","v":20},{"k":"nexthitreduce","v":10}],"text":"Gain 20 Shield; reduce next hit by 10"},{"id":29,"name":"Not My Problem","cost":0,"cat":"Defense","cls":"Caster","rarity":"Common","tgt":"S","fx":[{"k":"shield","v":10},{"k":"cleanse","n":1}],"text":"Gain 10 Shield; remove 1 debuff"},{"id":30,"name":"Filing Cabinet Cover","cost":2,"cat":"Defense","cls":"Tank","rarity":"Rare","tgt":"S","fx":[{"k":"shield","v":50}],"text":"Gain 50 Shield"},{"id":31,"name":"Corporate Insurance","cost":2,"cat":"Defense","cls":"Tank","rarity":"Rare","tgt":"S","fx":[{"k":"shield","v":30},{"k":"critimmune"}],"text":"Gain 30 Shield; prevent next critical hit"},{"id":32,"name":"HR Protection","cost":1,"cat":"Defense","cls":"Tank","rarity":"Common","tgt":"A","fx":[{"k":"shield","v":20,"on":"self"},{"k":"intercept","scope":"ally"}],"text":"Gain 20 Shield; protect an ally"},{"id":33,"name":"Coffee Immunity","cost":1,"cat":"Defense","cls":"Brawler","rarity":"Common","tgt":"S","fx":[{"k":"incomingreduce","pct":30,"dur":1}],"text":"Reduce incoming damage by 30% this round","sheetText":"Reduce incoming damage by 30% this turn"},{"id":34,"name":"Emergency Sick Leave","cost":2,"cat":"Defense","cls":"Caster","rarity":"Rare","tgt":"S","fx":[{"k":"heal","v":35}],"text":"Heal 35 HP"},{"id":35,"name":"Work From Home","cost":1,"cat":"Defense","cls":"Rusher","rarity":"Common","tgt":"S","fx":[{"k":"shield","v":20},{"k":"evade","n":1}],"text":"Gain 20 Shield; evade next single-target attack"},{"id":36,"name":"Desk Fortification","cost":2,"cat":"Defense","cls":"Tank","rarity":"Rare","tgt":"AA","fx":[{"k":"shield","v":20}],"text":"All allies gain 20 Shield"},{"id":37,"name":"Legal Department","cost":2,"cat":"Defense","cls":"Caster","rarity":"Rare","tgt":"S","fx":[{"k":"reflect","pct":35,"dur":1}],"text":"Reflect 35% of damage received this round","sheetText":"Reflect 20% of damage received this turn"},{"id":38,"name":"Employee Benefits","cost":1,"cat":"Defense","cls":"Tank","rarity":"Common","tgt":"S","fx":[{"k":"heal","v":15},{"k":"shield","v":15}],"text":"Heal 15 HP; gain 15 Shield"},{"id":39,"name":"Stress Ball Defense","cost":1,"cat":"Defense","cls":"Brawler","rarity":"Common","tgt":"S","fx":[{"k":"shield","v":25},{"k":"hype","v":10}],"text":"Gain 25 Shield; gain 10 Hype","sheetText":"Gain 25 Shield; gain 1 Hype","note":"Hype 1 became 10."},{"id":40,"name":"Union Protection","cost":2,"cat":"Defense","cls":"Tank","rarity":"Rare","tgt":"AA","fx":[{"k":"incomingreduce","pct":25,"dur":1}],"text":"Reduce damage to all allies by 25% this round","sheetText":"Reduce damage to all allies by 25% this turn"},{"id":41,"name":"Security Guard","cost":1,"cat":"Defense","cls":"Tank","rarity":"Common","tgt":"S","fx":[{"k":"intercept","scope":"any"}],"text":"Intercept next attack targeting an ally"},{"id":42,"name":"Sick Day Recovery","cost":2,"cat":"Defense","cls":"Caster","rarity":"Rare","tgt":"S","fx":[{"k":"heal","v":25},{"k":"cleanse","names":["burnout"]}],"text":"Heal 25 HP; remove Burnout"},{"id":43,"name":"Executive Protection","cost":2,"cat":"Defense","cls":"Tank","rarity":"Rare","tgt":"S","fx":[{"k":"shield","v":40},{"k":"taunt","dur":1}],"text":"Gain 40 Shield; Taunt enemies"},{"id":44,"name":"Emergency Evacuation","cost":2,"cat":"Defense","cls":"Rusher","rarity":"Rare","tgt":"S","fx":[{"k":"evade","n":1},{"k":"hype","v":-10}],"text":"Evade next attack; lose 10 Hype"},{"id":45,"name":"Golden Parachute","cost":3,"cat":"Defense","cls":"Brawler","rarity":"Epic","tgt":"S","fx":[{"k":"shield","v":60},{"k":"heal","v":20}],"text":"Gain 60 Shield; heal 20 HP"},{"id":46,"name":"Mandatory Overtime","cost":2,"cat":"Debuff & Control","cls":"Brawler","rarity":"Epic","tgt":"E","fx":[{"k":"dmgoutmod","pct":-20,"dur":1}],"text":"Enemy deals 20% less damage next round","sheetText":"Enemy deals 20% less damage next turn"},{"id":47,"name":"Performance Review","cost":1,"cat":"Debuff & Control","cls":"Caster","rarity":"Rare","tgt":"E","fx":[{"k":"atkmod","pct":-15,"dur":2}],"text":"Reduce Attack by 15% for 2 rounds","sheetText":"Reduce Attack by 15 for 2 turns","note":"Flat Attack 15 became a percentage."},{"id":48,"name":"HR Warning","cost":1,"cat":"Debuff & Control","cls":"Caster","rarity":"Rare","tgt":"E","fx":[{"k":"status","name":"silence","dur":1}],"text":"Silence next special ability","note":"Silence = cannot play Ultimate cards."},{"id":49,"name":"Meeting That Could Be An Email","cost":2,"cat":"Debuff & Control","cls":"Tank","rarity":"Epic","tgt":"E","fx":[{"k":"status","name":"stun","dur":1}],"text":"Stun 1 enemy for 1 action"},{"id":50,"name":"Printer Jam","cost":1,"cat":"Debuff & Control","cls":"Rusher","rarity":"Rare","tgt":"E","fx":[{"k":"energylose","n":1}],"text":"Target loses 1 Energy next round","sheetText":"Target loses 1 Energy next turn"},{"id":51,"name":"Micromanagement","cost":1,"cat":"Debuff & Control","cls":"Caster","rarity":"Rare","tgt":"E","fx":[{"k":"forcetarget","dur":1}],"text":"Force target to attack selected ally","note":"Needs a second pick: the ally the target must attack."},{"id":52,"name":"Spreadsheet Confusion","cost":1,"cat":"Debuff & Control","cls":"Caster","rarity":"Rare","tgt":"E","fx":[{"k":"accmod","pct":-25,"dur":2}],"text":"Reduce Accuracy by 25% for 2 rounds","sheetText":"Reduce Accuracy by 25% for 2 turns"},{"id":53,"name":"Unpaid Leave","cost":2,"cat":"Debuff & Control","cls":"Caster","rarity":"Epic","tgt":"E","fx":[{"k":"status","name":"noheal","dur":1}],"text":"Prevent healing next round","sheetText":"Prevent healing next turn"},{"id":54,"name":"Office Gossip","cost":1,"cat":"Debuff & Control","cls":"Caster","rarity":"Rare","tgt":"E","fx":[{"k":"status","name":"mark","dur":1}],"text":"Apply Mark; next attack deals 20% more damage"},{"id":55,"name":"Broken Elevator","cost":1,"cat":"Debuff & Control","cls":"Rusher","rarity":"Rare","tgt":"E","fx":[{"k":"spdmod","pct":-30,"dur":2}],"text":"Reduce Speed by 30%","note":"Assumed 2 rounds."},{"id":56,"name":"Endless Meeting","cost":3,"cat":"Debuff & Control","cls":"Tank","rarity":"Epic","tgt":"EA","fx":[{"k":"status","name":"stun","dur":1}],"text":"Stun all enemies for 1 action"},{"id":57,"name":"Password Reset","cost":1,"cat":"Debuff & Control","cls":"Caster","rarity":"Rare","tgt":"E","fx":[{"k":"disablenext","minCost":2}],"text":"Disable target's next card costing 2+ Energy"},{"id":58,"name":"Budget Cut","cost":2,"cat":"Debuff & Control","cls":"Tank","rarity":"Epic","tgt":"E","fx":[{"k":"removeshield","v":40}],"text":"Remove 40 Shield from target"},{"id":59,"name":"Employee Warning","cost":1,"cat":"Debuff & Control","cls":"Brawler","rarity":"Rare","tgt":"E","fx":[{"k":"status","name":"burnout","dur":2}],"text":"Apply Burnout for 2 rounds","sheetText":"Apply Burnout for 2 turns"},{"id":60,"name":"Internal Investigation","cost":2,"cat":"Debuff & Control","cls":"Caster","rarity":"Epic","tgt":"E","fx":[{"k":"removebuffs"}],"text":"Remove all buffs from target"},{"id":61,"name":"Office Politics","cost":1,"cat":"Debuff & Control","cls":"Rusher","rarity":"Rare","tgt":"E","fx":[{"k":"hype","v":-20}],"text":"Reduce Hype by 20"},{"id":62,"name":"Confidential Report","cost":2,"cat":"Debuff & Control","cls":"Caster","rarity":"Epic","tgt":"E","fx":[{"k":"status","name":"silence","dur":1}],"text":"Silence target for 1 round","sheetText":"Silence target for 1 turn"},{"id":63,"name":"Unnecessary Approval","cost":1,"cat":"Debuff & Control","cls":"Rusher","rarity":"Rare","tgt":"E","fx":[{"k":"delay"}],"text":"Delay target's next move","note":"Delay = target acts last this round."},{"id":64,"name":"Corporate Restructuring","cost":2,"cat":"Debuff & Control","cls":"Tank","rarity":"Epic","tgt":"EA","fx":[{"k":"atkmod","pct":-20,"dur":2}],"text":"Reduce all enemies' Attack by 20% for 2 rounds","sheetText":"Reduce all enemies' Attack by 20% for 2 turns"},{"id":65,"name":"Termination Notice","cost":3,"cat":"Debuff & Control","cls":"Brawler","rarity":"Epic","tgt":"E","fx":[{"k":"dmg","v":35,"hits":1},{"k":"execute","pct":0.1}],"text":"Deal 35 damage; execute below 10% HP"},{"id":66,"name":"Coffee Break","cost":1,"cat":"Support","cls":"Tank","rarity":"Common","tgt":"A","fx":[{"k":"heal","v":25}],"text":"Heal ally 25 HP"},{"id":67,"name":"Team Building","cost":2,"cat":"Support","cls":"Rusher","rarity":"Rare","tgt":"AA","fx":[{"k":"shield","v":20},{"k":"hype","v":10}],"text":"All allies gain 20 Shield and 10 Hype"},{"id":68,"name":"Work Efficiency","cost":1,"cat":"Support","cls":"Rusher","rarity":"Common","tgt":"S","fx":[{"k":"energynext","n":1}],"text":"Gain 1 Energy next round","sheetText":"Gain 1 Energy next turn"},{"id":69,"name":"Promotion","cost":2,"cat":"Support","cls":"Brawler","rarity":"Rare","tgt":"A","fx":[{"k":"atkmod","pct":20,"dur":2}],"text":"Increase ally Attack by 20% for 2 rounds","sheetText":"Increase ally Attack by 20% for 2 turns"},{"id":70,"name":"Salary Day Frenzy","cost":2,"cat":"Support","cls":"Rusher","rarity":"Rare","tgt":"S","fx":[{"k":"heal","v":20},{"k":"hype","v":20}],"text":"Heal self 20 HP; gain 20 Hype"},{"id":71,"name":"Group Chat","cost":1,"cat":"Support","cls":"Rusher","rarity":"Common","tgt":"S","fx":[{"k":"draw","n":2}],"text":"Draw 2 cards"},{"id":72,"name":"Shared Spreadsheet","cost":1,"cat":"Support","cls":"Rusher","rarity":"Common","tgt":"A","fx":[{"k":"nextattackbonus","v":15}],"text":"Next ally attack gains 15 damage"},{"id":73,"name":"Office Lunch","cost":1,"cat":"Support","cls":"Tank","rarity":"Common","tgt":"AA","fx":[{"k":"heal","v":10}],"text":"Heal all allies 10 HP"},{"id":74,"name":"Employee of the Month","cost":2,"cat":"Support","cls":"Brawler","rarity":"Rare","tgt":"A","fx":[{"k":"atkmod","pct":25,"dur":2}],"text":"Increase one ally's Attack by 25% for 2 rounds","sheetText":"Increase one ally's Attack by 25% for 2 turns"},{"id":75,"name":"Team Leader","cost":2,"cat":"Support","cls":"Rusher","rarity":"Rare","tgt":"A","fx":[{"k":"bonusaction","maxCost":1}],"text":"Give one ally an immediate 1-cost bonus action"},{"id":76,"name":"Recruitment Drive","cost":2,"cat":"Support","cls":"Caster","rarity":"Rare","tgt":"S","fx":[{"k":"summon","unit":"intern","hp":50,"dmg":10}],"text":"Summon temporary Intern with 50 HP"},{"id":77,"name":"IT Support","cost":1,"cat":"Support","cls":"Caster","rarity":"Common","tgt":"A","fx":[{"k":"cleanse","names":["jam","silence"]}],"text":"Remove Jam and Silence from an ally"},{"id":78,"name":"Payroll Bonus","cost":1,"cat":"Support","cls":"Rusher","rarity":"Common","tgt":"S","fx":[{"k":"hype","v":20}],"text":"Gain 20 Hype","sheetText":"Gain 2 Hype","note":"Hype 2 became 20."},{"id":79,"name":"Corporate Merger","cost":2,"cat":"Support","cls":"Tank","rarity":"Rare","tgt":"A","fx":[{"k":"transfershield","v":20}],"text":"Transfer 20 Shield from one ally to another","note":"Needs a second pick: the ally that receives the Shield."},{"id":80,"name":"Motivational Speech","cost":2,"cat":"Support","cls":"Brawler","rarity":"Rare","tgt":"AA","fx":[{"k":"atkmod","pct":15,"dur":1}],"text":"All allies gain 15% Attack for 1 round","sheetText":"All allies gain 15 Attack for 1 turn","note":"Flat Attack 15 became a percentage."},{"id":81,"name":"New Employee Orientation","cost":1,"cat":"Support","cls":"Rusher","rarity":"Common","tgt":"S","fx":[{"k":"draw","n":1},{"k":"shield","v":10}],"text":"Draw 1 card; gain 10 Shield"},{"id":82,"name":"Strategic Planning","cost":1,"cat":"Support","cls":"Rusher","rarity":"Common","tgt":"S","fx":[{"k":"preview","n":3,"pick":1}],"text":"Preview 3 cards; choose 1"},{"id":83,"name":"Office Rumor Network","cost":2,"cat":"Support","cls":"Brawler","rarity":"Rare","tgt":"EA","fx":[{"k":"status","name":"mark","dur":1}],"text":"Mark all enemies"},{"id":84,"name":"Work-Life Balance","cost":2,"cat":"Support","cls":"Caster","rarity":"Rare","tgt":"A","fx":[{"k":"heal","v":30},{"k":"cleanse","n":1}],"text":"Heal 30 HP; remove 1 debuff"},{"id":85,"name":"Company Anniversary","cost":3,"cat":"Support","cls":"Tank","rarity":"Epic","tgt":"AA","fx":[{"k":"heal","v":25},{"k":"shield","v":25}],"text":"All allies heal 25 HP and gain 25 Shield"},{"id":86,"name":"CEO's Final Decision","cost":3,"cat":"Ultimate","cls":"Brawler","rarity":"Legendary","tgt":"E","fx":[{"k":"dmg","v":100,"hits":1}],"text":"Deal 100 damage to one enemy"},{"id":87,"name":"System Shutdown","cost":3,"cat":"Ultimate","cls":"Caster","rarity":"Legendary","tgt":"EA","fx":[{"k":"dmg","v":45,"hits":1}],"text":"Deal 45 damage to all enemies; Silence 1 round","sheetText":"Deal 70 damage to all enemies; Silence 1 turn"},{"id":88,"name":"Audit Apocalypse","cost":3,"cat":"Ultimate","cls":"Caster","rarity":"Epic","tgt":"E","fx":[{"k":"removebuffs"},{"k":"dmg","v":60,"hits":1,"perBuffRemoved":20}],"text":"Deal 60 damage; +20 damage per enemy buff removed"},{"id":89,"name":"Procurement Powerbomb","cost":3,"cat":"Ultimate","cls":"Brawler","rarity":"Epic","tgt":"E","fx":[{"k":"removeshield","v":"all"},{"k":"dmg","v":80,"hits":1}],"text":"Deal 80 damage; remove all Shield"},{"id":90,"name":"HR Termination","cost":3,"cat":"Ultimate","cls":"Brawler","rarity":"Epic","tgt":"E","fx":[{"k":"dmg","v":50,"hits":1},{"k":"execute","pct":0.2}],"text":"Deal 50 damage; execute below 20% HP"},{"id":91,"name":"All-Hands Meeting","cost":3,"cat":"Ultimate","cls":"Tank","rarity":"Epic","tgt":"EA","fx":[{"k":"status","name":"stun","dur":1},{"k":"shield","v":30,"on":"allies"}],"text":"Stun all enemies for 1 action; allies gain 30 Shield"},{"id":92,"name":"Printer of Doom","cost":3,"cat":"Ultimate","cls":"Caster","rarity":"Epic","tgt":"EA","fx":[{"k":"dmg","v":32,"hits":1},{"k":"status","name":"jam","dur":1}],"text":"Deal 32 damage to all enemies; apply Jam","sheetText":"Deal 50 damage to all enemies; apply Jam"},{"id":93,"name":"Promotion To Glory","cost":3,"cat":"Ultimate","cls":"Rusher","rarity":"Epic","tgt":"E","fx":[{"k":"dmg","v":70,"hits":1},{"k":"hype","v":50,"on":"self"}],"text":"Deal 70 damage; gain 50 Hype","sheetText":"Deal 80 damage; gain 50 Hype"},{"id":94,"name":"The Boss Is Watching","cost":2,"cat":"Ultimate","cls":"Rusher","rarity":"Epic","tgt":"E","fx":[{"k":"dmg","v":50,"hits":1},{"k":"status","name":"mark","dur":2}],"text":"Deal 50 damage; Mark target for 2 rounds","sheetText":"Deal 60 damage; Mark target for 2 turns"},{"id":95,"name":"The Great Resignation","cost":3,"cat":"Ultimate","cls":"Brawler","rarity":"Epic","tgt":"E","fx":[{"k":"dmg","v":70,"hits":1},{"k":"heal","v":30,"on":"self"}],"text":"Deal 70 damage; heal self 30 HP"},{"id":96,"name":"Payroll Apocalypse","cost":3,"cat":"Ultimate","cls":"Rusher","rarity":"Epic","tgt":"EA","fx":[{"k":"dmg","v":28,"hits":1},{"k":"energynext","n":2,"on":"self"}],"text":"Deal 28 damage to all enemies; gain 2 Energy next round","sheetText":"Deal 40 damage to all enemies; gain 2 Energy next turn"},{"id":97,"name":"Corporate Takeover","cost":3,"cat":"Ultimate","cls":"Brawler","rarity":"Legendary","tgt":"E","fx":[{"k":"dmg","v":90,"hits":1},{"k":"stealshield","v":30}],"text":"Deal 90 damage; steal 30 Shield"},{"id":98,"name":"Mandatory Team Meeting","cost":3,"cat":"Ultimate","cls":"Caster","rarity":"Epic","tgt":"EA","fx":[{"k":"dmg","v":35,"hits":1},{"k":"atkmod","pct":-25,"dur":2}],"text":"Deal 35 damage to all enemies; reduce Attack by 25%","note":"Assumed 2 rounds."},{"id":99,"name":"Deskbreaker 3000","cost":3,"cat":"Ultimate","cls":"Brawler","rarity":"Legendary","tgt":"E","fx":[{"k":"dmg","v":110,"hits":1},{"k":"selfhp","v":-20,"on":"self"}],"text":"Deal 110 damage; lose 20 HP"},{"id":100,"name":"World's Best Employee","cost":3,"cat":"Ultimate","cls":"Tank","rarity":"Legendary","tgt":"E","fx":[{"k":"dmg","v":70,"hits":1},{"k":"heal","v":20,"on":"allies"},{"k":"hype","v":30,"on":"allies"}],"text":"Deal 70 damage; allies heal 20 HP; gain 30 Hype","sheetText":"Deal 80 damage; allies heal 20 HP; gain 30 Hype"}];window.CC_FIGHTERS=[{"id":0,"cls":"Angel","hp":72,"spd":310,"pow":1.1},{"id":1,"cls":"Tank","hp":114,"spd":264,"pow":0.9},{"id":2,"cls":"Caster","hp":99,"spd":234,"pow":1},{"id":3,"cls":"Caster","hp":107,"spd":226,"pow":0.98},{"id":4,"cls":"Brawler","hp":87,"spd":210,"pow":1.16},{"id":5,"cls":"Caster","hp":104,"spd":220,"pow":1},{"id":6,"cls":"Tank","hp":136,"spd":205,"pow":0.91},{"id":7,"cls":"Rusher","hp":76,"spd":299,"pow":1.02},{"id":8,"cls":"Brawler","hp":104,"spd":203,"pow":1.12},{"id":9,"cls":"Tank","hp":168,"spd":196,"pow":0.79},{"id":10,"cls":"Caster","hp":91,"spd":239,"pow":0.98},{"id":11,"cls":"Caster","hp":154,"spd":182,"pow":0.89},{"id":12,"cls":"Caster","hp":117,"spd":204,"pow":0.95},{"id":13,"cls":"Brawler","hp":87,"spd":220,"pow":1.21},{"id":14,"cls":"Rusher","hp":93,"spd":299,"pow":0.83},{"id":15,"cls":"Brawler","hp":100,"spd":188,"pow":1.22},{"id":16,"cls":"Rusher","hp":96,"spd":272,"pow":0.88},{"id":17,"cls":"Caster","hp":134,"spd":202,"pow":0.89},{"id":18,"cls":"Tank","hp":114,"spd":258,"pow":0.81},{"id":19,"cls":"Rusher","hp":89,"spd":261,"pow":0.94},{"id":20,"cls":"Caster","hp":116,"spd":228,"pow":0.85},{"id":21,"cls":"Brawler","hp":67,"spd":244,"pow":1.18},{"id":22,"cls":"Tank","hp":129,"spd":192,"pow":1.1},{"id":23,"cls":"Tank","hp":114,"spd":262,"pow":0.76},{"id":24,"cls":"Brawler","hp":104,"spd":196,"pow":1.12},{"id":25,"cls":"Caster","hp":76,"spd":246,"pow":1.03},{"id":26,"cls":"Tank","hp":109,"spd":232,"pow":0.89},{"id":27,"cls":"Caster","hp":96,"spd":209,"pow":0.95},{"id":28,"cls":"Tank","hp":98,"spd":254,"pow":0.99},{"id":29,"cls":"Brawler","hp":56,"spd":261,"pow":1.22},{"id":30,"cls":"Tank","hp":121,"spd":249,"pow":0.79},{"id":31,"cls":"Rusher","hp":85,"spd":281,"pow":0.94},{"id":32,"cls":"Brawler","hp":91,"spd":182,"pow":1.25},{"id":33,"cls":"Tank","hp":118,"spd":209,"pow":1.07},{"id":34,"cls":"Caster","hp":151,"spd":225,"pow":0.77},{"id":35,"cls":"Caster","hp":81,"spd":228,"pow":1.03},{"id":36,"cls":"Caster","hp":112,"spd":246,"pow":0.81},{"id":37,"cls":"Rusher","hp":84,"spd":266,"pow":1.08},{"id":38,"cls":"Brawler","hp":86,"spd":232,"pow":1.03},{"id":39,"cls":"Caster","hp":119,"spd":195,"pow":1.03},{"id":40,"cls":"Tank","hp":113,"spd":232,"pow":0.9},{"id":41,"cls":"Brawler","hp":97,"spd":196,"pow":1.17},{"id":42,"cls":"Caster","hp":89,"spd":287,"pow":0.77},{"id":43,"cls":"Brawler","hp":93,"spd":207,"pow":1.16},{"id":44,"cls":"Tank","hp":107,"spd":239,"pow":0.96},{"id":45,"cls":"Tank","hp":112,"spd":234,"pow":0.97},{"id":46,"cls":"Tank","hp":116,"spd":225,"pow":0.97},{"id":47,"cls":"Caster","hp":94,"spd":275,"pow":0.84},{"id":48,"cls":"Brawler","hp":72,"spd":250,"pow":1.09}];
+// Christmas Clash Card Battle: deterministic 3v3 engine. No DOM, no timers, no Math.random.
+// Same teams + same seed + same picks = same battle, on every device. Works in Node and in the browser.
+//
+// Flow:  const b = CB.create(teamA, teamB, seed);   // starts round 1 (draws, energy)
+//        CB.legal(b, side)                          // what each side may pick
+//        CB.resolveRound(b, picksA, picksB)         // plays the round, starts the next, returns events
+//        b.winner  ('0' | '1' | 'draw' | null)
+// A pick is { uid, tgt, extra }: uid of a hand card, tgt = fighter index (0..2) of the chosen target, extra = second pick for cards 51 and 79.
+(function (root, make) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./cards.json').cards);
+  else root.CardBattle = make(root.CC_CARDS);
+})(typeof self !== 'undefined' ? self : this, function (CARDS) {
+  'use strict';
+  const BY_ID = {}; CARDS.forEach(c => BY_ID[c.id] = c);
+  const DEFAULTS = { energy: 3, draw: 3, handMax: 6, classBonus: 0.10, critChance: 0.10, critMul: 1.5, markBonus: 0.20,
+    burnout: 10, internHp: 50, internDmg: 10, hpScale: 1.0, maxRounds: 30, hypePerAction: 0, energyRamp: null, fatigueFrom: 14, fatigueDmg: 6 };
+  const CARRY = new Set(['jam', 'silence', 'noheal', 'taunt', 'mark', 'forcetarget', 'nab', 'disable', 'dmgoutmod', 'stun']);   // these also cover the next round
+  const DEBUFFS = new Set(['jam', 'silence', 'stun', 'mark', 'burnout', 'noheal', 'disable', 'forcetarget']);
+
+  // ---- seeded random (state is one uint32, so battles can be saved, cloned and replayed) --------------
+  function rnd(S) { let t = S.rs = (S.rs + 0x6D2B79F5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  function shuffle(S, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ---- setup --------------------------------------------------------------------------------------------
+  // fighter spec: { id, name?, cls: Rusher|Brawler|Tank|Caster|Angel, hp, spd, pow, cards: [4 card ids] }
+  function validateTeam(team) {
+    if (!Array.isArray(team) || team.length !== 3) throw new Error('a team has 3 fighters');
+    const copies = {};
+    for (const f of team) {
+      if (!f.cards || f.cards.length !== 4) throw new Error('a fighter carries 4 cards');
+      if (new Set(f.cards).size !== 4) throw new Error('no duplicate card on one fighter');
+      for (const id of f.cards) { if (!BY_ID[id]) throw new Error('unknown card ' + id); copies[id] = (copies[id] || 0) + 1; if (copies[id] > 2) throw new Error('at most 2 copies of card ' + id + ' per team'); }
+    }
+  }
+  function mkTeam(side, team, R) {
+    const fighters = team.map((s, i) => ({ i, side, id: s.id, name: s.name || ('#' + s.id), cls: s.cls, maxHp: Math.round(s.hp * R.hpScale), hp: Math.round(s.hp * R.hpScale),
+      spd: s.spd, pow: s.pow, cards: s.cards.slice(), hype: 0, shield: 0, shieldOld: 0, st: [], alive: true }));
+    const deck = [];
+    fighters.forEach(f => f.cards.forEach((id, k) => deck.push({ uid: side + '.' + f.i + '.' + k, card: id, owner: f.i })));
+    return { side, fighters, deck, discard: [], hand: [], energy: 0, energyNext: 0, energyLose: 0, intern: null };
+  }
+  function create(teamA, teamB, seed, rules) {
+    validateTeam(teamA); validateTeam(teamB);
+    const R = Object.assign({}, DEFAULTS, rules || {});
+    const S = { rules: R, rs: (seed >>> 0) || 1, round: 0, teams: null, winner: null, phase: 'pick', log: [], tie: [[], []] };
+    S.teams = [mkTeam(0, teamA, R), mkTeam(1, teamB, R)];
+    S.teams.forEach(t => shuffle(S, t.deck));
+    startRound(S);
+    return S;
+  }
+
+  // ---- helpers ------------------------------------------------------------------------------------------
+  const team = (S, side) => S.teams[side], foe = (S, side) => S.teams[1 - side];
+  const alive = t => t.fighters.filter(f => f.alive);
+  const hasSt = (f, k) => f.st.some(s => s.k === k);
+  const getSt = (f, k) => f.st.find(s => s.k === k);
+  const dropSt = (f, k) => { const i = f.st.findIndex(s => s.k === k); if (i >= 0) f.st.splice(i, 1); return i >= 0; };
+  const sum = (f, k) => f.st.reduce((a, s) => a + (s.k === k ? s.pct : 0), 0);
+  const totalShield = f => f.shield + f.shieldOld;
+  function addSt(S, f, o) {
+    const d = (CARRY.has(o.k) ? o.d + 1 : o.d);
+    if (['atkmod', 'spdmod', 'accmod', 'incomingreduce', 'nexthitreduce'].includes(o.k)) { f.st.push(Object.assign({}, o, { d })); return; }
+    const e = getSt(f, o.k);
+    if (e) Object.assign(e, o, { d: Math.max(e.d, d) }); else f.st.push(Object.assign({}, o, { d }));
+  }
+  function ev(S, e) { e.r = S.round; S.log.push(e); return e; }
+  function effSpd(f) { return f.spd * Math.max(0.2, 1 + sum(f, 'spdmod') / 100); }
+  function isBuff(s) { return (s.k === 'atkmod' && s.pct > 0) || ['incomingreduce', 'reflect', 'evade', 'nab', 'critimmune'].includes(s.k); }
+  function isDebuffed(f) { return f.st.some(s => DEBUFFS.has(s.k) || (['atkmod', 'spdmod'].includes(s.k) && s.pct < 0) || (s.k === 'accmod') || (s.k === 'dmgoutmod' && s.pct < 0)); }
+
+  // ---- deck ---------------------------------------------------------------------------------------------
+  function purgeDead(t) { const ok = x => t.fighters[x.owner].alive; t.hand = t.hand.filter(ok); t.deck = t.deck.filter(ok); t.discard = t.discard.filter(ok); }
+  function drawOne(S, t) {
+    if (t.hand.length >= S.rules.handMax) return null;
+    if (!t.deck.length) { t.deck = shuffle(S, t.discard.filter(x => t.fighters[x.owner].alive)); t.discard = []; }
+    const c = t.deck.shift(); if (c) t.hand.push(c); return c || null;
+  }
+  const drawN = (S, t, n) => { for (let i = 0; i < n; i++) drawOne(S, t); };
+
+  function startRound(S) {
+    S.round++;
+    S.teams.forEach((t, s) => {
+      purgeDead(t);
+      t.energy = Math.max(0, (S.rules.energyRamp ? S.rules.energyRamp[Math.min(S.round, S.rules.energyRamp.length) - 1] : S.rules.energy) + t.energyNext - t.energyLose); t.energyNext = 0; t.energyLose = 0;
+      drawN(S, t, S.rules.draw);
+      S.tie[s] = t.fighters.map(() => rnd(S));
+    });
+    S.phase = 'pick';
+  }
+
+  // ---- picking ------------------------------------------------------------------------------------------
+  function costOf(S, f, c, firstOfFighter, ultFirst) {
+    let cost = c.cost;
+    if (firstOfFighter && hasSt(f, 'jam')) cost += 1;
+    if (c.cat === 'Ultimate' && ultFirst && f.hype >= 100) cost -= 1;
+    return Math.max(0, cost);
+  }
+  // Every card the side can pick right now, with the cost it would have and who it can target.
+  function legal(S, side) {
+    const t = team(S, side), out = [];
+    const seen = {}, ultSeen = {};
+    t.hand.forEach(h => {
+      const c = BY_ID[h.card], f = t.fighters[h.owner]; if (!f.alive) return;
+      const silenced = c.cat === 'Ultimate' && hasSt(f, 'silence');
+      out.push({ uid: h.uid, card: h.card, owner: h.owner, cost: costOf(S, f, c, true, c.cat === 'Ultimate'), tgt: c.tgt, playable: !silenced });
+    });
+    return out;
+  }
+  function checkPicks(S, side, picks) {
+    const t = team(S, side), used = new Set(), perF = {}, ultF = {}; let spent = 0;
+    for (const p of picks) {
+      const h = t.hand.find(x => x.uid === p.uid); if (!h) throw new Error('card not in hand: ' + p.uid);
+      if (used.has(p.uid)) throw new Error('card picked twice: ' + p.uid); used.add(p.uid);
+      const c = BY_ID[h.card], f = t.fighters[h.owner]; if (!f.alive) throw new Error('fighter is defeated');
+      if (c.cat === 'Ultimate' && hasSt(f, 'silence')) throw new Error('fighter is silenced');
+      spent += costOf(S, f, c, !perF[f.i], c.cat === 'Ultimate' && !ultF[f.i]);
+      perF[f.i] = 1; if (c.cat === 'Ultimate') ultF[f.i] = 1;
+      if (c.tgt === 'E' && !(Number.isInteger(p.tgt) && foe(S, side).fighters[p.tgt])) throw new Error('pick an enemy');
+      if (c.tgt === 'A' && !(Number.isInteger(p.tgt) && t.fighters[p.tgt])) throw new Error('pick an ally');
+      if (c.fx.some(o => ['forcetarget', 'transfershield'].includes(o.k)) && !(Number.isInteger(p.extra) && t.fighters[p.extra])) throw new Error('this card needs a second pick');
+    }
+    if (spent > t.energy) throw new Error('not enough energy: ' + spent + ' > ' + t.energy);
+    return spent;
+  }
+
+  // ---- damage and effects -------------------------------------------------------------------------------
+  function pickRandom(S, arr) { return arr.length ? arr[Math.floor(rnd(S) * arr.length)] : null; }
+  function ko(S, f) {
+    if (!f.alive || f.hp > 0) return; f.alive = false; f.hp = 0; f.shield = f.shieldOld = 0; f.st = [];
+    ev(S, { t: 'ko', side: f.side, f: f.i });
+  }
+  function hit(S, src, tgt, amount, ctx) {            // amount is final; shield absorbs first
+    let a = Math.max(0, Math.round(amount)); if (!a) return 0;
+    const absorbed = Math.min(a, tgt.shieldOld); tgt.shieldOld -= absorbed; a -= absorbed;
+    const a2 = Math.min(a, tgt.shield); tgt.shield -= a2; a -= a2;
+    tgt.hp -= a; ev(S, { t: 'dmg', side: tgt.side, f: tgt.i, amt: a, shield: absorbed + a2, hp: Math.max(0, tgt.hp) });
+    return a + absorbed + a2;
+  }
+  function damage(S, src, tgt, base, card, ctx, op) {
+    const R = S.rules;
+    let v = base;
+    const nab = getSt(src, 'nab'); if (nab && !ctx.nabUsed) { v += nab.v; ctx.nabUsed = true; dropSt(src, 'nab'); }
+    if (op.bonusIf === 'shield' && totalShield(tgt) > 0) v += op.bonus;
+    if (op.bonusIf === 'debuffed' && isDebuffed(tgt)) v += op.bonus;
+    if (op.perBuffRemoved) v += op.perBuffRemoved * (ctx.removedBuffs || 0);
+    let m = (card.cls === src.cls ? 1 + R.classBonus : 1) * src.pow * Math.max(0.1, 1 + sum(src, 'atkmod') / 100) * Math.max(0.1, 1 + sum(src, 'dmgoutmod') / 100);
+    if (hasSt(tgt, 'mark')) { m *= 1 + R.markBonus; dropSt(tgt, 'mark'); ev(S, { t: 'markhit', side: tgt.side, f: tgt.i }); }
+    if (ctx.crit) { if (hasSt(tgt, 'critimmune')) { dropSt(tgt, 'critimmune'); ev(S, { t: 'critblocked', side: tgt.side, f: tgt.i }); } else m *= R.critMul; }
+    m *= Math.max(0.1, 1 - sum(tgt, 'incomingreduce') / 100);
+    let out = v * m;
+    const nh = getSt(tgt, 'nexthitreduce'); if (nh) { out -= nh.v; dropSt(tgt, 'nexthitreduce'); }
+    const dealt = hit(S, src, tgt, out, ctx);
+    const rf = getSt(tgt, 'reflect');
+    if (rf && src.alive && dealt > 0 && !ctx.reflected) { ctx.reflected = true; hit(S, tgt, src, dealt * rf.pct / 100, ctx); ko(S, src); }
+    ko(S, tgt);
+    return dealt;
+  }
+  function healF(S, f, v) {
+    if (!f.alive || hasSt(f, 'noheal')) return; const a = Math.min(Math.round(v), f.maxHp - f.hp); f.hp += a; ev(S, { t: 'heal', side: f.side, f: f.i, amt: a });
+  }
+  function targets(S, side, src, tgtType, p, on) {
+    const me = team(S, side), op = foe(S, side);
+    if (on === 'self') return [src];
+    if (on === 'allies') return alive(me);
+    if (on === 'enemies') return alive(op);
+    const pickFrom = (grp, i) => { const f = grp.fighters[i]; return f && f.alive ? f : pickRandom(S, alive(grp)); };
+    switch (tgtType) {
+      case 'E': return [pickFrom(op, p.tgt)];
+      case 'EA': return alive(op);
+      case 'ER': return [pickRandom(S, alive(op))];
+      case 'S': return [src];
+      case 'A': return [pickFrom(me, p.tgt)];
+      case 'AA': return alive(me);
+    }
+    return [];
+  }
+
+  function play(S, side, pick, free) {
+    const t = team(S, side), op = foe(S, side), R = S.rules;
+    const h = pick.h, card = BY_ID[h.card], src = t.fighters[h.owner];
+    if (!src.alive) return;
+    ev(S, { t: 'play', side, f: src.i, card: card.id });
+    if (!free) t.discard.push(h);
+    if (dropSt(src, 'stun')) { ev(S, { t: 'stunned', side, f: src.i }); return; }
+    const dis = getSt(src, 'disable'); if (dis && card.cost >= dis.minCost) { dropSt(src, 'disable'); ev(S, { t: 'disabled', side, f: src.i }); return; }
+    if (card.cat === 'Ultimate' && hasSt(src, 'silence')) { ev(S, { t: 'silenced', side, f: src.i }); return; }
+    if (card.cat === 'Ultimate' && src.hype >= 100) src.hype = 0;
+    if (R.hypePerAction) src.hype = Math.min(100, src.hype + R.hypePerAction);
+    dropSt(src, 'jam');
+
+    const p = { tgt: pick.tgt, extra: pick.extra };
+    const attacks = card.fx.some(o => o.k === 'dmg');
+    const ctx = { crit: false, removedBuffs: 0, nabUsed: false, reflected: false };
+    if (attacks) {
+      if (rnd(S) < R.critChance) ctx.crit = true;
+      ctx.acc = Math.max(0, 1 + sum(src, 'accmod') / 100);
+    }
+    let missed = false;
+    for (const o of card.fx) {
+      let tl = targets(S, side, src, card.tgt, p, o.on).filter(Boolean);
+      if (o.k === 'dmg' && card.tgt === 'E' && !o.on) tl = tl.map(x => redirect(S, side, src, x, ctx)).filter(Boolean);
+      if (o.on !== 'self' && (o.k === 'dmg') && ctx.acc < 1 && !missed && rnd(S) >= ctx.acc) { missed = true; ev(S, { t: 'miss', side, f: src.i, why: 'accuracy' }); }
+      if (missed && o.k === 'dmg') continue;
+      applyOp(S, side, src, card, o, tl, p, ctx);
+    }
+    if (ctx.crit && ctx.didHit) ev(S, { t: 'crit', side, f: src.i });
+    if (R.hypePerAction === 0) { /* hype only from cards */ }
+    [0, 1].forEach(s => S.teams[s].fighters.forEach(f => ko(S, f)));
+  }
+  // forced target (Micromanagement), taunt, evade and intercept, in that order
+  function redirect(S, side, src, tgt, ctx) {
+    const op = foe(S, side);
+    const fo = getSt(src, 'forcetarget'); let x = tgt;
+    if (fo) { const f = op.fighters[fo.who]; if (f && f.alive) x = f; }
+    const ta = alive(op).filter(f => hasSt(f, 'taunt')); if (ta.length) x = ta[0];
+    const ic = alive(op).find(f => f !== x && (hasSt(f, 'intercept') && (getSt(f, 'intercept').scope === 'any' || getSt(f, 'intercept').who === x.i)));
+    if (ic) { dropSt(ic, 'intercept'); ev(S, { t: 'intercept', side: ic.side, f: ic.i, for: x.i }); x = ic; }
+    if (dropSt(x, 'evade')) { ev(S, { t: 'evade', side: x.side, f: x.i }); return null; }
+    return x;
+  }
+  function applyOp(S, side, src, card, o, tl, p, ctx) {
+    const R = S.rules, me = team(S, side), op = foe(S, side);
+    const cb = card.cls === src.cls ? 1 + R.classBonus : 1;
+    const isAll = card.tgt === 'EA';
+    switch (o.k) {
+      case 'dmg':
+        for (const x of tl) {
+          if (!x.alive) continue; ctx.didHit = true;
+          for (let i = 0; i < o.hits; i++) { if (!x.alive) break; damage(S, src, x, o.v, card, ctx, o); }
+          if (isAll && (!o.on) && op.intern) { op.intern.hp -= Math.round(o.v * cb * src.pow); ev(S, { t: 'interndmg', side: op.side }); if (op.intern.hp <= 0) op.intern = null; }
+        }
+        break;
+      case 'shield': tl.forEach(x => { if (x.alive) { const a = Math.round(o.v * cb); x.shield += a; ev(S, { t: 'shield', side: x.side, f: x.i, amt: a }); } }); break;
+      case 'heal': tl.forEach(x => healF(S, x, o.v * cb)); break;
+      case 'hype': tl.forEach(x => { x.hype = Math.max(0, Math.min(100, x.hype + o.v)); }); break;
+      case 'draw': drawN(S, me, o.n); break;
+      case 'preview': {
+        if (me.hand.length >= R.handMax) break;
+        if (me.deck.length < o.n) { me.deck = me.deck.concat(shuffle(S, me.discard.filter(x => me.fighters[x.owner].alive))); me.discard = []; }
+        const top = me.deck.splice(0, o.n); if (!top.length) break;
+        const chosen = (p.preview && top.find(x => x.uid === p.preview)) || top[0];     // the screen lets players choose; the CPU takes the first
+        me.hand.push(chosen); me.deck.unshift(...top.filter(x => x !== chosen)); break;
+      }
+      case 'selfhp': if (!src.alive) break; src.hp = Math.min(src.maxHp, src.hp + o.v); ev(S, { t: 'selfdmg', side, f: src.i, amt: o.v }); break;
+      case 'status': tl.forEach(x => {
+        if (!x.alive) return;
+        if (o.ifHpBelow !== undefined && !(x.hp < o.ifHpBelow * x.maxHp)) return;
+        if (o.chance !== undefined && !(rnd(S) < o.chance)) return;
+        addSt(S, x, { k: o.name, d: o.dur, pct: 0, minCost: 0 }); ev(S, { t: 'status', side: x.side, f: x.i, name: o.name });
+      }); break;
+      case 'atkmod': tl.forEach(x => x.alive && addSt(S, x, { k: 'atkmod', pct: o.pct, d: o.dur })); break;
+      case 'spdmod': tl.forEach(x => x.alive && addSt(S, x, { k: 'spdmod', pct: o.pct, d: o.dur })); break;
+      case 'accmod': tl.forEach(x => x.alive && addSt(S, x, { k: 'accmod', pct: o.pct, d: o.dur })); break;
+      case 'dmgoutmod': tl.forEach(x => x.alive && addSt(S, x, { k: 'dmgoutmod', pct: o.pct, d: o.dur })); break;
+      case 'incomingreduce': tl.forEach(x => x.alive && addSt(S, x, { k: 'incomingreduce', pct: o.pct, d: o.dur })); break;
+      case 'nexthitreduce': tl.forEach(x => x.alive && addSt(S, x, { k: 'nexthitreduce', v: o.v, d: 2 })); break;
+      case 'reflect': tl.forEach(x => x.alive && addSt(S, x, { k: 'reflect', pct: o.pct, d: o.dur })); break;
+      case 'evade': tl.forEach(x => x.alive && addSt(S, x, { k: 'evade', d: 2 })); break;
+      case 'critimmune': tl.forEach(x => x.alive && addSt(S, x, { k: 'critimmune', d: 2 })); break;
+      case 'taunt': tl.forEach(x => x.alive && addSt(S, x, { k: 'taunt', d: o.dur })); break;
+      case 'intercept': {
+        const who = o.scope === 'ally' ? tl[0] && tl[0].i : null;           // card 32 protects the chosen ally; card 41 any ally
+        if (o.scope === 'ally') { if (tl[0] && tl[0] !== src) addSt(S, src, { k: 'intercept', scope: 'ally', who, d: 2 }); }
+        else addSt(S, src, { k: 'intercept', scope: 'any', d: 2 });
+        break;
+      }
+      case 'nextattackbonus': tl.forEach(x => x.alive && addSt(S, x, { k: 'nab', v: o.v, d: 2 })); break;
+      case 'forcetarget': tl.forEach(x => x.alive && addSt(S, x, { k: 'forcetarget', who: p.extra, d: o.dur })); break;
+      case 'disablenext': tl.forEach(x => x.alive && addSt(S, x, { k: 'disable', minCost: o.minCost, d: 2 })); break;
+      case 'cleanse': tl.forEach(x => {
+        if (!x.alive) return; const names = o.names || null; let n = o.n || 99;
+        for (let i = x.st.length - 1; i >= 0 && n > 0; i--) { const s = x.st[i]; const bad = DEBUFFS.has(s.k) || (['atkmod', 'spdmod'].includes(s.k) && s.pct < 0) || s.k === 'accmod' || (s.k === 'dmgoutmod' && s.pct < 0);
+          if (bad && (!names || names.includes(s.k))) { x.st.splice(i, 1); n--; } }
+      }); break;
+      case 'removeshield': tl.forEach(x => { if (!x.alive) return; let n = o.v === 'all' ? 1e9 : o.v; const a = Math.min(n, x.shieldOld); x.shieldOld -= a; n -= a; x.shield -= Math.min(n, x.shield); }); break;
+      case 'stealshield': tl.forEach(x => { if (!x.alive) return; let n = o.v; const a = Math.min(n, x.shieldOld); x.shieldOld -= a; n -= a; const b = Math.min(n, x.shield); x.shield -= b; src.shield += a + b; }); break;
+      case 'transfershield': {
+        const from = tl[0], to = me.fighters[p.extra]; if (!from || !to || !to.alive || from === to) break;
+        let n = o.v; const a = Math.min(n, from.shieldOld); from.shieldOld -= a; n -= a; const b = Math.min(n, from.shield); from.shield -= b; to.shield += a + b; break;
+      }
+      case 'removebuffs': tl.forEach(x => { if (!x.alive) return; const n = x.st.filter(isBuff).length; ctx.removedBuffs += n; x.st = x.st.filter(s => !isBuff(s)); }); break;
+      case 'energylose': op.energyLose += o.n; break;
+      case 'energynext': me.energyNext += o.n; break;
+      case 'delay': case 'push': tl.forEach(x => ctx.delay = (ctx.delay || []).concat(x)); S.delayed = (S.delayed || []).concat(tl.map(x => x.side + '.' + x.i)); break;
+      case 'execute': tl.forEach(x => { if (x.alive && x.hp > 0 && x.hp < o.pct * x.maxHp) { x.hp = 0; ev(S, { t: 'execute', side: x.side, f: x.i }); ko(S, x); } }); break;
+      case 'bonusaction': tl.forEach(x => {
+        if (!x.alive) return;
+        const h = me.hand.find(y => y.owner === x.i && BY_ID[y.card].cost <= o.maxCost && BY_ID[y.card].cat !== 'Ultimate'); if (!h) return;
+        me.hand.splice(me.hand.indexOf(h), 1); me.discard.push(h);
+        const c = BY_ID[h.card], e = alive(op); const pk = { h, tgt: e.length ? pickRandom(S, e).i : 0, extra: x.i };
+        play(S, side, pk, true);
+      }); break;
+      case 'summon': me.intern = { hp: o.hp, dmg: o.dmg }; ev(S, { t: 'summon', side }); break;
+      default: throw new Error('unknown op ' + o.k);
+    }
+  }
+
+  // ---- round --------------------------------------------------------------------------------------------
+  function resolveRound(S, picksA, picksB) {
+    if (S.winner) throw new Error('battle is over');
+    const start = S.log.length, all = [picksA || [], picksB || []];
+    all.forEach((pk, side) => checkPicks(S, side, pk));
+    // order actions: fighter speed (fastest first), seeded tie-break, then pick order
+    const acts = [];
+    all.forEach((pk, side) => { const t = team(S, side); pk.forEach((p, k) => { const h = t.hand.find(x => x.uid === p.uid); acts.push({ side, h, tgt: p.tgt, extra: p.extra, preview: p.preview, k, f: t.fighters[h.owner] }); }); });
+    // cards leave the hand when picked
+    all.forEach((pk, side) => { const t = team(S, side); t.hand = t.hand.filter(h => !pk.some(p => p.uid === h.uid)); });
+    acts.sort((a, b) => effSpd(b.f) - effSpd(a.f) || S.tie[b.side][b.f.i] - S.tie[a.side][a.f.i] || a.side - b.side || a.k - b.k);
+    S.delayed = [];
+    let queue = acts.slice();
+    while (queue.length && !S.winner) {
+      const a = queue.shift(); play(S, a.side, a, false);
+      if (S.delayed.length) {                   // Push / Delay: those fighters' remaining actions go to the end
+        const late = queue.filter(x => S.delayed.includes(x.side + '.' + x.f.i)); queue = queue.filter(x => !late.includes(x)).concat(late); S.delayed = [];
+      }
+      checkWin(S);
+    }
+    if (!S.winner) endRound(S);
+    if (!S.winner) startRound(S);
+    return S.log.slice(start);
+  }
+  function endRound(S) {
+    S.teams.forEach(t => {
+      if (t.intern) { const e = alive(foe(S, t.side)); const x = pickRandom(S, e); if (x) { hit(S, null, x, t.intern.dmg, {}); ko(S, x); } }
+    });
+    S.teams.forEach(t => t.fighters.forEach(f => {
+      if (!f.alive) return;
+      const b = getSt(f, 'burnout'); if (b) { f.hp -= S.rules.burnout; ev(S, { t: 'burnout', side: f.side, f: f.i, hp: Math.max(0, f.hp) }); ko(S, f); }
+    }));
+    if (S.round >= S.rules.fatigueFrom) {                                  // Overtime: everyone loses more HP each round, so no battle can stall
+      const d = S.rules.fatigueDmg * (S.round - S.rules.fatigueFrom + 1);
+      S.teams.forEach(t => t.fighters.forEach(f => { if (f.alive) { f.hp -= d; ev(S, { t: 'fatigue', side: f.side, f: f.i, amt: d }); ko(S, f); } }));
+    }
+    S.teams.forEach(t => t.fighters.forEach(f => {
+      f.shieldOld = f.shield; f.shield = 0;                              // Shield lasts until the end of the next round
+      f.st.forEach(s => s.d--); f.st = f.st.filter(s => s.d > 0);
+    }));
+    checkWin(S);
+    if (!S.winner && S.round >= S.rules.maxRounds) {
+      const r = t => t.fighters.reduce((a, f) => a + f.hp, 0) / t.fighters.reduce((a, f) => a + f.maxHp, 0);
+      const a = r(S.teams[0]), b = r(S.teams[1]); S.winner = a > b ? '0' : b > a ? '1' : 'draw'; S.timeout = true;
+    }
+  }
+  function checkWin(S) {
+    const a = alive(S.teams[0]).length, b = alive(S.teams[1]).length;
+    if (!a && !b) S.winner = 'draw'; else if (!a) S.winner = '1'; else if (!b) S.winner = '0';
+  }
+
+  // ---- a simple random player, used by tests and as the CPU's starting point ---------------------------------
+  function autoPick(S, side, rng) {
+    const R = rng || (() => rnd(S)), t = team(S, side), o = foe(S, side);
+    let energy = t.energy; const picks = [], perF = {}, ultF = {};
+    const hand = shuffle({ rs: (S.rs ^ (S.round * 977 + side * 131)) >>> 0 || 1 }, t.hand.slice());
+    for (const h of hand) {
+      const c = BY_ID[h.card], f = t.fighters[h.owner]; if (!f.alive) continue;
+      if (c.cat === 'Ultimate' && hasSt(f, 'silence')) continue;
+      const cost = costOf(S, f, c, !perF[f.i], c.cat === 'Ultimate' && !ultF[f.i]); if (cost > energy) continue;
+      const ea = alive(o), aa = alive(t);
+      const p = { uid: h.uid, tgt: c.tgt === 'E' ? ea[Math.floor(R() * ea.length)].i : c.tgt === 'A' ? aa[Math.floor(R() * aa.length)].i : null };
+      if (c.fx.some(x => x.k === 'forcetarget')) p.extra = aa[Math.floor(R() * aa.length)].i;
+      if (c.fx.some(x => x.k === 'transfershield')) { const others = aa.filter(x => x.i !== p.tgt); if (!others.length) continue; p.extra = others[Math.floor(R() * others.length)].i; }
+      picks.push(p); energy -= cost; perF[f.i] = 1; if (c.cat === 'Ultimate') ultF[f.i] = 1;
+    }
+    return picks;
+  }
+
+  const clone = S => { const l = S.log; S.log = []; const c = JSON.parse(JSON.stringify(S)); S.log = l; return c; };
+  return { clone, CARDS, BY_ID, DEFAULTS, create, legal, checkPicks, resolveRound, autoPick, validateTeam, effSpd, rnd };
+});
+
+// CPU opponent for card battles. level: 'easy' (random), 'normal' (value heuristic), 'hard' (tries the best pick sets against a guess of your hand).
+(function (root, make) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./engine.js'));
+  else root.CardCPU = make(root.CardBattle);
+})(typeof self !== 'undefined' ? self : this, function (CB) {
+  'use strict';
+  const BY = CB.BY_ID;
+  const has = (f, k) => f.st.some(s => s.k === k);
+  const sh = f => f.shield + f.shieldOld;
+
+  // How much one card is worth when played by `f` at `tgtF` (higher is better), in rough HP points.
+  function value(S, side, f, card, tgtF) {
+    const me = S.teams[side], op = S.teams[1 - side], cb = card.cls === f.cls ? 1.1 : 1;
+    let v = 0, foes = op.fighters.filter(x => x.alive), al = me.fighters.filter(x => x.alive);
+    const needHeal = al.reduce((a, x) => a + (x.maxHp - x.hp), 0);
+    for (const o of card.fx) {
+      const grp = o.on === 'self' ? 1 : (o.on === 'allies' || card.tgt === 'AA') ? al.length : (card.tgt === 'EA' ? foes.length : 1);
+      switch (o.k) {
+        case 'dmg': { let d = o.v * o.hits * cb * f.pow * (1 + f.st.filter(s => s.k === 'atkmod').reduce((a, s) => a + s.pct, 0) / 100);
+          const x = card.tgt === 'EA' ? null : tgtF; if (x) { d = Math.min(d, x.hp + sh(x) + 10); if (x.hp + sh(x) <= d) d += 30; }   // kills are worth extra
+          v += d * (card.tgt === 'EA' ? foes.length : 1); break; }
+        case 'shield': v += Math.min(o.v * cb, 0.6 * 60) * 0.7 * grp; break;
+        case 'heal': { const x = card.tgt === 'AA' ? null : tgtF; const miss = x ? x.maxHp - x.hp : needHeal / Math.max(1, al.length); v += Math.min(o.v * cb, miss) * 0.9 * grp; break; }
+        case 'hype': v += o.v * 0.15; break;
+        case 'draw': v += 10 * o.n; break;
+        case 'preview': v += 8; break;
+        case 'status': v += { stun: 35, silence: 14, mark: 14, burnout: 12 * o.dur, jam: 10, noheal: 8 }[o.name] * (o.chance || 1) * (card.tgt === 'EA' ? foes.length : 1); break;
+        case 'atkmod': v += Math.abs(o.pct) * 0.5 * o.dur * (o.pct > 0 ? 1 : 1) * (card.tgt === 'EA' || card.tgt === 'AA' ? 2 : 1); break;
+        case 'energynext': v += 18 * o.n; break; case 'energylose': v += 16 * o.n; break;
+        case 'evade': v += 22; break; case 'intercept': v += 20; break; case 'taunt': v += 14; break; case 'reflect': v += 10; break;
+        case 'incomingreduce': v += o.pct * 0.6 * grp; break; case 'dmgoutmod': v += Math.abs(o.pct) * 0.5; break;
+        case 'removeshield': { const s = tgtF ? sh(tgtF) : 0; v += Math.min(s, o.v === 'all' ? 99 : o.v) * 0.7; break; }
+        case 'removebuffs': v += 12; break; case 'cleanse': v += f.st.length ? 14 : 2; break; case 'critimmune': v += 4; break;
+        case 'execute': v += 12; break; case 'selfhp': v += o.v * 0.8; break; case 'push': case 'delay': v += 8; break;
+        default: v += 8;
+      }
+    }
+    return v;
+  }
+  // All pick sets (subsets of the hand that fit the energy), best-first by total value.
+  function candidates(S, side, rnd, noise) {
+    const t = S.teams[side], o = S.teams[1 - side], foes = o.fighters.filter(x => x.alive), al = t.fighters.filter(x => x.alive);
+    const items = [];
+    for (const h of t.hand) {
+      const c = BY[h.card], f = t.fighters[h.owner]; if (!f.alive || (c.cat === 'Ultimate' && has(f, 'silence'))) continue;
+      let best = null;
+      const opts = c.tgt === 'E' ? foes : c.tgt === 'A' ? al : [null];
+      for (const x of opts) { const val = value(S, side, f, c, x) * (1 + (rnd() - 0.5) * noise); if (!best || val > best.val) best = { val, tgt: x ? x.i : null }; }
+      if (!best) continue;
+      const p = { uid: h.uid, tgt: best.tgt, extra: undefined };
+      if (c.fx.some(x => x.k === 'forcetarget')) p.extra = al.slice().sort((a, b) => b.hp - a.hp)[0].i;
+      if (c.fx.some(x => x.k === 'transfershield')) { const from = al.slice().sort((a, b) => sh(b) - sh(a))[0], to = al.filter(x => x !== from).sort((a, b) => a.hp - b.hp)[0]; if (!to) continue; p.tgt = from.i; p.extra = to.i; }
+      items.push({ p, val: best.val, h });
+    }
+    const out = [], n = items.length;
+    for (let m = 1; m < (1 << n); m++) {
+      const picks = [], vals = []; for (let i = 0; i < n; i++) if (m >> i & 1) { picks.push(items[i].p); vals.push(items[i].val); }
+      let ok = true; try { CB.checkPicks(S, side, picks); } catch (e) { ok = false; }
+      if (ok) out.push({ picks, val: vals.reduce((a, b) => a + b, 0) });
+    }
+    out.sort((a, b) => b.val - a.val);
+    return out;
+  }
+  function pick(S, side, level, rng) {
+    const rnd = rng || (() => CB.rnd(S));
+    if (level === 'easy') return CB.autoPick(S, side, rnd);
+    const cand = candidates(S, side, rnd, level === 'hard' ? 0.05 : 0.25);
+    if (!cand.length) return [];
+    if (level !== 'hard') return cand[0].picks;
+    // hard: try the top sets against a guess of the opponent's hand, keep the best result after one round
+    const guess = clone => { const op = clone.teams[1 - side], pool = op.hand.concat(op.deck); const k = op.hand.length; op.hand = []; op.deck = pool.slice();
+      for (let i = 0; i < k && op.deck.length; i++) op.hand.push(op.deck.splice(Math.floor(rnd() * op.deck.length), 1)[0]); return clone; };
+    let bestScore = -1e9, best = cand[0].picks;
+    for (const c of cand.slice(0, 12)) {
+      let sc = 0;
+      for (let r = 0; r < 6; r++) {
+        const sim = guess(CB.clone(S)); sim.rs = (S.rs + r * 7919 + 13) >>> 0;
+        const opp = pick(sim, 1 - side, 'normal', rnd);
+        try { if (side === 0) CB.resolveRound(sim, c.picks, opp); else CB.resolveRound(sim, opp, c.picks); } catch (e) { sc = -1e9; break; }
+        const hp = (tm) => tm.fighters.reduce((a, f) => a + f.hp + sh(f) * 0.5, 0), kills = tm => tm.fighters.filter(f => !f.alive).length;
+        sc += hp(sim.teams[side]) - hp(sim.teams[1 - side]) + 40 * (kills(sim.teams[1 - side]) - kills(sim.teams[side])) + (sim.winner === String(side) ? 500 : sim.winner === String(1 - side) ? -500 : 0);
+      }
+      if (sc > bestScore) { bestScore = sc; best = c.picks; }
+    }
+    return best;
+  }
+  return { pick, value, candidates };
+});
+
+// Christmas Clash Card Battle screen (DOM overlay on top of the game). Uses the game's own 49 fighter sprites (IM[id]).
+// Needs: CardBattle (engine.js), CardCPU (cpu.js), CC_FIGHTERS, and the game's IM array. Opens with CCB.open().
+(function () {
+  'use strict';
+  const CB = window.CardBattle, CPU = window.CardCPU, FI = window.CC_FIGHTERS, BY = CB.BY_ID;
+  const CLS = { Rusher: '#ff9f1a', Brawler: '#ff5a64', Tank: '#4af2ff', Caster: '#b57bff', Angel: '#ffe27a' };
+  const RAR = { Common: '#9aa4c4', Rare: '#4a9bff', Epic: '#c05bff', Legendary: '#ffd24a' };
+  const ST_LABEL = { stun: ['STUN', 0], silence: ['SILENCE', 0], jam: ['JAM', 0], mark: ['MARK', 0], burnout: ['BURN', 0], noheal: ['NO HEAL', 0], disable: ['LOCKED', 0], forcetarget: ['FORCED', 0],
+    evade: ['EVADE', 1], intercept: ['GUARD', 1], taunt: ['TAUNT', 1], reflect: ['REFLECT', 1], critimmune: ['NO CRIT', 1], nab: ['BONUS', 1] };
+  const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
+  const sfx = n => { try { typeof sf === 'function' && sf(n); } catch (e) {} };
+  const sprite = id => { try { return IM[id] && IM[id].src ? IM[id].src : ''; } catch (e) { return ''; } };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let root = null, G = null, keyBlock = null, keyUp = null;
+
+  const CSS = `
+#cbx{position:fixed;inset:0;z-index:99999;background:radial-gradient(1200px 600px at 50% -10%,#2b1659,#0d0720 70%);color:#fff;font:600 13px system-ui,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+#cbx *{box-sizing:border-box}
+#cbx button{font:800 13px system-ui,sans-serif;color:#fff;background:linear-gradient(#2a1450,#150a2e);border:1.5px solid #7a5cff;border-radius:9px;padding:8px 14px;cursor:pointer}
+#cbx button.go{border-color:#6bff7a;color:#6bff7a;box-shadow:0 0 12px #6bff7a55}
+#cbx button.x{border-color:#ff5a64;color:#ff8a92}
+#cbx button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.cb-top{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #ffffff18;flex:0 0 auto}
+.cb-top h2{margin:0;font-size:15px;color:#ffd24a;letter-spacing:.5px}
+.cb-sp{flex:1}
+.cb-en{display:flex;gap:4px;align-items:center}.cb-en i{width:16px;height:16px;border-radius:50%;border:2px solid #4af2ff;background:#4af2ff;box-shadow:0 0 8px #4af2ff}.cb-en i.off{background:transparent;box-shadow:none;opacity:.35}
+.cb-row{display:flex;justify-content:center;gap:10px;padding:6px 10px;flex:0 0 auto}
+.cb-f{position:relative;width:min(30vw,200px);border:2px solid #ffffff22;border-radius:12px;background:#ffffff0c;padding:4px 6px 6px;transition:.15s;text-align:center}
+.cb-f.t{border-color:#ffd24a;box-shadow:0 0 14px #ffd24aaa;cursor:pointer}
+.cb-f.act{border-color:#fff;box-shadow:0 0 16px #fff9}
+.cb-f.dead{opacity:.28;filter:grayscale(1)}
+.cb-f .pic{height:clamp(46px,11vh,96px);display:flex;justify-content:center;align-items:flex-end}
+.cb-f .pic img{max-height:100%;max-width:100%;object-fit:contain;image-rendering:auto}
+.cb-f.foe .pic img{transform:scaleX(-1)}
+.cb-f .nm{font-size:10px;opacity:.85;display:flex;justify-content:space-between;gap:4px}.cb-f .nm b{font-weight:800}
+.cb-bar{height:9px;border-radius:5px;background:#000a;overflow:hidden;position:relative;margin-top:2px}.cb-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#7dff8a,#2bb34a);transition:width .25s}.cb-bar i.sh{background:linear-gradient(#9fe8ff,#3aa6e6);opacity:.9;height:4px;top:auto}
+.cb-hp{font-size:10px;margin-top:1px}
+.cb-hy{height:3px;background:#0008;border-radius:2px;margin-top:2px;overflow:hidden}.cb-hy i{display:block;height:100%;background:#ffd24a}
+.cb-chips{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;min-height:14px;margin-top:2px}.cb-chips span{font-size:8px;font-weight:800;padding:1px 4px;border-radius:7px;background:#ff5a6466;border:1px solid #ff5a64}.cb-chips span.g{background:#4af2ff33;border-color:#4af2ff}
+.cb-fl{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:900 20px system-ui;pointer-events:none;animation:cbfl 1s ease-out forwards;text-shadow:0 2px 4px #000;white-space:nowrap;z-index:5}
+@keyframes cbfl{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-44px)}}
+.cb-shake{animation:cbsh .25s}@keyframes cbsh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.cb-body{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}.cb-field{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;justify-content:space-between}
+.cb-mid{flex:1 1 auto;min-height:26px;display:flex;align-items:center;justify-content:center;position:relative;padding:0 10px}
+.cb-log{font-size:12px;color:#cbb8ee;text-align:center}.cb-log b{color:#ffd24a}
+.cb-pop{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;animation:cbpop 1.1s ease forwards}
+@keyframes cbpop{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(1.04)}}
+.cb-hand{display:flex;gap:8px;padding:8px 10px 10px;overflow-x:auto;justify-content:safe center;flex:0 0 auto;background:#00000033;border-top:1px solid #ffffff18}
+.cb-card{position:relative;flex:0 0 auto;width:clamp(84px,min(13.5vw,22vh),150px);aspect-ratio:.7;border-radius:10px;border:2.5px solid var(--rar);background:linear-gradient(#1c1040,#0e0820);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
+.cb-card.big{width:min(62vw,300px)}
+.cb-card:hover{transform:translateY(-4px)}
+.cb-card.q{transform:translateY(-10px);box-shadow:0 0 16px #6bff7a;border-color:#6bff7a}
+.cb-card.na{opacity:.4;filter:grayscale(.6);cursor:default}
+.cb-card .art{flex:0 0 46%;background:#ffffff;overflow:hidden;display:flex;align-items:center;justify-content:center}.cb-card .art img{width:100%;height:100%;object-fit:cover}
+.cb-card .cs{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#150a2e;border:2px solid #4af2ff;color:#4af2ff;font:900 13px/18px system-ui;text-align:center}
+.cb-card .cl{height:4px;background:var(--cls)}
+.cb-card .cn{font:800 11px/1.1 system-ui;padding:3px 4px 0;text-align:center;color:#fff}
+.cb-card .ct{font:600 9.5px/1.15 system-ui;padding:2px 5px;text-align:center;color:#d8ccf5;flex:1;overflow:hidden}
+.cb-card .ck{font:700 8px system-ui;text-align:center;padding-bottom:2px;color:var(--cls);letter-spacing:.5px}
+.cb-card .qn{position:absolute;top:3px;right:3px;background:#6bff7a;color:#041;border-radius:9px;padding:0 6px;font:900 12px system-ui}
+.cb-card .own{position:absolute;top:30px;left:2px;width:30px;height:30px;border-radius:7px;background:#0009;border:1.5px solid var(--cls);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.cb-card .own img{max-height:100%;max-width:100%}
+.cb-bar2{display:flex;gap:8px;align-items:center;padding:4px 10px;flex:0 0 auto;justify-content:center}
+.cb-ov{position:absolute;inset:0;background:#05020ccc;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
+.cb-ov h1{margin:0;font-size:44px;letter-spacing:2px}
+.cb-prompt{background:#ffd24a;color:#241400;font-weight:900;padding:5px 12px;border-radius:14px;font-size:13px}
+/* setup */
+.cb-setup{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;width:min(100%,760px)}
+.cb-g{height:64px;border-radius:8px;border:2px solid #ffffff22;background:#ffffff0d;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;position:relative;overflow:hidden}.cb-g img{max-height:90%;max-width:92%}
+.cb-g.on{border-color:#ffd24a;box-shadow:0 0 10px #ffd24a}.cb-g i{position:absolute;bottom:0;left:0;right:0;height:3px}
+.cb-team{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cb-tf{width:min(30vw,200px);border:2px solid #ffd24a55;border-radius:12px;padding:6px;text-align:center;background:#ffffff0a;min-height:120px}
+.cb-tf .mini{display:flex;gap:3px;justify-content:center;margin-top:4px}.cb-tf .mini img{width:24%;border-radius:3px;border:1px solid #ffffff33}
+.cb-seg{display:flex;gap:6px}.cb-seg button.on{border-color:#ffd24a;color:#ffd24a}
+@media (orientation:landscape) and (max-height:520px){.cb-body{flex-direction:row}.cb-field{flex:0 0 57%;min-width:0}.cb-hand{flex:1 1 auto;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;border-top:0;border-left:1px solid #ffffff18}.cb-card{width:calc((100% - 16px)/3)}.cb-card:hover{transform:none}.cb-f{width:31%}}
+@media (max-height:520px){.cb-top{padding:3px 8px}.cb-row{padding:3px 8px}.cb-card{width:clamp(80px,12vw,118px)}.cb-card .ct{font-size:8.5px}.cb-hand{padding:5px 8px 6px}.cb-f .pic{height:clamp(40px,14vh,76px)}.cb-f .nm{display:none}.cb-bar2{padding:2px 8px}#cbx button{padding:5px 12px}}
+`;
+
+  // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
+  function defaultTeam(ids) {
+    const used = {}, mix = s => { s = s >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
+    return ids.map(id => {
+      const f = FI.find(x => x.id === id), r = mix(id * 2654435761 + 7), own = CB.CARDS.filter(c => c.cls === f.cls || (f.cls === 'Angel' && (c.cls === 'Caster' || c.cls === 'Brawler')));
+      const take = cats => { const pool = own.filter(c => cats.includes(c.cat) && c.rarity !== 'Legendary' && (used[c.id] || 0) < 2); while (pool.length) { const k = Math.floor(r() * pool.length), c = pool.splice(k, 1)[0]; if (!hand.includes(c.id)) { hand.push(c.id); used[c.id] = (used[c.id] || 0) + 1; return; } } };
+      const hand = [];
+      take(['Attack']); take(['Defense', 'Support']); take(['Debuff & Control', 'Support']); take(r() < 0.45 ? ['Ultimate'] : ['Attack', 'Defense']);
+      while (hand.length < 4) take(['Attack', 'Defense', 'Support', 'Debuff & Control']);
+      return Object.assign({}, f, { cards: hand });
+    });
+  }
+  function randomIds(seed, n, not) { const r = (() => { let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; })(), out = [];
+    while (out.length < n) { const id = FI[Math.floor(r() * FI.length)].id; if (!out.includes(id) && !(not || []).includes(id)) out.push(id); } return out; }
+
+  // ---- card element ---------------------------------------------------------------------------------------------
+  function cardEl(card, owner, extraCls) {
+    const e = el('div', 'cb-card ' + (extraCls || '')); e.style.setProperty('--rar', RAR[card.rarity]); e.style.setProperty('--cls', CLS[card.cls]);
+    const n = String(card.id).padStart(3, '0');
+    e.innerHTML = `<div class="art"><img src="cards/${n}.webp" alt="" onerror="this.style.display='none'"></div><div class="cs">${card.cost}</div><div class="cl"></div><div class="cn">${card.name}</div><div class="ct">${card.text}</div><div class="ck">${card.cls.toUpperCase()} · ${card.cat.toUpperCase()}</div>`;
+    if (owner !== undefined) { const o = el('div', 'own'); o.innerHTML = `<img src="${sprite(owner)}" alt="">`; e.appendChild(o); }
+    return e;
+  }
+
+  // ---- setup screen -----------------------------------------------------------------------------------------------
+  function setup() {
+    const sel = G && G.sel ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3), level = G && G.level || 'normal';
+    root.innerHTML = '';
+    const top = el('div', 'cb-top', '<h2>CARD BATTLE</h2><span class="cb-sp"></span>'); const back = el('button', 'x', 'Back to game'); back.onclick = close; top.appendChild(back); root.appendChild(top);
+    const box = el('div', 'cb-setup'); root.appendChild(box);
+    box.appendChild(el('div', '', 'Pick 3 fighters. Each carries 4 cards of its own type. Win by defeating all 3 of the enemy team.'));
+    const team = el('div', 'cb-team'), grid = el('div', 'cb-grid'), lvl = el('div', 'cb-seg'), go = el('button', 'go', 'START BATTLE'), rnd = el('button', '', 'Random team');
+    function paint() {
+      team.innerHTML = ''; const t = defaultTeam(sel);
+      t.forEach(f => { const d = el('div', 'cb-tf', `<img src="${sprite(f.id)}" style="height:70px;max-width:100%;object-fit:contain"><div style="color:${CLS[f.cls]};font-size:11px">${f.cls.toUpperCase()}</div>`); const m = el('div', 'mini'); f.cards.forEach(c => { const i = el('img'); i.src = 'cards/' + String(c).padStart(3, '0') + '.webp'; i.onerror = () => i.remove(); i.title = BY[c].name; m.appendChild(i); }); d.appendChild(m); team.appendChild(d); });
+      grid.querySelectorAll('.cb-g').forEach(g => g.classList.toggle('on', sel.includes(+g.dataset.id))); go.disabled = sel.length !== 3;
+    }
+    FI.forEach(f => { const g = el('div', 'cb-g', `<img src="${sprite(f.id)}" alt=""><i style="background:${CLS[f.cls]}"></i>`); g.dataset.id = f.id; g.onclick = () => { sfx('ok'); const k = sel.indexOf(f.id); if (k >= 0) sel.splice(k, 1); else { if (sel.length >= 3) sel.shift(); sel.push(f.id); } paint(); }; grid.appendChild(g); });
+    [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']].forEach(([k, n]) => { const b = el('button', k === level ? 'on' : '', n); b.onclick = () => { G = Object.assign(G || {}, { level: k }); lvl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; lvl.appendChild(b); });
+    rnd.onclick = () => { sfx('ok'); sel.splice(0, 3, ...randomIds((Date.now() ^ (Math.random() * 1e9)) >>> 0, 3)); paint(); };
+    go.onclick = () => { sfx('ok'); G = Object.assign(G || {}, { sel: sel.slice() }); start(sel.slice(), (G && G.level) || level); };
+    box.append(team, el('div', 'cb-bar2'), grid); const act = el('div', 'cb-bar2'); act.append(lvl, rnd, go); box.insertBefore(act, grid); paint();
+  }
+
+  // ---- battle ---------------------------------------------------------------------------------------------------------------------
+  let B = null, view = null, queued = [], pending = null, busy = false, level = 'normal', skip = false, mySel = [];
+  function start(ids, lv) {
+    level = lv; mySel = ids; G = Object.assign(G || {}, { level: lv, sel: ids });
+    const mine = defaultTeam(ids), foeIds = randomIds((Date.now() * 7) >>> 0, 3, ids), foe = defaultTeam(foeIds);
+    B = CB.create(mine, foe, (Date.now() ^ ids.reduce((a, b) => a * 31 + b, 7)) >>> 0);
+    queued = []; pending = null; busy = false; skip = false; view = null; build(); sync(); refresh();
+  }
+  function build() {
+    root.innerHTML = '';
+    const top = el('div', 'cb-top'); top.innerHTML = '<h2>CARD BATTLE</h2><span id="cbr" style="opacity:.8"></span><span class="cb-sp"></span><span class="cb-en" id="cbe"></span>';
+    const sk = el('button', '', 'Skip'); sk.id = 'cbsk'; sk.onclick = () => { skip = true; }; const ex = el('button', 'x', 'Quit'); ex.onclick = () => { if (busy) skip = true; setup(); };
+    top.append(sk, ex); root.appendChild(top);
+    const field = el('div', 'cb-field'), body = el('div', 'cb-body'); const mid = el('div', 'cb-mid'); mid.innerHTML = '<div class="cb-log" id="cbl">Pick your cards, then press FIGHT.</div>'; mid.id = 'cbm';
+    const bar = el('div', 'cb-bar2'); bar.innerHTML = '<span class="cb-prompt" id="cbp" style="display:none"></span>';
+    const clr = el('button', '', 'Clear'); clr.id = 'cbc'; clr.onclick = () => { if (busy) return; queued = []; pending = null; refresh(); };
+    const go = el('button', 'go', 'FIGHT!'); go.id = 'cbg'; go.onclick = fight; bar.append(clr, go);
+    const hand = el('div', 'cb-hand'); hand.id = 'cbh';
+    field.append(row(1), mid, row(0), bar); body.append(field, hand); root.appendChild(body);
+  }
+  function row(side) {
+    const r = el('div', 'cb-row'); r.id = 'cbf' + side;
+    B.teams[side].fighters.forEach(f => {
+      const d = el('div', 'cb-f' + (side ? ' foe' : ''));
+      d.innerHTML = `<div class="pic"><img src="${sprite(f.id)}" alt=""></div><div class="nm"><b style="color:${CLS[f.cls]}">${f.cls.toUpperCase()}</b><span class="spd">SPD ${f.spd | 0}</span></div><div class="cb-bar"><i class="hp"></i><i class="sh"></i></div><div class="cb-hp"></div><div class="cb-hy"><i></i></div><div class="cb-chips"></div>`;
+      d.onclick = () => pickTarget(side, f.i); d.id = 'cbf' + side + '_' + f.i; r.appendChild(d);
+    });
+    return r;
+  }
+  function sync() { view = B.teams.map(t => t.fighters.map(f => ({ hp: f.hp, alive: f.alive }))); }
+  function refresh(opt) {
+    opt = opt || {};
+    document.getElementById('cbr').textContent = 'Round ' + B.round + (B.round >= B.rules.fatigueFrom ? '  ·  OVERTIME' : '');
+    const energyLeft = B.winner ? 0 : B.teams[0].energy - spentNow();
+    document.getElementById('cbe').innerHTML = Array.from({ length: Math.max(B.teams[0].energy, 3) }, (_, i) => `<i class="${i < energyLeft ? '' : 'off'}"></i>`).join('');
+    [0, 1].forEach(s => B.teams[s].fighters.forEach(f => {
+      const d = document.getElementById('cbf' + s + '_' + f.i), v = view[s][f.i], live = opt.live;
+      const hp = live ? v.hp : f.hp, alive = live ? v.alive : f.alive;
+      d.classList.toggle('dead', !alive); d.querySelector('.hp').style.width = Math.max(0, 100 * hp / f.maxHp) + '%';
+      d.querySelector('.sh').style.width = Math.min(100, 100 * (f.shield + f.shieldOld) / f.maxHp) + '%';
+      d.querySelector('.cb-hp').textContent = Math.max(0, Math.round(hp)) + ' / ' + f.maxHp + ((f.shield + f.shieldOld) ? '   🛡' + (f.shield + f.shieldOld) : '');
+      d.querySelector('.cb-hy i').style.width = f.hype + '%';
+      d.querySelector('.cb-chips').innerHTML = f.st.filter(x => ST_LABEL[x.k] || x.k === 'atkmod' || x.k === 'spdmod' || x.k === 'incomingreduce' || x.k === 'dmgoutmod' || x.k === 'accmod').map(x => {
+        let l = ST_LABEL[x.k], good; if (l) { good = l[1]; l = l[0]; } else { good = (x.k === 'atkmod' || x.k === 'incomingreduce') ? (x.pct > 0 ? 1 : 0) : (x.k === 'spdmod' ? (x.pct > 0 ? 1 : 0) : 0); l = { atkmod: 'ATK', spdmod: 'SPD', incomingreduce: 'DEF', dmgoutmod: 'WEAK', accmod: 'AIM' }[x.k] + (x.pct ? (x.pct > 0 ? '+' : '') + x.pct + '%' : ''); }
+        return `<span class="${good ? 'g' : ''}">${l}</span>`; }).join('') + (B.teams[s].intern && f.i === 0 ? '<span class="g">INTERN</span>' : '');
+      d.classList.toggle('t', !!pending && !B.winner && alive && ((pending.need === 'E' && s === 1) || ((pending.need === 'A' || pending.need === 'X') && s === 0)));
+    }));
+    const hand = document.getElementById('cbh'); hand.innerHTML = '';
+    if (!B.winner) {
+      const leg = CB.legal(B, 0), spent = spentNow();
+      leg.forEach(l => {
+        const c = BY[l.card], qi = queued.findIndex(q => q.uid === l.uid); const e = cardEl(c, B.teams[0].fighters[l.owner].id, qi >= 0 ? 'q' : '');
+        const cost = l.cost; e.querySelector('.cs').textContent = cost; if (cost !== c.cost) e.querySelector('.cs').style.borderColor = cost > c.cost ? '#ff5a64' : '#6bff7a';
+        const afford = qi >= 0 || (cost <= B.teams[0].energy - spent && l.playable);
+        if (!afford || busy) e.classList.add('na');
+        if (qi >= 0) e.appendChild(el('div', 'qn', String(qi + 1)));
+        e.onclick = () => tapCard(l);
+        hand.appendChild(e);
+      });
+    }
+    const pr = document.getElementById('cbp'); pr.style.display = pending ? '' : 'none'; if (pending) pr.textContent = pending.msg;
+    document.getElementById('cbg').disabled = busy || !!B.winner; document.getElementById('cbc').disabled = busy || !queued.length && !pending; document.getElementById('cbsk').style.display = busy ? '' : 'none';
+    document.getElementById('cbg').textContent = queued.length ? 'FIGHT!' : 'PASS (no cards)';
+  }
+  function spentNow() { if (!queued.length) return 0; try { return CB.checkPicks(B, 0, queued); } catch (e) { return 0; } }
+  function tapCard(l) {
+    if (busy || B.winner) return;
+    const qi = queued.findIndex(q => q.uid === l.uid);
+    if (qi >= 0) { queued.splice(qi, 1); pending = null; sfx('back'); return refresh(); }
+    const c = BY[l.card]; if (!l.playable) return flash('That fighter is silenced');
+    if (l.cost > B.teams[0].energy - spentNow()) return flash('Not enough energy');
+    sfx('ok');
+    const p = { uid: l.uid, tgt: null }, needExtra = c.fx.some(o => o.k === 'forcetarget' || o.k === 'transfershield');
+    if (c.tgt === 'E') pending = { p, need: 'E', msg: 'Pick an enemy for ' + c.name, extra: needExtra, card: c };
+    else if (c.tgt === 'A') pending = { p, need: 'A', msg: 'Pick an ally for ' + c.name, extra: needExtra, card: c };
+    else if (needExtra) pending = { p, need: 'X', msg: 'Pick an ally for ' + c.name, card: c };
+    else { queued.push(p); pending = null; }
+    refresh();
+  }
+  function pickTarget(side, i) {
+    if (!pending || busy) return; const p = pending.p, f = B.teams[side].fighters[i]; if (!f.alive) return;
+    if (pending.need === 'E' && side === 1) { p.tgt = i; if (pending.extra) { pending = { p, need: 'X', msg: 'Now pick your ally', card: pending.card }; return refresh(); } }
+    else if (pending.need === 'A' && side === 0) { p.tgt = i; if (pending.extra) { pending = { p, need: 'X', msg: 'Now pick the second ally', card: pending.card }; return refresh(); } }
+    else if (pending.need === 'X' && side === 0) { p.extra = i; if (p.tgt === null && !pending.card.tgt.startsWith('E') && pending.card.tgt !== 'A') p.tgt = null; }
+    else return;
+    queued.push(p); pending = null; sfx('ok'); refresh();
+  }
+  function flash(m) { const l = document.getElementById('cbl'); if (l) l.innerHTML = '<b>' + m + '</b>'; sfx('back'); }
+
+  async function fight() {
+    if (busy || B.winner) return; pending = null; busy = true; skip = false;
+    let picks1; try { picks1 = CPU.pick(B, 1, level); } catch (e) { picks1 = CB.autoPick(B, 1); }
+    let evs; const mine = queued; queued = [];
+    try { evs = CB.resolveRound(B, mine, picks1); } catch (e) { busy = false; flash(e.message); return refresh(); }
+    refresh({ live: true }); await playback(evs); busy = false; sync(); refresh();
+    if (B.winner) end();
+  }
+  const D = ms => skip ? 0 : ms;
+  async function playback(evs) {
+    const log = document.getElementById('cbl');
+    for (const e of evs) {
+      if (e.t === 'play') { const c = BY[e.card], who = B.teams[e.side].fighters[e.f];
+        log.innerHTML = (e.side ? 'Enemy' : 'You') + ' play <b>' + c.name + '</b>';
+        mark(e.side, e.f); if (!skip) { const p = cardEl(c, who.id, 'big'); p.classList.add('cb-pop'); p.style.width = 'min(40vw,170px)'; document.getElementById('cbm').appendChild(p); setTimeout(() => p.remove(), 1100); }
+        await wait(D(750)); continue; }
+      const v = e.side !== undefined && view[e.side] ? view[e.side][e.f] : null;
+      if (e.t === 'dmg' && v) { v.hp = e.hp; fl(e.side, e.f, '-' + (e.amt + (e.shield || 0)), e.amt ? '#ff6b6b' : '#7ad7ff'); shake(e.side, e.f); }
+      else if (e.t === 'heal' && v) { v.hp = Math.min(B.teams[e.side].fighters[e.f].maxHp, v.hp + e.amt); fl(e.side, e.f, '+' + e.amt, '#6bff7a'); }
+      else if (e.t === 'shield' && v) fl(e.side, e.f, '🛡+' + e.amt, '#7ad7ff');
+      else if (e.t === 'selfdmg' && v) { v.hp = Math.max(0, v.hp + e.amt); if (e.amt < 0) fl(e.side, e.f, String(e.amt), '#ff6b6b'); }
+      else if (e.t === 'burnout' && v) { v.hp = e.hp; fl(e.side, e.f, '🔥-' + B.rules.burnout, '#ff9f1a'); }
+      else if (e.t === 'fatigue' && v) { v.hp = Math.max(0, v.hp - e.amt); fl(e.side, e.f, '⏳-' + e.amt, '#ff9f1a'); }
+      else if (e.t === 'ko' && v) { v.alive = false; v.hp = 0; fl(e.side, e.f, 'KO!', '#fff'); }
+      else if (e.t === 'status' && v) fl(e.side, e.f, (ST_LABEL[e.name] || [e.name])[0], '#ffd24a');
+      else if (e.t === 'crit') fl(e.side, e.f, 'CRIT!', '#ffd24a');
+      else if (['miss', 'evade', 'stunned', 'silenced', 'disabled', 'intercept', 'critblocked', 'execute', 'markhit'].includes(e.t) && v) fl(e.side, e.f, { miss: 'MISS', evade: 'EVADE', stunned: 'STUNNED', silenced: 'SILENCED', disabled: 'LOCKED', intercept: 'GUARD', critblocked: 'NO CRIT', execute: 'EXECUTED', markhit: 'MARKED' }[e.t], '#fff');
+      else continue;
+      refresh({ live: true }); await wait(D(e.t === 'dmg' || e.t === 'heal' ? 330 : 220));
+    }
+  }
+  function fl(s, i, t, c) { const d = document.getElementById('cbf' + s + '_' + i); if (!d || skip) return; const f = el('div', 'cb-fl', t); f.style.color = c; d.appendChild(f); setTimeout(() => f.remove(), 1000); }
+  function shake(s, i) { const d = document.getElementById('cbf' + s + '_' + i); if (!d || skip) return; d.classList.remove('cb-shake'); void d.offsetWidth; d.classList.add('cb-shake'); }
+  function mark(s, i) { document.querySelectorAll('.cb-f.act').forEach(x => x.classList.remove('act')); const d = document.getElementById('cbf' + s + '_' + i); if (d) d.classList.add('act'); setTimeout(() => d && d.classList.remove('act'), 700); }
+  function end() {
+    const w = B.winner, ov = el('div', 'cb-ov'), me = w === '0', dr = w === 'draw';
+    ov.innerHTML = `<h1 style="color:${dr ? '#ffd24a' : me ? '#6bff7a' : '#ff5a64'}">${dr ? 'DRAW' : me ? 'VICTORY!' : 'DEFEAT'}</h1><div>${B.round} rounds${B.timeout ? ' · decided on remaining HP' : ''}</div>`;
+    const a = el('button', 'go', 'Rematch'), b = el('button', '', 'New team'), c = el('button', 'x', 'Back to game');
+    a.onclick = () => start(mySel, level); b.onclick = () => setup(); c.onclick = close; const r = el('div', 'cb-bar2'); r.append(a, b, c); ov.appendChild(r); root.appendChild(ov); sfx(me ? 'ok' : 'back');
+  }
+
+  function open() {
+    if (root) return; const st = el('style'); st.id = 'cbs'; st.textContent = CSS; document.head.appendChild(st);
+    root = el('div'); root.id = 'cbx'; document.body.appendChild(root);
+    ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click', 'wheel'].forEach(n => root.addEventListener(n, e => e.stopPropagation(), { passive: true }));
+    keyBlock = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') close(); };
+    keyUp = e => e.stopImmediatePropagation(); window.addEventListener('keydown', keyBlock, true); window.addEventListener('keyup', keyUp, true);
+    setup();
+  }
+  function close() { if (!root) return; root.remove(); root = null; const s = document.getElementById('cbs'); if (s) s.remove(); window.removeEventListener('keydown', keyBlock, true); window.removeEventListener('keyup', keyUp, true); B = null; busy = false; sfx('back'); }
+  window.CCB = { open, close, _state: () => B };
+})();
+</script><!--CB:END--></body></html>

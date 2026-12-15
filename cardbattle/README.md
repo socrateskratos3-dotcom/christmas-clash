@@ -16,4 +16,7 @@ Axie-style 3v3 card battles for Christmas Clash using the Office Mayhem cards.
 - `cpu.js`: the CPU opponent (easy, normal, hard).
 - `tools/sim.js`, `tools/tune.js`, `tools/cpu-strength.js`: the balance simulator, the fighter HP tuner and the CPU strength check.
 
-Not in the game yet. Next: the battle screen (phase 3).
+- `ui.js`: the battle screen (DOM overlay using the game's own 49 fighter sprites). Opens from the CARD BATTLE button on the fighter select screen.
+- `tools/art.py`: renders the 100 card artworks to `site/cards/*.webp`. `tools/build.py`: bundles cards, engine, CPU and screen into `christmas-clash.html`, then regenerates `site/play.html` and the Android copy. **Run `python3 cardbattle/tools/build.py` after any change here.**
+
+Next: collections and card packs (phase 4), then online ranked.
