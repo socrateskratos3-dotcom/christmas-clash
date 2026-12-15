@@ -1717,6 +1717,88 @@ requestAnimationFrame(loop);
   window.CBS = { init, state, isOnline, notice, own, openPack, reward, saveDeck, deckFor, fixTeam, PACK };
 })();
 
+// Ranked online: matchmaking through Supabase (cb_find) and a direct peer-to-peer link (PeerJS).
+// Both players run the same deterministic engine from a shared seed and swap only their picks each round.
+(function () {
+  'use strict';
+  const live = () => typeof rpc === 'function' && typeof SES !== 'undefined' && SES && typeof SBON !== 'undefined' && SBON;
+  const rc = n => Array.from({ length: n }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
+  let peer = null, conn = null, q = 0, keepT = 0, giveUp = 0, retryT = 0, tries = 0, H = null;
+
+  function cleanup(cancel) {
+    clearInterval(keepT); clearTimeout(giveUp); clearTimeout(retryT);
+    if (q && cancel && live()) rpc('cb_cancel', {}, 1).catch(() => {});
+    q = 0; try { conn && conn.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {} conn = peer = null;
+  }
+  const cancel = () => cleanup(true);
+  function fail(msg) { const h = H; cleanup(true); h && h.onFail && h.onFail(msg); }
+
+  function find(h) {
+    cleanup(true); H = h;
+    if (!live()) return h.onFail('Sign in to play ranked (tap SIGN IN on the main menu).');
+    if (typeof Peer === 'undefined') return h.onFail('Online play is not available here. Use the website or the app.');
+    q = 1; tries = 0; const room = rc(6); h.onStatus('Connecting…');
+    try { peer = new Peer('ccb-' + room, { config: { iceServers: ICE } }); } catch (e) { return fail('Online play is not available here.'); }
+    peer.on('open', () => ask(room));
+    peer.on('connection', c => { if (conn) { c.close(); return; } attach(c, 0); });
+    peer.on('error', e => { if (q && !conn && e && e.type === 'peer-unavailable' && tries < 4) { tries++; ask(room); return; } if (q && !conn) fail('Could not reach the online server.'); });
+    giveUp = setTimeout(() => { if (q && !conn) fail('No opponent found. Try again in a minute.'); }, 180000);
+  }
+  async function ask(room) {
+    if (!q || conn) return; let r;
+    try { r = await rpc('cb_find', { room }, 1); } catch (e) { return fail(/could not find the function|PGRST202|404/i.test(e && e.message || '') ? 'Ranked needs the database update: run site/supabase/cards.sql in Supabase.' : 'Matchmaking failed. Try again.'); }
+    if (!q || conn) return;
+    if (r && r.role === 'guest') {
+      clearInterval(keepT); H.onStatus('Opponent found: ' + r.opponent + ' (' + r.opp_rating + ')…'); const n = ++tries;
+      const c = peer.connect('ccb-' + r.room, { reliable: true, serialization: 'json' });
+      c.on('open', () => { if (!conn) attach(c, 1, r.opponent); else if (conn !== c) c.close(); });
+      retryT = setTimeout(() => { if (q && !conn && tries === n && tries < 5) ask(room); }, 9000);
+    } else if (r && r.role === 'host') {
+      H.onStatus('Looking for an opponent near your rating (' + r.my_rating + ')…');
+      if (!keepT) keepT = setInterval(() => { if (q && !conn) rpc('cb_keep', {}, 1).then(ok => { if (ok === false && q && !conn) ask(room); }).catch(() => {}); }, 10000);
+    } else fail((r && r.msg) || 'Matchmaking failed.');
+  }
+
+  function attach(c, side, oppName) {
+    conn = c; clearInterval(keepT); clearTimeout(retryT);
+    let got = null, started = false, fn = null; const buf = [];
+    const m = { side, oppName: oppName || '', seed: 0, key: '', opp: null, closed: false,
+      send: o => { try { c.send(o); } catch (e) {} },
+      on: f => { fn = f; buf.splice(0).forEach(f); },
+      onclose: null, close: () => { m.closed = true; try { c.close(); } catch (e) {} cleanup(false); } };
+    const go = () => { started = true; q = 0; const h = H; h.onMatch(m); };
+    const hi = () => m.send({ t: 'hi', u: SES.name, team: H.team });
+    const open = () => hi();
+    if (c.open) open(); else c.on('open', open);
+    c.on('data', d => {
+      if (!d || typeof d !== 'object') return;
+      if (d.t === 'hi' && !got) {
+        if (!Array.isArray(d.team) || d.team.length !== 3) return;
+        got = { name: String(d.u || '').slice(0, 16), team: d.team.map(x => ({ id: x && x.id | 0, cards: Array.isArray(x && x.cards) ? x.cards.map(v => v | 0) : [] })) };
+        m.opp = got; if (!m.oppName) m.oppName = got.name;
+        if (side === 0) { m.seed = (Math.random() * 4294967296) >>> 0 || 1; m.key = rc(12); m.send({ t: 'go', seed: m.seed, key: m.key }); go(); }
+      } else if (d.t === 'go' && side === 1 && got && !started) {
+        if (!Number.isInteger(d.seed) || !/^[A-Za-z0-9]{8,40}$/.test(String(d.key || ''))) return;
+        m.seed = d.seed >>> 0; m.key = String(d.key); go();
+      } else if (started) { fn ? fn(d) : buf.push(d); }
+    });
+    c.on('close', () => { m.closed = true; if (m.onclose) m.onclose(); else if (!started && q) fail('Opponent left. Try again.'); });
+    c.on('error', () => { m.closed = true; if (m.onclose) m.onclose(); });
+  }
+
+  // report my result (with the team I played), then wait for the server to confirm both reports
+  async function report(m, won, rounds, deck, forfeit) {
+    if (!live()) return { status: 'offline' };
+    let r; try { r = await rpc('cb_submit_ranked', { match_key: m.key, opponent: m.oppName, won, rounds, deck, forfeit: !!forfeit }, 1); } catch (e) { return { status: 'error' }; }
+    for (let i = 0; i < 6 && r && r.status === 'pending'; i++) { await new Promise(s => setTimeout(s, 3000)); try { r = await rpc('cb_ranked_result', { match_key: m.key }, 1); } catch (e) { break; } }
+    return r || { status: 'error' };
+  }
+  const rating = () => live() ? rpc('cb_my_rating', {}, 1).catch(() => null) : Promise.resolve(null);
+  const board = () => rpc('cb_lb', { lim: 10 }).catch(() => []);
+  const history = () => live() ? rpc('cb_history', { lim: 8 }, 1).catch(() => []) : Promise.resolve([]);
+  window.CBNET = { find, cancel, report, rating, board, history, live };
+})();
+
 // Christmas Clash Card Battle screen (DOM overlay on top of the game). Uses the game's own 49 fighter sprites (IM[id]).
 // Needs: CardBattle (engine.js), CardCPU (cpu.js), CC_FIGHTERS, and the game's IM array. Opens with CCB.open().
 (function () {
@@ -1871,6 +1953,9 @@ requestAnimationFrame(loop);
 @keyframes cbp{0%{transform:scale(1)}30%{transform:scale(1.22)}100%{transform:scale(1)}}@keyframes cbp3{0%{transform:scale(1.2)}25%{transform:scale(1.45)}100%{transform:scale(1.08)}}
 .cb-reveal.shock{animation:cbsk .8s}@keyframes cbsk{0%,100%{transform:none}10%{transform:translate(-8px,6px)}25%{transform:translate(9px,-7px)}40%{transform:translate(-6px,-5px)}60%{transform:translate(5px,6px)}80%{transform:translate(-3px,2px)}}
 .cb-legend{position:absolute;top:13%;left:0;right:0;text-align:center;font:900 clamp(34px,9vw,84px) system-ui;letter-spacing:6px;color:#ffd24a;text-shadow:0 0 30px #ffb300,0 4px 0 #7a4a00;animation:cbleg 2.2s ease-out forwards;pointer-events:none;z-index:6}@keyframes cbleg{0%{opacity:0;transform:scale(2.4)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+
+.cb-rhead{text-align:center}.cb-rhead .rt{font:900 22px system-ui;letter-spacing:5px;color:#ffd24a}.cb-rhead .rr{font-size:26px}.cb-rhead .rr b{color:#ffd24a}
+.cb-lb{width:min(94vw,420px);background:#ffffff0a;border:1px solid #ffffff22;border-radius:10px;padding:8px 12px;font-size:13px}.cb-lb .row{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid #ffffff12}.cb-lb small{opacity:.6}
 /* setup */
 .cb-setup{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;width:min(100%,760px)}
@@ -1910,18 +1995,19 @@ requestAnimationFrame(loop);
 
   // ---- home: Battle / Collection / Packs ----------------------------------------------------------------------------
   const CATS = ['Attack', 'Defense', 'Debuff & Control', 'Support', 'Ultimate'];
-  let tab = 'battle';
+  let tab = 'battle', ME = 0, NET = null, tmr = 0;
   const myTeam = ids => CBS.fixTeam(ids.map(id => Object.assign({}, FI.find(x => x.id === id), { cards: CBS.deckFor(id) })));
   function topbar(extra) {
     const t = el('div', 'cb-top'); t.innerHTML = '<h2>CARD BATTLE</h2>'; const tabs = el('div', 'cb-tabs');
-    [['battle', 'Battle'], ['collection', 'Collection'], ['packs', 'Packs']].forEach(([k, n]) => { const b = el('button', k === tab ? 'on' : '', n); b.onclick = () => { sfx('ok'); tab = k; setup(); }; tabs.appendChild(b); });
+    [['battle', 'Battle'], ['ranked', 'Ranked'], ['collection', 'Collection'], ['packs', 'Packs']].forEach(([k, n]) => { const b = el('button', k === tab ? 'on' : '', n); b.onclick = () => { sfx('ok'); tab = k; setup(); }; tabs.appendChild(b); });
     t.append(tabs, el('span', 'cb-sp'), el('span', 'cb-coin', '🪙 <b id="cbcoin">' + CBS.state().coins + '</b>'), (() => { const b = el('button', 'x', 'Back to game'); b.onclick = close; return b; })()); return t;
   }
   function setup() {
+    clearTimer(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; ME = 0; B = null;
     window.CBFX && CBFX.detach(); root.innerHTML = ''; root.appendChild(topbar());
     const box = el('div', 'cb-setup'); root.appendChild(box);
     const n = CBS.notice(); if (n) box.appendChild(el('div', 'cb-note', n));
-    (tab === 'collection' ? collection : tab === 'packs' ? packs : battleTab)(box);
+    (tab === 'collection' ? collection : tab === 'packs' ? packs : tab === 'ranked' ? rankedTab : battleTab)(box);
   }
   function battleTab(box) {
     const sel = G && G.sel ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3), level = G && G.level || 'normal';
@@ -2016,10 +2102,87 @@ requestAnimationFrame(loop);
     })();
   }
 
+
+  // ---- ranked online --------------------------------------------------------------------------------------------------
+  function clearTimer() { clearInterval(tmr_i); tmr_i = 0; tmr = 0; }
+  let tmr_i = 0;
+  const sig = () => { let t = B.round + '|' + B.rs + '|'; B.teams.forEach(x => { t += x.energy + ':' + x.fighters.map(f => f.hp + ',' + f.shield + ',' + f.hype + ',' + (f.alive ? 1 : 0)).join(';') + '|'; }); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const cleanPicks = a => { if (!Array.isArray(a) || a.length > 12) throw new Error('bad picks'); return a.map(p => { if (!p || !/^[01]\.[0-2]\.[0-3]$/.test(String(p.uid))) throw new Error('bad pick'); const ok = v => v === null || v === undefined || Number.isInteger(v) && v >= 0 && v <= 2; if (!ok(p.tgt) || !ok(p.extra)) throw new Error('bad target'); const o = { uid: String(p.uid), tgt: p.tgt === undefined ? null : p.tgt }; if (p.extra !== undefined && p.extra !== null) o.extra = p.extra; return o; }); };
+  function rankedTab(box) {
+    const sel = G && G.sel && G.sel.length === 3 ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3); G = Object.assign(G || {}, { sel });
+    const head = el('div', 'cb-rhead', '<div class="rt">RANKED</div><div class="rr" id="cbrr">…</div><div id="cbrs" style="opacity:.8;font-size:12px"></div>'), team = el('div', 'cb-team'), status = el('div', 'cb-note', ''), go = el('button', 'go', 'FIND MATCH'), stop = el('button', 'x', 'Cancel');
+    stop.style.display = status.style.display = 'none';
+    const t = myTeam(sel); t.forEach(f => { const d = el('div', 'cb-tf', `<img src="${sprite(f.id)}" style="height:60px;max-width:100%;object-fit:contain"><div style="color:${CLS[f.cls]};font-size:11px">${f.cls.toUpperCase()}</div>`); const m = el('div', 'mini'); f.cards.forEach(c => { const i = el('img'); i.src = 'cards/' + String(c).padStart(3, '0') + '.webp'; i.onerror = () => i.remove(); m.appendChild(i); }); d.appendChild(m); team.appendChild(d); });
+    const tip = el('div', '', 'Your ranked team is the one chosen on the Battle tab, with your saved hands. Wins earn rating and coins (+40 win, +10 loss).');
+    tip.style.cssText = 'font-size:12px;opacity:.75;max-width:560px;text-align:center';
+    const lbBox = el('div', 'cb-lb', '<b>Top players</b>'), hist = el('div', 'cb-lb', '<b>Your recent ranked matches</b>');
+    const bar = el('div', 'cb-bar2'); bar.append(go, stop); box.append(head, team, tip, status, bar, lbBox, hist);
+    CBNET.rating().then(r => { const a = document.getElementById('cbrr'); if (!a) return; if (!r) { a.textContent = CBNET.live() ? 'Needs update' : 'Sign in to play'; return; } a.innerHTML = `<b>${r.rating}</b> rating`; document.getElementById('cbrs').textContent = `${r.wins}W – ${r.losses}L` + (r.rank ? ` · rank #${r.rank}` : ' · unranked'); });
+    CBNET.board().then(l => { (Array.isArray(l) ? l : []).forEach((x, k) => lbBox.appendChild(el('div', 'row', `<span>${k + 1}. ${x.name}</span><span>${x.rating} <small>${x.wins}W ${x.losses}L</small></span>`))); if (!Array.isArray(l) || !l.length) lbBox.appendChild(el('div', 'row', 'No ranked matches yet. Be the first!')); });
+    CBNET.history().then(l => { (Array.isArray(l) ? l : []).forEach(x => hist.appendChild(el('div', 'row', `<span>${x.won ? '🏆' : '💀'} vs ${x.opponent}</span><span style="color:${x.delta >= 0 ? '#6bff7a' : '#ff5a64'}">${x.delta >= 0 ? '+' : ''}${x.delta}</span>`))); if (!Array.isArray(l) || !l.length) hist.appendChild(el('div', 'row', 'Nothing yet.')); });
+    go.onclick = () => {
+      sfx('ok'); go.style.display = 'none'; stop.style.display = status.style.display = ''; status.textContent = 'Connecting…';
+      const mine = myTeam(sel);
+      CBNET.find({ team: mine.map(f => ({ id: f.id, cards: f.cards })), onStatus: s => { status.textContent = s; }, onFail: msg => { if (!root) return; status.style.display = ''; status.textContent = msg; go.style.display = ''; stop.style.display = 'none'; }, onMatch: m => startRanked(m, mine) });
+    };
+    stop.onclick = () => { CBNET.cancel(); sfx('back'); setup(); };
+  }
+  function startRanked(m, mine) {
+    if (!root) return m.close();
+    let oppT; try { oppT = m.opp.team.map(x => { const f = FI.find(z => z.id === x.id); if (!f) throw new Error('unknown fighter'); return Object.assign({}, f, { cards: x.cards }); }); if (new Set(oppT.map(f => f.id)).size !== 3) throw new Error('duplicate fighter'); CB.validateTeam(oppT); } catch (e) { m.close(); tab = 'ranked'; setup(); const n = root.querySelector('.cb-setup'); n && n.prepend(el('div', 'cb-note', 'The opponent sent an invalid team. Match cancelled.')); return; }
+    ME = m.side; level = 'ranked'; mySel = mine.map(f => f.id); clearTimer();
+    NET = { m, mine, inbox: {}, hashes: {}, wait: null, over: false, reported: false };
+    const teams = ME === 0 ? [mine, oppT] : [oppT, mine];
+    B = CB.create(teams[0], teams[1], m.seed);
+    m.on(d => { if (!NET || NET.m !== m) return; if (d.t === 'p' && Number.isInteger(d.r)) { NET.inbox[d.r] = d.picks; } else if (d.t === 'h' && Number.isInteger(d.r)) { NET.hashes[d.r] = d.h; } else if (d.t === 'q') { NET.oppQuit = true; } if (NET.wait) NET.wait(); });
+    m.onclose = () => { if (NET && NET.m === m) { NET.oppGone = true; if (NET.wait) NET.wait(); else if (!busy && B && !B.winner) oppLeft(); } };
+    queued = []; pending = null; busy = false; skip = false; view = null; build(); sync(); refresh();
+    document.querySelectorAll('.cbu').forEach((u, k) => { const side = u.classList.contains('foe') ? 1 : 0; u.querySelector('.mv').animate([{ transform: `translateX(${side ? 120 : -120}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 520, delay: (k >> 1) * 120, easing: 'ease-out', fill: 'backwards' }); });
+    startTimer();
+  }
+  function startTimer() { clearTimer(); tmr = 60; tmr_i = setInterval(() => { if (!NET || busy || !B || B.winner) return; tmr--; if (tmr <= 0) { clearTimer(); if (!queued.length) { try { queued = CB.autoPick(B, ME, Math.random); } catch (e) { queued = []; } } netFight(); return; } refresh(); }, 1000); }
+  function oppLeft() { if (!NET || NET.over) return; NET.over = true; NET.forfeitWin = true; B.winner = String(ME); end(); }
+  async function netFight() {
+    if (!NET || busy || B.winner) return; pending = null; busy = true; skip = false; clearTimer(); window.CBFX && CBFX.mute(false);
+    const mine = queued, r = B.round; queued = [];
+    try { CB.checkPicks(B, ME, mine); } catch (e) { busy = false; queued = mine; flash(e.message); startTimer(); return refresh(); }
+    NET.m.send({ t: 'p', r, picks: cleanPicks(mine) }); refresh({ live: true }); flash('Waiting for your opponent…');
+    const t0 = Date.now();
+    while (NET && !NET.inbox[r] && !NET.oppGone && !NET.oppQuit && Date.now() - t0 < 80000) await new Promise(res => { NET.wait = res; setTimeout(res, 500); });
+    if (!NET) return; NET.wait = null;
+    if (!NET.inbox[r]) { busy = false; return oppLeft(); }
+    let theirs; try { theirs = cleanPicks(NET.inbox[r]); CB.checkPicks(B, 1 - ME, theirs); } catch (e) { busy = false; return oppLeft(); }
+    let evs; try { evs = CB.resolveRound(B, ME === 0 ? mine : theirs, ME === 0 ? theirs : mine); } catch (e) { busy = false; return oppLeft(); }
+    const h = sig(); NET.m.send({ t: 'h', r, h });
+    refresh({ live: true }); await playback(evs); busy = false; sync(); refresh();
+    for (let i = 0; i < 20 && NET && NET.hashes[r] === undefined && !NET.oppGone; i++) await new Promise(res => setTimeout(res, 150));
+    if (!NET) return;
+    if (NET.hashes[r] !== undefined && NET.hashes[r] !== h) { NET.over = true; NET.desync = true; B.winner = B.winner || 'draw'; return end(); }
+    if (B.winner) return end();
+    startTimer();
+  }
+  function quitRanked() { if (!NET) return; NET.m.send({ t: 'q' }); B.winner = String(1 - ME); NET.quit = true; end(); }
+  async function endRanked() {
+    const w = B.winner, me = w === String(ME), dr = w === 'draw', n = NET, ov = el('div', 'cb-ov'); clearTimer(); n.over = true;
+    const col = dr ? '#ffd24a' : me ? '#6bff7a' : '#ff5a64';
+    ov.innerHTML = `<h1 style="color:${col}">${n.desync ? 'OUT OF SYNC' : dr ? 'DRAW' : me ? 'VICTORY!' : 'DEFEAT'}</h1><div>${n.desync ? 'The two games disagreed, so this match is not counted.' : n.forfeitWin ? 'Your opponent left the match.' : n.quit ? 'You left the match.' : B.round + ' rounds'}</div><div id="cbrw" style="font-size:18px;color:#ffd24a;min-height:48px;text-align:center">Confirming result…</div>`;
+    const a = el('button', 'go', 'Back to Ranked'), c = el('button', 'x', 'Back to game'); a.onclick = () => { tab = 'ranked'; setup(); }; c.onclick = close; const r = el('div', 'cb-bar2'); r.append(a, c); ov.appendChild(r); root.appendChild(ov); sfx(me ? 'ok' : 'back');
+    try { n.m.close(); } catch (e) {}
+    const t = () => document.getElementById('cbrw'); if (n.desync || dr) { t() && (t().textContent = 'No rating change.'); return; }
+    if (n.reported) return; n.reported = true;
+    const res = await CBNET.report(n.m, me, Math.max(1, Math.min(40, B ? B.round : 1)), n.mine.map(f => ({ f: f.id, c: f.cards })), n.forfeitWin);
+    const d = t(); if (!d) return;
+    if (res.status === 'confirmed') { d.innerHTML = `${res.delta >= 0 ? '+' : ''}${res.delta} rating → <b>${res.rating}</b>` + (res.coins ? `<br>+${res.coins} 🪙` : ''); CBS.init(); }
+    else if (res.status === 'pending') d.textContent = 'Waiting for your opponent to confirm. Your rating updates soon.';
+    else if (res.status === 'disputed') d.textContent = 'Both players reported the same winner, so nothing counted.';
+    else if (res.status === 'bad_deck') d.textContent = 'Your team has cards you do not own, so this match was not counted.';
+    else d.textContent = 'Could not record the result (' + (res.status || 'error') + ').';
+  }
+
   // ---- battle ---------------------------------------------------------------------------------------------------------------------
   let B = null, view = null, queued = [], pending = null, busy = false, level = 'normal', skip = false, mySel = [];
   function start(ids, lv) {
-    level = lv; mySel = ids; G = Object.assign(G || {}, { level: lv, sel: ids });
+    NET = null; ME = 0; clearTimer(); level = lv; mySel = ids; G = Object.assign(G || {}, { level: lv, sel: ids });
     const mine = myTeam(ids), foeIds = randomIds((Date.now() * 7) >>> 0, 3, ids), foe = defaultTeam(foeIds);
     B = CB.create(mine, foe, (Date.now() ^ ids.reduce((a, b) => a * 31 + b, 7)) >>> 0);
     queued = []; pending = null; busy = false; skip = false; view = null; build(); sync(); refresh();
@@ -2028,7 +2191,7 @@ requestAnimationFrame(loop);
   function build() {
     root.innerHTML = '';
     const top = el('div', 'cb-top'); top.innerHTML = '<h2>CARD BATTLE</h2><span id="cbr" style="opacity:.8"></span><span class="cb-sp"></span><span class="cb-en" id="cbe"></span>';
-    const sk = el('button', '', 'Skip'); sk.id = 'cbsk'; sk.onclick = () => { skip = true; window.CBFX && CBFX.mute(true); dim(false); }; const ex = el('button', 'x', 'Quit'); ex.onclick = () => { if (busy) { skip = true; window.CBFX && CBFX.mute(true); } setup(); };
+    const sk = el('button', '', 'Skip'); sk.id = 'cbsk'; sk.onclick = () => { skip = true; window.CBFX && CBFX.mute(true); dim(false); }; const ex = el('button', 'x', 'Quit'); ex.onclick = () => { if (NET && !B.winner) { if (!confirm('Leave this ranked match? It counts as a loss.')) return; quitRanked(); return; } if (busy) { skip = true; window.CBFX && CBFX.mute(true); } clearTimer(); NET = null; ME = 0; setup(); };
     top.append(sk, ex); root.appendChild(top);
     const field = el('div', 'cb-field'), body = el('div', 'cb-body'); const mid = el('div', 'cb-mid'); mid.innerHTML = '<div class="cb-log" id="cbl">Pick your cards, then press FIGHT.</div>'; mid.id = 'cbm';
     const stage = el('div', 'cb-stage'); stage.id = 'cbst'; arenaEls(stage);
@@ -2056,8 +2219,8 @@ requestAnimationFrame(loop);
   }
   const SLOTS = [{ x: 36, b: 9, k: 1 }, { x: 24, b: 21, k: .9 }, { x: 12, b: 33, k: .8 }];
   function unitEl(side, i, sl) {
-    const f = B.teams[side].fighters[i], d = el('div', 'cbu' + (side ? ' foe' : ''));
-    d.id = 'cbf' + side + '_' + i; d.style.left = (side ? 100 - sl.x : sl.x) + '%'; d.style.bottom = sl.b + '%'; d.style.zIndex = 100 - sl.b;
+    const f = B.teams[side].fighters[i], mineU = side === ME, d = el('div', 'cbu' + (mineU ? '' : ' foe'));
+    d.id = 'cbf' + side + '_' + i; d.style.left = (mineU ? sl.x : 100 - sl.x) + '%'; d.style.bottom = sl.b + '%'; d.style.zIndex = 100 - sl.b;
     d.style.setProperty('--sz', `calc(clamp(64px,23vh,150px) * ${sl.k})`);
     d.innerHTML = `<div class="plate"><div class="cl" style="color:${CLS[f.cls]}">${f.cls.toUpperCase()}</div><div class="cb-chips"></div><div class="cb-bar"><i class="lag"></i><i class="hp"></i><i class="sh"></i></div><div class="cb-hp"></div><div class="cb-hy"><i></i></div><span class="qm"></span></div><div class="arrow">▼</div><div class="mv"><div class="shadow"></div><div class="ko"><div class="bob" style="animation-delay:${-(i * 0.6 + side * 0.9)}s"><img class="spr" src="${sprite(f.id)}" alt=""></div></div></div>`;
     d.onclick = () => pickTarget(side, i); return d;
@@ -2065,9 +2228,9 @@ requestAnimationFrame(loop);
   function sync() { view = B.teams.map(t => t.fighters.map(f => ({ hp: f.hp, alive: f.alive }))); }
   function refresh(opt) {
     opt = opt || {};
-    document.getElementById('cbr').textContent = 'Round ' + B.round + (B.round >= B.rules.fatigueFrom ? '  ·  OVERTIME' : '');
-    const energyLeft = B.winner ? 0 : B.teams[0].energy - spentNow();
-    document.getElementById('cbe').innerHTML = Array.from({ length: Math.max(B.teams[0].energy, 3) }, (_, i) => `<i class="${i < energyLeft ? '' : 'off'}"></i>`).join('');
+    document.getElementById('cbr').textContent = (NET ? 'RANKED vs ' + NET.m.oppName + '  ·  ' : '') + 'Round ' + B.round + (B.round >= B.rules.fatigueFrom ? '  ·  OVERTIME' : '') + (NET && tmr > 0 && !busy && !B.winner ? '  ·  ⏱ ' + tmr : '');
+    const energyLeft = B.winner ? 0 : B.teams[ME].energy - spentNow();
+    document.getElementById('cbe').innerHTML = Array.from({ length: Math.max(B.teams[ME].energy, 3) }, (_, i) => `<i class="${i < energyLeft ? '' : 'off'}"></i>`).join('');
     [0, 1].forEach(s => B.teams[s].fighters.forEach(f => {
       const d = document.getElementById('cbf' + s + '_' + f.i), v = view[s][f.i], live = opt.live;
       const hp = live ? v.hp : f.hp, alive = live ? v.alive : f.alive;
@@ -2075,19 +2238,19 @@ requestAnimationFrame(loop);
       d.querySelector('.sh').style.width = Math.min(100, 100 * (f.shield + f.shieldOld) / f.maxHp) + '%';
       d.querySelector('.cb-hp').textContent = Math.max(0, Math.round(hp)) + ' / ' + f.maxHp + ((f.shield + f.shieldOld) ? '   🛡' + (f.shield + f.shieldOld) : '');
       d.querySelector('.cb-hy i').style.width = f.hype + '%';
-      d.querySelector('.qm').textContent = s === 0 ? queued.map((q, k) => { const h = B.teams[0].hand.find(x => x.uid === q.uid); return h && h.owner === f.i ? '▶' + (k + 1) : ''; }).filter(Boolean).join(' ') : '';
+      d.querySelector('.qm').textContent = s === ME ? queued.map((q, k) => { const h = B.teams[ME].hand.find(x => x.uid === q.uid); return h && h.owner === f.i ? '▶' + (k + 1) : ''; }).filter(Boolean).join(' ') : '';
       d.querySelector('.cb-chips').innerHTML = f.st.filter(x => ST_LABEL[x.k] || x.k === 'atkmod' || x.k === 'spdmod' || x.k === 'incomingreduce' || x.k === 'dmgoutmod' || x.k === 'accmod').map(x => {
         let l = ST_LABEL[x.k], good; if (l) { good = l[1]; l = l[0]; } else { good = (x.k === 'atkmod' || x.k === 'incomingreduce') ? (x.pct > 0 ? 1 : 0) : (x.k === 'spdmod' ? (x.pct > 0 ? 1 : 0) : 0); l = { atkmod: 'ATK', spdmod: 'SPD', incomingreduce: 'DEF', dmgoutmod: 'WEAK', accmod: 'AIM' }[x.k] + (x.pct ? (x.pct > 0 ? '+' : '') + x.pct + '%' : ''); }
         return `<span class="${good ? 'g' : ''}">${l}</span>`; }).join('') + (B.teams[s].intern && f.i === 0 ? '<span class="g">INTERN</span>' : '');
-      d.classList.toggle('t', !!pending && !B.winner && alive && ((pending.need === 'E' && s === 1) || ((pending.need === 'A' || pending.need === 'X') && s === 0)));
+      d.classList.toggle('t', !!pending && !B.winner && alive && ((pending.need === 'E' && s !== ME) || ((pending.need === 'A' || pending.need === 'X') && s === ME)));
     }));
     const hand = document.getElementById('cbh'); hand.innerHTML = '';
     if (!B.winner) {
-      const leg = CB.legal(B, 0), spent = spentNow();
+      const leg = CB.legal(B, ME), spent = spentNow();
       leg.forEach(l => {
-        const c = BY[l.card], qi = queued.findIndex(q => q.uid === l.uid); const e = cardEl(c, B.teams[0].fighters[l.owner].id, qi >= 0 ? 'q' : '');
+        const c = BY[l.card], qi = queued.findIndex(q => q.uid === l.uid); const e = cardEl(c, B.teams[ME].fighters[l.owner].id, qi >= 0 ? 'q' : '');
         const cost = l.cost; e.querySelector('.cs').textContent = cost; if (cost !== c.cost) e.querySelector('.cs').style.borderColor = cost > c.cost ? '#ff5a64' : '#6bff7a';
-        const afford = qi >= 0 || (cost <= B.teams[0].energy - spent && l.playable);
+        const afford = qi >= 0 || (cost <= B.teams[ME].energy - spent && l.playable);
         if (!afford || busy) e.classList.add('na');
         if (qi >= 0) e.appendChild(el('div', 'qn', String(qi + 1)));
         e.onclick = () => tapCard(l);
@@ -2098,13 +2261,13 @@ requestAnimationFrame(loop);
     document.getElementById('cbg').disabled = busy || !!B.winner; document.getElementById('cbc').disabled = busy || !queued.length && !pending; document.getElementById('cbsk').style.display = busy ? '' : 'none';
     document.getElementById('cbg').textContent = queued.length ? 'FIGHT!' : 'PASS (no cards)';
   }
-  function spentNow() { if (!queued.length) return 0; try { return CB.checkPicks(B, 0, queued); } catch (e) { return 0; } }
+  function spentNow() { if (!queued.length) return 0; try { return CB.checkPicks(B, ME, queued); } catch (e) { return 0; } }
   function tapCard(l) {
     if (busy || B.winner) return;
     const qi = queued.findIndex(q => q.uid === l.uid);
     if (qi >= 0) { queued.splice(qi, 1); pending = null; sfx('back'); return refresh(); }
     const c = BY[l.card]; if (!l.playable) return flash('That fighter is silenced');
-    if (l.cost > B.teams[0].energy - spentNow()) return flash('Not enough energy');
+    if (l.cost > B.teams[ME].energy - spentNow()) return flash('Not enough energy');
     sfx('ok');
     const p = { uid: l.uid, tgt: null }, needExtra = c.fx.some(o => o.k === 'forcetarget' || o.k === 'transfershield');
     if (c.tgt === 'E') pending = { p, need: 'E', msg: 'Pick an enemy for ' + c.name, extra: needExtra, card: c };
@@ -2115,15 +2278,16 @@ requestAnimationFrame(loop);
   }
   function pickTarget(side, i) {
     if (!pending || busy) return; const p = pending.p, f = B.teams[side].fighters[i]; if (!f.alive) return;
-    if (pending.need === 'E' && side === 1) { p.tgt = i; if (pending.extra) { pending = { p, need: 'X', msg: 'Now pick your ally', card: pending.card }; return refresh(); } }
-    else if (pending.need === 'A' && side === 0) { p.tgt = i; if (pending.extra) { pending = { p, need: 'X', msg: 'Now pick the second ally', card: pending.card }; return refresh(); } }
-    else if (pending.need === 'X' && side === 0) { p.extra = i; if (p.tgt === null && !pending.card.tgt.startsWith('E') && pending.card.tgt !== 'A') p.tgt = null; }
+    if (pending.need === 'E' && side !== ME) { p.tgt = i; if (pending.extra) { pending = { p, need: 'X', msg: 'Now pick your ally', card: pending.card }; return refresh(); } }
+    else if (pending.need === 'A' && side === ME) { p.tgt = i; if (pending.extra) { pending = { p, need: 'X', msg: 'Now pick the second ally', card: pending.card }; return refresh(); } }
+    else if (pending.need === 'X' && side === ME) { p.extra = i; if (p.tgt === null && !pending.card.tgt.startsWith('E') && pending.card.tgt !== 'A') p.tgt = null; }
     else return;
     queued.push(p); pending = null; sfx('ok'); refresh();
   }
   function flash(m) { const l = document.getElementById('cbl'); if (l) l.innerHTML = '<b>' + m + '</b>'; sfx('back'); }
 
   async function fight() {
+    if (NET) return netFight();
     if (busy || B.winner) return; pending = null; busy = true; skip = false; window.CBFX && CBFX.mute(false);
     let picks1; try { picks1 = CPU.pick(B, 1, level); } catch (e) { picks1 = CB.autoPick(B, 1); }
     let evs; const mine = queued; queued = [];
@@ -2176,7 +2340,7 @@ requestAnimationFrame(loop);
     const log = document.getElementById('cbl'); let back = null, raised = [];
     if (g.play) {
       const e = g.play, c = BY[e.card], who = B.teams[e.side].fighters[e.f], att = unit(e.side, e.f), fxg = FX();
-      log.innerHTML = (e.side ? 'Enemy' : 'You') + ' play <b>' + c.name + '</b>';
+      log.innerHTML = (e.side !== ME ? 'Enemy' : 'You') + ' play <b>' + c.name + '</b>';
       document.querySelectorAll('.cbu.act').forEach(x => x.classList.remove('act')); att && att.classList.add('act');
       const col = CLS[c.cls] || '#ffb347', ult = c.cat === 'Ultimate', sty = STYLE[c.cls] || 'slash', hits = Math.max(1, ...c.fx.filter(o => o.k === 'dmg').map(o => o.hits));
       cur = { style: sty, col, ult, hits };
@@ -2232,7 +2396,8 @@ requestAnimationFrame(loop);
   function shake(s, i) { const d = document.getElementById('cbf' + s + '_' + i); if (!d || skip) return; d.classList.remove('cb-shake'); void d.offsetWidth; d.classList.add('cb-shake'); }
   function mark(s, i) { document.querySelectorAll('.cb-f.act').forEach(x => x.classList.remove('act')); const d = document.getElementById('cbf' + s + '_' + i); if (d) d.classList.add('act'); setTimeout(() => d && d.classList.remove('act'), 700); }
   async function end() {
-    const w = B.winner, ov = el('div', 'cb-ov'), me = w === '0', dr = w === 'draw';
+    if (NET) return endRanked();
+    const w = B.winner, ov = el('div', 'cb-ov'), me = w === String(ME), dr = w === 'draw';
     ov.innerHTML = `<h1 style="color:${dr ? '#ffd24a' : me ? '#6bff7a' : '#ff5a64'}">${dr ? 'DRAW' : me ? 'VICTORY!' : 'DEFEAT'}</h1><div>${B.round} rounds${B.timeout ? ' · decided on remaining HP' : ''}</div><div id="cbrw" style="font-size:18px;color:#ffd24a;min-height:24px">…</div>`;
     const a = el('button', 'go', 'Rematch'), b = el('button', '', 'New team'), c = el('button', 'x', 'Back to game');
     a.onclick = () => start(mySel, level); b.onclick = () => setup(); c.onclick = close; const r = el('div', 'cb-bar2'); r.append(a, b, c); ov.appendChild(r); root.appendChild(ov); sfx(me ? 'ok' : 'back');
@@ -2248,7 +2413,7 @@ requestAnimationFrame(loop);
     keyUp = e => e.stopImmediatePropagation(); window.addEventListener('keydown', keyBlock, true); window.addEventListener('keyup', keyUp, true);
     setup(); CBS.init().then(() => { if (root && !B) setup(); });
   }
-  function close() { if (!root) return; root.remove(); root = null; const s = document.getElementById('cbs'); if (s) s.remove(); window.removeEventListener('keydown', keyBlock, true); window.removeEventListener('keyup', keyUp, true); window.CBFX && CBFX.detach(); B = null; busy = false; sfx('back'); }
-  window.CCB = { open, close, _state: () => B, _refresh: refresh };
+  function close() { if (!root) return; clearTimer(); if (window.CBNET) CBNET.cancel(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; ME = 0; root.remove(); root = null; const s = document.getElementById('cbs'); if (s) s.remove(); window.removeEventListener('keydown', keyBlock, true); window.removeEventListener('keyup', keyUp, true); window.CBFX && CBFX.detach(); B = null; busy = false; sfx('back'); }
+  window.CCB = { open, close, _state: () => B, _refresh: refresh, _auto: () => { try { queued = CB.autoPick(B, ME, Math.random); } catch (e) { queued = []; } fight(); }, _me: () => ME };
 })();
 </script><!--CB:END--></body></html>

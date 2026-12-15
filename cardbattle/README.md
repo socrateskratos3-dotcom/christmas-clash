@@ -20,3 +20,8 @@ Axie-style 3v3 card battles for Christmas Clash using the Office Mayhem cards.
 - `tools/art.py`: renders the 100 card artworks to `site/cards/*.webp`. `tools/build.py`: bundles cards, engine, CPU and screen into `christmas-clash.html`, then regenerates `site/play.html` and the Android copy. **Run `python3 cardbattle/tools/build.py` after any change here.**
 
 Next: collections and card packs (phase 4), then online ranked.
+
+## Ranked online (phase 5)
+- `net.js`: matchmaking (`cb_find` in Supabase, rating-based window that widens while waiting) then a direct PeerJS link. Both players run the same engine from a shared seed and swap only their picks each round; a state hash is compared after every round and a mismatch cancels the match.
+- Never call `CB.autoPick`/`CB.legal`-style helpers with the default RNG on one client only: `autoPick` uses the battle RNG unless you pass `Math.random`, which desyncs the two games.
+- Results: each player reports (with the team they played); the server checks card ownership, applies Elo (K=32) and coins once both reports agree, or after 3 minutes for a loss/forfeit report. SQL is in `site/supabase/cards.sql`.

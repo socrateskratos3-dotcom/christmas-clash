@@ -196,3 +196,235 @@ grant execute on function public.cb_state()                       to authenticat
 grant execute on function public.cb_open_pack()                   to authenticated;
 grant execute on function public.cb_reward(text, boolean, int)    to authenticated;
 grant execute on function public.cb_save_deck(int, int[])         to authenticated;
+
+-- =====================================================================
+-- RANKED: matchmaking queue, Elo ratings, result confirmation, leaderboard
+-- =====================================================================
+create table if not exists public.cb_rating (
+  user_id    uuid primary key references public.profiles(id) on delete cascade,
+  rating     int  not null default 1000,
+  peak       int  not null default 1000,
+  wins       int  not null default 0,
+  losses     int  not null default 0,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.cb_queue (
+  user_id    uuid primary key references public.profiles(id) on delete cascade,
+  room       text not null,
+  rating     int  not null,
+  created_at timestamptz not null default now(),
+  last_seen  timestamptz not null default now()
+);
+create table if not exists public.cb_reports (
+  match_key  text not null,
+  reporter   uuid not null references public.profiles(id) on delete cascade,
+  opponent   uuid not null references public.profiles(id) on delete cascade,
+  won        boolean not null,
+  rounds     int  not null,
+  forfeit    boolean not null default false,
+  created_at timestamptz not null default now(),
+  primary key (match_key, reporter)
+);
+create table if not exists public.cb_matches (
+  match_key text primary key,
+  played_at timestamptz not null default now(),
+  winner    uuid not null references public.profiles(id) on delete cascade,
+  loser     uuid not null references public.profiles(id) on delete cascade,
+  w_old     int  not null,
+  l_old     int  not null,
+  delta     int  not null,
+  rounds    int  not null,
+  rewarded  boolean not null default false
+);
+create index if not exists cbm_winner on public.cb_matches (winner, played_at desc);
+create index if not exists cbm_loser  on public.cb_matches (loser,  played_at desc);
+create index if not exists cbr_rating on public.cb_rating (rating desc);
+alter table public.cb_rating  enable row level security;
+alter table public.cb_queue   enable row level security;
+alter table public.cb_reports enable row level security;
+alter table public.cb_matches enable row level security;
+revoke all on public.cb_rating, public.cb_queue, public.cb_reports, public.cb_matches from anon, authenticated;
+
+-- apply one finished match: Elo for both players, coins for both (at most 5 rewarded matches per pair per day)
+create or replace function public.cb_apply(k text, win uuid, lose uuid, rnds int)
+returns void language plpgsql security definer set search_path = public as $$
+declare rw int; rl int; d int; n int; rew boolean;
+begin
+  insert into public.cb_rating (user_id) values (win), (lose) on conflict do nothing;
+  select rating into rw from public.cb_rating where user_id = win;
+  select rating into rl from public.cb_rating where user_id = lose;
+  d := greatest(1, round(32 * (1 - 1 / (1 + power(10, (rl - rw) / 400.0)))))::int;
+  select count(*) into n from public.cb_matches
+    where rewarded and played_at > now() - interval '1 day' and ((winner = win and loser = lose) or (winner = lose and loser = win));
+  rew := n < 5;
+  insert into public.cb_matches (match_key, winner, loser, w_old, l_old, delta, rounds, rewarded)
+    values (k, win, lose, rw, rl, d, rnds, rew) on conflict do nothing;
+  if not found then return; end if;
+  update public.cb_rating set rating = rating + d, peak = greatest(peak, rating + d), wins = wins + 1, updated_at = now() where user_id = win;
+  update public.cb_rating set rating = greatest(100, rating - d), losses = losses + 1, updated_at = now() where user_id = lose;
+  if rew then
+    update public.card_state set coins = coins + 40 where user_id = win;
+    update public.card_state set coins = coins + 10 where user_id = lose;
+  end if;
+end $$;
+revoke all on function public.cb_apply(text, uuid, uuid, int) from public, anon, authenticated;
+
+-- decide a match from the two players' reports
+create or replace function public.cb_resolve(k text)
+returns void language plpgsql security definer set search_path = public as $$
+declare a public.cb_reports; b public.cb_reports;
+begin
+  if exists (select 1 from public.cb_matches where match_key = k) then return; end if;
+  select * into a from public.cb_reports where match_key = k order by created_at limit 1;
+  if not found then return; end if;
+  select * into b from public.cb_reports where match_key = k and reporter = a.opponent and opponent = a.reporter;
+  if found then
+    if a.won <> b.won then
+      perform public.cb_apply(k, case when a.won then a.reporter else b.reporter end, case when a.won then b.reporter else a.reporter end, least(a.rounds, b.rounds));
+    end if;  -- both claim the same result: disputed, nothing counts
+  elsif a.created_at < now() - interval '3 minutes' and (not a.won or a.forfeit) then
+    -- the other player never reported: a loss, or a win by forfeit, stands after 3 minutes
+    perform public.cb_apply(k, case when a.won then a.reporter else a.opponent end, case when a.won then a.opponent else a.reporter end, a.rounds);
+  end if;
+end $$;
+revoke all on function public.cb_resolve(text) from public, anon, authenticated;
+
+create or replace function public.cb_sweep()
+returns void language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  for r in select distinct match_key from public.cb_reports where created_at < now() - interval '3 minutes' limit 20 loop
+    perform public.cb_resolve(r.match_key);
+  end loop;
+  delete from public.cb_reports where created_at < now() - interval '7 days';
+end $$;
+revoke all on function public.cb_sweep() from public, anon, authenticated;
+
+create or replace function public.cb_my_rating()
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); r public.cb_rating;
+begin
+  if me is null or not exists (select 1 from public.profiles where id = me) then return null; end if;
+  perform public.cb_sweep();
+  insert into public.cb_rating (user_id) values (me) on conflict do nothing;
+  select * into r from public.cb_rating where user_id = me;
+  return json_build_object('rating', r.rating, 'peak', r.peak, 'wins', r.wins, 'losses', r.losses,
+    'rank', case when r.wins + r.losses = 0 then null else 1 + (select count(*) from public.cb_rating x where x.rating > r.rating and x.wins + x.losses > 0) end);
+end $$;
+
+create or replace function public.cb_find(room text)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); mr int; q record;
+begin
+  if me is null or not exists (select 1 from public.profiles where id = me) then return json_build_object('role','error','msg','Sign in first'); end if;
+  if room !~ '^[A-Z0-9]{5,8}$' then return json_build_object('role','error','msg','Bad room code'); end if;
+  perform pg_advisory_xact_lock(771002);
+  insert into public.cb_rating (user_id) values (me) on conflict do nothing;
+  select rating into mr from public.cb_rating where user_id = me;
+  delete from public.cb_queue where last_seen < now() - interval '30 seconds';
+  delete from public.cb_queue where user_id = me;
+  -- the longer someone waits, the wider the rating gap they accept
+  select c.user_id, c.room, c.rating, p.username into q
+    from public.cb_queue c join public.profiles p on p.id = c.user_id
+    where abs(c.rating - mr) <= least(1000, 150 + 12 * extract(epoch from now() - c.created_at))
+    order by abs(c.rating - mr), c.created_at limit 1;
+  if found then
+    delete from public.cb_queue where user_id = q.user_id;
+    return json_build_object('role','guest','room',q.room,'opponent',q.username,'opp_rating',q.rating,'my_rating',mr);
+  end if;
+  insert into public.cb_queue (user_id, room, rating) values (me, room, mr);
+  return json_build_object('role','host','room',room,'my_rating',mr);
+end $$;
+
+create or replace function public.cb_keep()
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  update public.cb_queue set last_seen = now() where user_id = auth.uid();
+  return found;
+end $$;
+
+create or replace function public.cb_cancel()
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.cb_queue where user_id = auth.uid();
+  return true;
+end $$;
+
+-- each player reports their own result and the team they played; it counts once both agree
+create or replace function public.cb_submit_ranked(match_key text, opponent text, won boolean, rounds int, deck jsonb, forfeit boolean default false)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); op uuid; c public.card_state; f jsonb; x int; use jsonb := '{}'::jsonb; ids int[] := '{}'; cid int; n int;
+begin
+  if me is null then return json_build_object('status','auth'); end if;
+  if match_key !~ '^[A-Za-z0-9]{8,40}$' then return json_build_object('status','bad_key'); end if;
+  if rounds not between 1 and 40 then return json_build_object('status','bad_data'); end if;
+  select id into op from public.profiles where username = lower(opponent);
+  if op is null or op = me then return json_build_object('status','no_opponent'); end if;
+  if exists (select 1 from public.cb_reports r where r.reporter = me and r.match_key = cb_submit_ranked.match_key) then return json_build_object('status','pending'); end if;
+  select * into c from public.card_state where user_id = me;
+  if not found then return json_build_object('status','no_cards'); end if;
+  -- the team must be legal and made only of cards this player owns
+  if jsonb_typeof(deck) <> 'array' or jsonb_array_length(deck) <> 3 then return json_build_object('status','bad_deck'); end if;
+  for f in select * from jsonb_array_elements(deck) loop
+    x := (f ->> 'f')::int;
+    if x is null or x not between 0 and 48 or x = any(ids) or jsonb_typeof(f -> 'c') <> 'array' or jsonb_array_length(f -> 'c') <> 4
+       or (select count(distinct v) from jsonb_array_elements_text(f -> 'c') v) <> 4 then return json_build_object('status','bad_deck'); end if;
+    ids := ids || x;
+    for cid in select v::int from jsonb_array_elements_text(f -> 'c') v loop
+      n := coalesce((use ->> cid::text)::int, 0) + 1;
+      if n > 2 or n > coalesce((c.own ->> cid::text)::int, 0) then return json_build_object('status','bad_deck'); end if;
+      use := jsonb_set(use, array[cid::text], to_jsonb(n));
+    end loop;
+  end loop;
+  if exists (select 1 from public.cb_reports r where r.reporter = me and r.created_at > now() - interval '10 seconds') then return json_build_object('status','too_fast'); end if;
+  insert into public.cb_reports (match_key, reporter, opponent, won, rounds, forfeit)
+    values (match_key, me, op, won, rounds, forfeit and won) on conflict do nothing;
+  perform public.cb_resolve(match_key);
+  return public.cb_ranked_result(match_key);
+end $$;
+
+create or replace function public.cb_ranked_result(match_key text)
+returns json language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); m public.cb_matches; r int; mine public.cb_reports; theirs public.cb_reports;
+begin
+  select * into m from public.cb_matches x where x.match_key = cb_ranked_result.match_key and (x.winner = me or x.loser = me);
+  if found then
+    select rating into r from public.cb_rating where user_id = me;
+    return json_build_object('status','confirmed','won', m.winner = me, 'delta', case when m.winner = me then m.delta else -m.delta end,
+      'rating', r, 'coins', case when not m.rewarded then 0 when m.winner = me then 40 else 10 end);
+  end if;
+  perform public.cb_resolve(cb_ranked_result.match_key);
+  select * into m from public.cb_matches x where x.match_key = cb_ranked_result.match_key and (x.winner = me or x.loser = me);
+  if found then return public.cb_ranked_result(match_key); end if;
+  select * into mine from public.cb_reports x where x.match_key = cb_ranked_result.match_key and x.reporter = me;
+  if not found then return json_build_object('status','none'); end if;
+  select * into theirs from public.cb_reports x where x.match_key = cb_ranked_result.match_key and x.reporter = mine.opponent;
+  if found and theirs.won = mine.won then return json_build_object('status','disputed'); end if;
+  return json_build_object('status','pending');
+end $$;
+
+create or replace function public.cb_lb(lim int default 20)
+returns json language sql security definer set search_path = public stable as $$
+  select coalesce(json_agg(t), '[]'::json) from (
+    select p.username as name, r.rating, r.wins, r.losses
+    from public.cb_rating r join public.profiles p on p.id = r.user_id
+    where r.wins + r.losses > 0 order by r.rating desc, r.wins desc limit least(greatest(lim, 1), 100)) t
+$$;
+
+create or replace function public.cb_history(lim int default 10)
+returns json language sql security definer set search_path = public stable as $$
+  select coalesce(json_agg(t), '[]'::json) from (
+    select case when m.winner = auth.uid() then lw.username else ww.username end as opponent,
+           m.winner = auth.uid() as won, case when m.winner = auth.uid() then m.delta else -m.delta end as delta, m.played_at
+    from public.cb_matches m join public.profiles ww on ww.id = m.winner join public.profiles lw on lw.id = m.loser
+    where m.winner = auth.uid() or m.loser = auth.uid() order by m.played_at desc limit least(greatest(lim, 1), 50)) t
+$$;
+
+grant execute on function public.cb_my_rating()                                         to authenticated;
+grant execute on function public.cb_find(text)                                          to authenticated;
+grant execute on function public.cb_keep()                                              to authenticated;
+grant execute on function public.cb_cancel()                                            to authenticated;
+grant execute on function public.cb_submit_ranked(text, text, boolean, int, jsonb, boolean) to authenticated;
+grant execute on function public.cb_ranked_result(text)                                 to authenticated;
+grant execute on function public.cb_lb(int)                                             to authenticated, anon;
+grant execute on function public.cb_history(int)                                        to authenticated;
