@@ -338,6 +338,7 @@
 .odds{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.odds div{min-width:84px;text-align:center;border-radius:10px;padding:6px 10px;background:#0007;border:1.5px solid var(--c);box-shadow:0 0 12px -4px var(--c)}.odds b{display:block;font:900 18px system-ui;color:var(--c)}.odds small{font:800 9px system-ui;letter-spacing:2px;color:#d8ccf5;text-transform:uppercase}
 .earn{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.earn div{font:700 12px system-ui;color:#ffe27a;background:#0007;border:1px solid #ffd24a55;border-radius:12px;padding:5px 12px}.earn b{color:#fff;margin-right:4px}
 .cb-bal{font:700 15px system-ui}.cb-bal b{color:#ffd24a;font-size:20px}
+@media (max-width:420px){#cbx .cb-nav button{font-size:8.5px;letter-spacing:0}#cbx .cb-nav button svg{width:20px;height:20px}}
 @media (max-width:700px){
 .cb-nav{order:99;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(#150a30,#0a0518);border-top:2px solid #7a5cff66}
 #cbx .cb-nav button{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 2px;min-width:0;clip-path:none;border-radius:12px;font-size:9.5px;letter-spacing:.3px}
@@ -388,6 +389,7 @@
     adventure: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
     ranked: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
     collection: '<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3h9a2 2 0 0 1 2 2v12"/>',
+    wiki: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
     packs: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18M12 8S9 2 6.5 4 9 8 12 8zM12 8s3-6 5.5-4S15 8 12 8z"/>' };
   const svgI = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
   function topbar() {
@@ -397,7 +399,7 @@
   }
   function navbar() {
     const n = el('div', 'cb-nav');
-    [['battle', 'Battle'], ['adventure', 'Adventure'], ['ranked', 'Ranked'], ['collection', 'Collection'], ['packs', 'Packs']].forEach(([k, l]) => { const b = el('button', k === tab ? 'on' : '', svgI(k) + '<span>' + l + '</span>'); b.onclick = () => { if (k === tab) return; sfx('ok'); tab = k; setup(); }; n.appendChild(b); });
+    [['battle', 'Battle'], ['adventure', 'Adventure'], ['ranked', 'Ranked'], ['collection', 'Collection'], ['packs', 'Packs'], ['wiki', 'Wiki']].forEach(([k, l]) => { const b = el('button', k === tab ? 'on' : '', svgI(k) + '<span>' + l + '</span>'); b.onclick = () => { if (k === tab) return; sfx('ok'); tab = k; setup(); }; n.appendChild(b); });
     return n;
   }
   const hdr = (t, s) => el('div', 'cb-h', '<h1>' + t + '</h1><p>' + s + '</p>');
@@ -406,8 +408,10 @@
     window.CBFX && CBFX.detach(); root.innerHTML = ''; root.appendChild(el('div', 'cb-snow')); root.appendChild(topbar()); root.appendChild(navbar());
     const box = el('div', 'cb-setup'); root.appendChild(box);
     const n = CBS.notice(); if (n) box.appendChild(el('div', 'cb-note', n));
-    (tab === 'collection' ? collection : tab === 'packs' ? packs : tab === 'ranked' ? rankedTab : tab === 'adventure' ? advTab : battleTab)(box);
+    (tab === 'wiki' ? wikiTab : tab === 'collection' ? collection : tab === 'packs' ? packs : tab === 'ranked' ? rankedTab : tab === 'adventure' ? advTab : battleTab)(box);
   }
+  function wikiInit() { if (window.CBWIKI) CBWIKI.init({ el, hdr, cardEl, sfx, sprite, CBS, ALLC }); }
+  function wikiTab(box) { wikiInit(); CBWIKI.render(box); }
   function battleTab(box) {
     const sel = G && G.sel ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3), level = G && G.level || 'normal';
     box.appendChild(hdr('Choose your squad', 'Pick 3 fighters, then tap one to build its hand of 4 cards.'));
@@ -438,7 +442,7 @@
     box.appendChild(hdr('Collection', 'Every card you own. Tap a card to see it big.'));
     const rc = ['Common', 'Rare', 'Epic', 'Legendary'].map(r => { const all = CB.CARDS.filter(c => c.rarity === r); return `<div style="--c:${RAR[r]}"><b>${all.filter(c => CBS.own(c.id) > 0).length}/${all.length}</b><small>${r}</small></div>`; }).join('') + `<div style="--c:${RAR.Mastery}"><b>${CB.SKIN_CARDS.filter(c => CBS.own(c.id) > 0).length}/${CB.SKIN_CARDS.length}</b><small>Mastery</small></div>`;
     const head = el('div', 'cb-col', `<div class="cb-sub">${have} / 100 cards collected</div><div class="cb-ov-bar"><i style="width:${have}%"></i></div><div class="cb-rch">${rc}</div>`);
-    const draw = () => { grid.innerHTML = ''; ALLC().filter(c => passes(c, f)).forEach(c => { const n = CBS.own(c.id), e = cardEl(c, undefined, n ? '' : 'na'); e.style.width = ''; if (n > 1) e.appendChild(el('div', 'qn', '×' + n)); e.onclick = () => { const m = modal(''); m.appendChild(cardEl(c, undefined, 'big')); m.appendChild(el('div', '', c.only !== undefined ? (n ? 'Unlocked: ' + c.skin + ' (only this fighter can carry it)' : 'Master ' + c.skin + ' in the main game (300 mastery XP) to unlock this card') : n ? 'You own ' + n : 'Not collected yet')); const x = el('button', '', 'Close'); x.onclick = () => m.remove(); m.appendChild(x); }; grid.appendChild(e); }); };
+    const draw = () => { grid.innerHTML = ''; ALLC().filter(c => passes(c, f)).forEach(c => { const n = CBS.own(c.id), e = cardEl(c, undefined, n ? '' : 'na'); e.style.width = ''; if (n > 1) e.appendChild(el('div', 'qn', '×' + n)); e.onclick = () => { const m = modal(''); m.appendChild(cardEl(c, undefined, 'big')); m.appendChild(el('div', '', c.only !== undefined ? (n ? 'Unlocked: ' + c.skin + ' (only this fighter can carry it)' : 'Master ' + c.skin + ' in the main game (300 mastery XP) to unlock this card') : n ? 'You own ' + n : 'Not collected yet')); const w = el('button', 'go', '📖 Open in Wiki'); w.onclick = () => { m.remove(); window.CBWIKI && CBWIKI.openCard(c.id); }; m.appendChild(w); const x = el('button', '', 'Close'); x.onclick = () => m.remove(); m.appendChild(x); }; grid.appendChild(e); }); };
     box.append(head, filterBar(f, draw), grid); draw();
   }
   function deckEditor(fid, sel, done) {
@@ -758,7 +762,9 @@
         const afford = qi >= 0 || (cost <= B.teams[ME].energy - spent && l.playable);
         if (!afford || busy) e.classList.add('na');
         if (qi >= 0) e.appendChild(el('div', 'qn', String(qi + 1)));
-        e.onclick = ev => tapCard(l, ev);
+        e.onclick = ev => { if (e._lp) { e._lp = 0; return; } tapCard(l, ev); };
+        e.oncontextmenu = ev => { ev.preventDefault(); window.CBWIKI && CBWIKI.openCard(c.id); };
+        { let lt = 0; e.addEventListener('touchstart', () => { clearTimeout(lt); lt = setTimeout(() => { e._lp = 1; window.CBWIKI && CBWIKI.openCard(c.id); }, 480); }, { passive: true }); ['touchend', 'touchmove', 'touchcancel'].forEach(n => e.addEventListener(n, () => clearTimeout(lt), { passive: true })); }
         if (fresh && !skip) { e.classList.add('deal'); e.style.animationDelay = (dk++ * 70) + 'ms'; }
         hand.appendChild(e);
       });
@@ -919,7 +925,7 @@
   }
 
   function open() {
-    if (root) return; window.CBPAUSE = true; const st = el('style'); st.id = 'cbs'; st.textContent = CSS; document.head.appendChild(st);
+    if (root) return; window.CBPAUSE = true; wikiInit(); const st = el('style'); st.id = 'cbs'; st.textContent = CSS; document.head.appendChild(st);
     root = el('div'); root.id = 'cbx'; document.body.appendChild(root);
     ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click', 'wheel'].forEach(n => root.addEventListener(n, e => e.stopPropagation(), { passive: true }));
     keyBlock = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') close(); };
