@@ -113,6 +113,26 @@
 .cb-mid .cb-log{background:#0009;border-radius:10px;padding:3px 12px;display:inline-block}
 .cb-mid{display:flex;justify-content:center}
 .cb-pop{top:30%!important;z-index:260!important}
+
+.cb-tabs{display:flex;gap:6px}.cb-tabs button.on{border-color:#ffd24a;color:#ffd24a;box-shadow:0 0 10px #ffd24a66}
+.cb-coin{font:800 14px system-ui;color:#ffd24a;background:#0006;border:1px solid #ffd24a66;border-radius:14px;padding:4px 12px}
+.cb-note{font-size:12px;color:#ffb86b;background:#ff9f1a14;border:1px solid #ff9f1a55;border-radius:8px;padding:5px 10px;text-align:center;max-width:620px}
+.cb-edit{font-size:10px;color:#7ad7ff;margin-top:2px}.cb-tf{cursor:pointer}.cb-tf:hover{border-color:#ffd24a}
+.cb-filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.cb-filters .cb-seg button{padding:4px 9px;font-size:11px}
+.cb-cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(100%,1000px)}.cb-cards .cb-card{width:clamp(84px,11vw,120px)}
+.cb-modal{background:#070412f2!important;overflow:auto;justify-content:flex-start;padding-top:24px}.cb-deck{align-items:center}.cb-deck h3{margin:0}
+.cb-slots{display:flex;gap:8px;justify-content:center}.cb-slots .cb-card{width:clamp(70px,11vw,110px)}
+.cb-pack{width:150px;height:200px;border-radius:14px;margin:6px auto;background:linear-gradient(145deg,#5a2fc8,#e04aa0 55%,#ffd24a);box-shadow:0 0 30px #c05bff99,inset 0 0 30px #fff3;display:flex;align-items:center;justify-content:center;animation:cbpk 2.4s ease-in-out infinite alternate;border:3px solid #fff8}
+.cb-pack .pk{text-align:center;color:#fff;text-shadow:0 2px 8px #000}.cb-pack b{font:900 64px system-ui;display:block;line-height:1}.cb-pack small{letter-spacing:4px;font-weight:800}
+@keyframes cbpk{to{transform:translateY(-8px) rotate(2deg)}}
+.cb-bal{font-size:15px}
+.cb-reveal{justify-content:center}.cb-rv{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cb-flip{position:relative;width:clamp(84px,17vw,150px);aspect-ratio:.7;perspective:700px;cursor:pointer}
+.cb-flip>.cb-card{position:absolute;inset:0;width:100%;backface-visibility:hidden;transition:transform .55s}
+.cb-flip .front{transform:rotateY(180deg)}.cb-flip.on .front{transform:rotateY(0)}.cb-flip.on .backc{transform:rotateY(-180deg)}
+.cb-flip .backc{background:linear-gradient(145deg,#2a1450,#5a2fc8);display:flex;align-items:center;justify-content:center;border-color:#7a5cff}.backc .bk{font-size:44px;color:#9fe8ff}
+.cb-flip.glow{animation:cbgl 1.2s ease-out}@keyframes cbgl{0%{filter:drop-shadow(0 0 0 var(--g))}30%{filter:drop-shadow(0 0 28px var(--g))}100%{filter:drop-shadow(0 0 10px var(--g))}}
+.cb-reveal.flash{animation:cbfs .7s}@keyframes cbfs{0%{background:#fff}100%{background:#05020ccc}}
 /* setup */
 .cb-setup{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;width:min(100%,760px)}
@@ -150,32 +170,81 @@
     return e;
   }
 
-  // ---- setup screen -----------------------------------------------------------------------------------------------
+  // ---- home: Battle / Collection / Packs ----------------------------------------------------------------------------
+  const CATS = ['Attack', 'Defense', 'Debuff & Control', 'Support', 'Ultimate'];
+  let tab = 'battle';
+  const myTeam = ids => CBS.fixTeam(ids.map(id => Object.assign({}, FI.find(x => x.id === id), { cards: CBS.deckFor(id) })));
+  function topbar(extra) {
+    const t = el('div', 'cb-top'); t.innerHTML = '<h2>CARD BATTLE</h2>'; const tabs = el('div', 'cb-tabs');
+    [['battle', 'Battle'], ['collection', 'Collection'], ['packs', 'Packs']].forEach(([k, n]) => { const b = el('button', k === tab ? 'on' : '', n); b.onclick = () => { sfx('ok'); tab = k; setup(); }; tabs.appendChild(b); });
+    t.append(tabs, el('span', 'cb-sp'), el('span', 'cb-coin', '🪙 <b id="cbcoin">' + CBS.state().coins + '</b>'), (() => { const b = el('button', 'x', 'Back to game'); b.onclick = close; return b; })()); return t;
+  }
   function setup() {
-    window.CBFX && CBFX.detach();
-    const sel = G && G.sel ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3), level = G && G.level || 'normal';
-    root.innerHTML = '';
-    const top = el('div', 'cb-top', '<h2>CARD BATTLE</h2><span class="cb-sp"></span>'); const back = el('button', 'x', 'Back to game'); back.onclick = close; top.appendChild(back); root.appendChild(top);
+    window.CBFX && CBFX.detach(); root.innerHTML = ''; root.appendChild(topbar());
     const box = el('div', 'cb-setup'); root.appendChild(box);
-    box.appendChild(el('div', '', 'Pick 3 fighters. Each carries 4 cards of its own type. Win by defeating all 3 of the enemy team.'));
+    const n = CBS.notice(); if (n) box.appendChild(el('div', 'cb-note', n));
+    (tab === 'collection' ? collection : tab === 'packs' ? packs : battleTab)(box);
+  }
+  function battleTab(box) {
+    const sel = G && G.sel ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3), level = G && G.level || 'normal';
+    box.appendChild(el('div', '', 'Pick 3 fighters. Tap a fighter\'s cards to change its hand. Win to earn coins for card packs.'));
     const team = el('div', 'cb-team'), grid = el('div', 'cb-grid'), lvl = el('div', 'cb-seg'), go = el('button', 'go', 'START BATTLE'), rnd = el('button', '', 'Random team');
     function paint() {
-      team.innerHTML = ''; const t = defaultTeam(sel);
-      t.forEach(f => { const d = el('div', 'cb-tf', `<img src="${sprite(f.id)}" style="height:70px;max-width:100%;object-fit:contain"><div style="color:${CLS[f.cls]};font-size:11px">${f.cls.toUpperCase()}</div>`); const m = el('div', 'mini'); f.cards.forEach(c => { const i = el('img'); i.src = 'cards/' + String(c).padStart(3, '0') + '.webp'; i.onerror = () => i.remove(); i.title = BY[c].name; m.appendChild(i); }); d.appendChild(m); team.appendChild(d); });
+      team.innerHTML = ''; const t = myTeam(sel);
+      t.forEach(f => { const d = el('div', 'cb-tf', `<img src="${sprite(f.id)}" style="height:70px;max-width:100%;object-fit:contain"><div style="color:${CLS[f.cls]};font-size:11px">${f.cls.toUpperCase()}</div>`); const m = el('div', 'mini'); f.cards.forEach(c => { const i = el('img'); i.src = 'cards/' + String(c).padStart(3, '0') + '.webp'; i.onerror = () => i.remove(); i.title = BY[c].name; m.appendChild(i); }); d.appendChild(m); d.appendChild(el('div', 'cb-edit', 'Edit hand')); d.onclick = () => deckEditor(f.id, sel, paint); team.appendChild(d); });
       grid.querySelectorAll('.cb-g').forEach(g => g.classList.toggle('on', sel.includes(+g.dataset.id))); go.disabled = sel.length !== 3;
     }
     FI.forEach(f => { const g = el('div', 'cb-g', `<img src="${sprite(f.id)}" alt=""><i style="background:${CLS[f.cls]}"></i>`); g.dataset.id = f.id; g.onclick = () => { sfx('ok'); const k = sel.indexOf(f.id); if (k >= 0) sel.splice(k, 1); else { if (sel.length >= 3) sel.shift(); sel.push(f.id); } paint(); }; grid.appendChild(g); });
-    [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']].forEach(([k, n]) => { const b = el('button', k === level ? 'on' : '', n); b.onclick = () => { G = Object.assign(G || {}, { level: k }); lvl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; lvl.appendChild(b); });
+    [['easy', 'Easy  +8'], ['normal', 'Normal  +15'], ['hard', 'Hard  +25']].forEach(([k, n]) => { const b = el('button', k === level ? 'on' : '', n); b.onclick = () => { G = Object.assign(G || {}, { level: k }); lvl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; lvl.appendChild(b); });
     rnd.onclick = () => { sfx('ok'); sel.splice(0, 3, ...randomIds((Date.now() ^ (Math.random() * 1e9)) >>> 0, 3)); paint(); };
     go.onclick = () => { sfx('ok'); G = Object.assign(G || {}, { sel: sel.slice() }); start(sel.slice(), (G && G.level) || level); };
-    box.append(team, el('div', 'cb-bar2'), grid); const act = el('div', 'cb-bar2'); act.append(lvl, rnd, go); box.insertBefore(act, grid); paint();
+    const act = el('div', 'cb-bar2'); act.append(lvl, rnd, go); box.append(team, act, grid); paint();
+  }
+  function modal(html) { const m = el('div', 'cb-ov cb-modal'); m.innerHTML = html; root.appendChild(m); return m; }
+  function filterBar(state, redraw, owned) {
+    const bar = el('div', 'cb-filters'), mk = (label, key, vals) => { const w = el('div', 'cb-seg'); ['All', ...vals].forEach(v => { const b = el('button', (state[key] || 'All') === v ? 'on' : '', v === 'Debuff & Control' ? 'Debuff' : v); b.onclick = () => { state[key] = v; redraw(); }; w.appendChild(b); }); bar.appendChild(w); };
+    mk('Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster']); mk('Type', 'cat', CATS); mk('Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary']); return bar;
+  }
+  const passes = (c, f) => (!f.cls || f.cls === 'All' || c.cls === f.cls) && (!f.cat || f.cat === 'All' || c.cat === f.cat) && (!f.rar || f.rar === 'All' || c.rarity === f.rar);
+  function collection(box) {
+    const f = {}, grid = el('div', 'cb-cards'), have = CB.CARDS.filter(c => CBS.own(c.id) > 0).length;
+    const head = el('div', '', `You own <b>${have}</b> of 100 cards · ${CB.CARDS.filter(c => c.rarity === 'Legendary' && CBS.own(c.id) > 0).length} of 5 Legendary`);
+    const draw = () => { grid.innerHTML = ''; CB.CARDS.filter(c => passes(c, f)).forEach(c => { const n = CBS.own(c.id), e = cardEl(c, undefined, n ? '' : 'na'); e.style.width = ''; if (n > 1) e.appendChild(el('div', 'qn', '×' + n)); e.onclick = () => { const m = modal(''); m.appendChild(cardEl(c, undefined, 'big')); m.appendChild(el('div', '', n ? 'You own ' + n : 'Not collected yet')); const x = el('button', '', 'Close'); x.onclick = () => m.remove(); m.appendChild(x); }; grid.appendChild(e); }); };
+    box.append(head, filterBar(f, draw), grid); draw();
+  }
+  function deckEditor(fid, sel, done) {
+    const fi = FI.find(x => x.id === fid), cur = CBS.deckFor(fid), others = sel.filter(x => x !== fid).map(x => CBS.deckFor(x)), use = {}; others.flat().forEach(c => use[c] = (use[c] || 0) + 1);
+    const m = modal(''); m.classList.add('cb-deck'); const f = { cls: 'All' };
+    const slots = el('div', 'cb-slots'), pool = el('div', 'cb-cards'), msg = el('div', 'cb-note', '');
+    m.append(el('h3', '', `Hand for <span style="color:${CLS[fi.cls]}">${fi.cls}</span> fighter`), slots, msg);
+    const bar = filterBar(f, drawPool); m.appendChild(bar); m.appendChild(pool);
+    const save = el('button', 'go', 'Save hand'), cancel = el('button', 'x', 'Cancel'), row = el('div', 'cb-bar2'); row.append(cancel, save); m.appendChild(row);
+    cancel.onclick = () => m.remove();
+    save.onclick = async () => { if (cur.length !== 4) return; save.disabled = true; const ok = await CBS.saveDeck(fid, cur); if (!ok) { msg.textContent = 'Could not save this hand.'; save.disabled = false; return; } sfx('ok'); m.remove(); done(); };
+    function drawSlots() { slots.innerHTML = ''; for (let k = 0; k < 4; k++) { const c = cur[k]; const d = c ? cardEl(BY[c], undefined, '') : el('div', 'cb-card na', '<div class="cn" style="margin:auto">empty</div>'); if (c) d.onclick = () => { cur.splice(k, 1); drawSlots(); drawPool(); }; slots.appendChild(d); } save.disabled = cur.length !== 4; }
+    function drawPool() { pool.innerHTML = ''; CB.CARDS.filter(c => CBS.own(c.id) > 0 && passes(c, f)).forEach(c => { const used = cur.includes(c.id), cap = Math.min(2, CBS.own(c.id)) - (use[c.id] || 0), e = cardEl(c, undefined, used ? 'q' : (cap < 1 ? 'na' : '')); if (CBS.own(c.id) > 1) e.appendChild(el('div', 'qn', '×' + CBS.own(c.id))); e.onclick = () => { msg.textContent = ''; if (used) return; if (cap < 1) { msg.textContent = 'Your other fighters already use all copies of that card.'; return; } if (cur.length >= 4) { msg.textContent = 'Tap a card in the hand above to remove it first.'; return; } cur.push(c.id); sfx('ok'); drawSlots(); drawPool(); }; pool.appendChild(e); }); }
+    drawSlots(); drawPool();
+  }
+  const RARCOL = { Common: '#9aa4c4', Rare: '#4a9bff', Epic: '#c05bff', Legendary: '#ffd24a' };
+  function packs(box) {
+    const s = CBS.state(), pk = el('div', 'cb-pack', '<div class="pk"><b>5</b><small>CARDS</small></div>'), info = el('div', '', `Each pack has 5 cards, at least one Rare or better. Odds per card: Common 60%, Rare 28%, Epic 10%, Legendary 2%.<br>Win battles to earn coins: Easy +8, Normal +15, Hard +25, plus +30 for your first win each day.`);
+    const btn = el('button', 'go', 'Open pack · ' + CBS.PACK + ' 🪙'); btn.disabled = s.coins < CBS.PACK;
+    box.append(pk, el('div', 'cb-bal', `You have <b>${s.coins}</b> 🪙 · packs opened: ${s.packs}`), btn, info);
+    btn.onclick = async () => { btn.disabled = true; const r = await CBS.openPack(); if (!r.ok) { box.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
+  }
+  function reveal(r) {
+    const m = modal(''); m.classList.add('cb-reveal'); m.appendChild(el('h3', '', 'Pack opened!')); const row = el('div', 'cb-rv'); m.appendChild(row); let flipped = 0;
+    const done = el('button', 'go', 'Collect'); done.style.visibility = 'hidden'; done.onclick = () => { m.remove(); setup(); }; m.appendChild(done);
+    r.cards.forEach((id, k) => { const c = BY[id], wrap = el('div', 'cb-flip'), face = cardEl(c, undefined, ''); face.classList.add('front'); const back = el('div', 'cb-card backc', '<div class="bk">❄</div>'); wrap.append(back, face); if (r.isNew[k]) face.appendChild(el('div', 'qn', 'NEW'));
+      const flip = () => { if (wrap.classList.contains('on')) return; wrap.classList.add('on'); wrap.style.setProperty('--g', RARCOL[c.rarity]); if (c.rarity !== 'Common') wrap.classList.add('glow'); if (c.rarity === 'Legendary') m.classList.add('flash'); sfx('ok'); if (++flipped === r.cards.length) done.style.visibility = 'visible'; };
+      wrap.onclick = flip; row.appendChild(wrap); setTimeout(flip, 700 + k * 650); });
   }
 
   // ---- battle ---------------------------------------------------------------------------------------------------------------------
   let B = null, view = null, queued = [], pending = null, busy = false, level = 'normal', skip = false, mySel = [];
   function start(ids, lv) {
     level = lv; mySel = ids; G = Object.assign(G || {}, { level: lv, sel: ids });
-    const mine = defaultTeam(ids), foeIds = randomIds((Date.now() * 7) >>> 0, 3, ids), foe = defaultTeam(foeIds);
+    const mine = myTeam(ids), foeIds = randomIds((Date.now() * 7) >>> 0, 3, ids), foe = defaultTeam(foeIds);
     B = CB.create(mine, foe, (Date.now() ^ ids.reduce((a, b) => a * 31 + b, 7)) >>> 0);
     queued = []; pending = null; busy = false; skip = false; view = null; build(); sync(); refresh();
     document.querySelectorAll('.cbu').forEach((u, k) => { const side = u.classList.contains('foe') ? 1 : 0; u.querySelector('.mv').animate([{ transform: `translateX(${side ? 120 : -120}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 520, delay: (k >> 1) * 120, easing: 'ease-out', fill: 'backwards' }); });
@@ -386,11 +455,13 @@
   function fl(s, i, t, c) { const d = document.getElementById('cbf' + s + '_' + i); if (!d || skip) return; const f = el('div', 'cb-fl', t); f.style.color = c; f.style.top = '8%'; d.appendChild(f); setTimeout(() => f.remove(), 1000); }
   function shake(s, i) { const d = document.getElementById('cbf' + s + '_' + i); if (!d || skip) return; d.classList.remove('cb-shake'); void d.offsetWidth; d.classList.add('cb-shake'); }
   function mark(s, i) { document.querySelectorAll('.cb-f.act').forEach(x => x.classList.remove('act')); const d = document.getElementById('cbf' + s + '_' + i); if (d) d.classList.add('act'); setTimeout(() => d && d.classList.remove('act'), 700); }
-  function end() {
+  async function end() {
     const w = B.winner, ov = el('div', 'cb-ov'), me = w === '0', dr = w === 'draw';
-    ov.innerHTML = `<h1 style="color:${dr ? '#ffd24a' : me ? '#6bff7a' : '#ff5a64'}">${dr ? 'DRAW' : me ? 'VICTORY!' : 'DEFEAT'}</h1><div>${B.round} rounds${B.timeout ? ' · decided on remaining HP' : ''}</div>`;
+    ov.innerHTML = `<h1 style="color:${dr ? '#ffd24a' : me ? '#6bff7a' : '#ff5a64'}">${dr ? 'DRAW' : me ? 'VICTORY!' : 'DEFEAT'}</h1><div>${B.round} rounds${B.timeout ? ' · decided on remaining HP' : ''}</div><div id="cbrw" style="font-size:18px;color:#ffd24a;min-height:24px">…</div>`;
     const a = el('button', 'go', 'Rematch'), b = el('button', '', 'New team'), c = el('button', 'x', 'Back to game');
     a.onclick = () => start(mySel, level); b.onclick = () => setup(); c.onclick = close; const r = el('div', 'cb-bar2'); r.append(a, b, c); ov.appendChild(r); root.appendChild(ov); sfx(me ? 'ok' : 'back');
+    const rw = dr ? { gain: 0, bonus: 0 } : await CBS.reward(level, me, B.round), t = document.getElementById('cbrw');
+    if (t) t.innerHTML = rw.capped ? 'Daily coin limit reached (15 battles)' : rw.gain + rw.bonus > 0 ? '+' + (rw.gain + rw.bonus) + ' 🪙' + (rw.bonus ? ' (includes +' + rw.bonus + ' first win of the day)' : '') : rw.why === 'too_fast' ? 'No coins: battles too close together' : '';
   }
 
   function open() {
@@ -399,7 +470,7 @@
     ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click', 'wheel'].forEach(n => root.addEventListener(n, e => e.stopPropagation(), { passive: true }));
     keyBlock = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') close(); };
     keyUp = e => e.stopImmediatePropagation(); window.addEventListener('keydown', keyBlock, true); window.addEventListener('keyup', keyUp, true);
-    setup();
+    setup(); CBS.init().then(() => { if (root && !B) setup(); });
   }
   function close() { if (!root) return; root.remove(); root = null; const s = document.getElementById('cbs'); if (s) s.remove(); window.removeEventListener('keydown', keyBlock, true); window.removeEventListener('keyup', keyUp, true); window.CBFX && CBFX.detach(); B = null; busy = false; sfx('back'); }
   window.CCB = { open, close, _state: () => B, _refresh: refresh };

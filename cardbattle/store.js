@@ -1,0 +1,71 @@
+// Card collection: coins, owned cards, decks, packs and battle rewards.
+// Signed in: the server (Supabase functions in site/supabase/cards.sql) is the source of truth. Not signed in, or the functions are not installed yet: saved on this device.
+(function () {
+  'use strict';
+  const CB = window.CardBattle, CARDS = CB.CARDS, BY = CB.BY_ID, FI = window.CC_FIGHTERS;
+  const KEY = 'cclash.cards.v1', PACK = 100, START_COINS = 300, SLOT_ODDS = [['Legendary', .02], ['Epic', .12], ['Rare', .40]];
+  let S = null, online = false, note = '';
+  const today = () => new Date().toISOString().slice(0, 10);
+  const starter = () => { const own = {}; CARDS.filter(c => c.rarity === 'Common').forEach(c => own[c.id] = 2); return { coins: START_COINS, own, decks: {}, wins: 0, losses: 0, packs: 0, day: '', dayBattles: 0, dayBonus: false, last: 0 }; };
+  const live = () => typeof rpc === 'function' && typeof SES !== 'undefined' && SES && typeof SBON !== 'undefined' && SBON;
+  const saveLocal = () => { if (online) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  function loadLocal() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || !S.own) S = starter(); online = false; }
+  function fromServer(r) { S = { coins: r.coins, own: r.own || {}, decks: r.decks || {}, wins: r.wins || 0, losses: r.losses || 0, packs: r.packs || 0, day: today(), dayBattles: r.day_battles || 0, dayBonus: !!r.day_bonus, last: 0 }; online = true; }
+
+  async function init() {
+    note = '';
+    if (live()) { try { const r = await rpc('cb_state', {}, 1); if (r && r.coins !== undefined) { fromServer(r); return S; } note = 'Could not load your online cards.'; } catch (e) { note = 'Online cards are not set up yet (run cards.sql). Playing with cards saved on this device.'; } }
+    loadLocal(); if (!live()) note = 'Sign in to save your cards online.'; return S;
+  }
+  const state = () => S || (loadLocal(), S), isOnline = () => online, notice = () => note;
+  const own = id => (state().own[id] | 0);
+  const roll = () => {
+    const r = Math.random(); let rar = 'Common'; let acc = 0; for (const [n, p] of SLOT_ODDS) { acc += p; if (r < acc) { rar = n; break; } }
+    return rar;
+  };
+  const pickOf = rar => { const pool = CARDS.filter(c => c.rarity === rar); return pool[Math.floor(Math.random() * pool.length)].id; };
+
+  async function openPack() {
+    const s = state(); if (s.coins < PACK) return { ok: false, error: 'coins' }; const before = Object.assign({}, s.own);
+    if (online) { try { const r = await rpc('cb_open_pack', {}, 1); if (!r || !r.ok) return { ok: false, error: (r && r.error) || 'failed' }; s.coins = r.coins; s.own = r.own; s.packs++; return { ok: true, cards: r.cards, isNew: r.cards.map(c => !before[c]) }; } catch (e) { return { ok: false, error: 'network' }; } }
+    const got = []; for (let i = 0; i < 5; i++) { let rar = roll(); if (i === 4 && !got.some(c => BY[c].rarity !== 'Common') && rar === 'Common') rar = 'Rare'; got.push(pickOf(rar)); }
+    s.coins -= PACK; s.packs++; got.forEach(c => s.own[c] = (s.own[c] | 0) + 1); saveLocal();
+    return { ok: true, cards: got, isNew: got.map((c, i) => !before[c] && got.indexOf(c) === i) };
+  }
+  async function reward(level, won, rounds) {
+    const s = state(), gain0 = { easy: 8, normal: 15, hard: 25 }[level] || 8;
+    if (online) { try { const r = await rpc('cb_reward', { level, won, rounds }, 1); if (r && r.ok) { s.coins = r.coins; s.dayBattles = r.day_battles; won ? s.wins++ : s.losses++; return { gain: r.gain, bonus: r.bonus, capped: !!r.capped }; } return { gain: 0, bonus: 0, why: (r && r.error) || '' }; } catch (e) { return { gain: 0, bonus: 0, why: 'network' }; } }
+    if (s.day !== today()) { s.day = today(); s.dayBattles = 0; s.dayBonus = false; }
+    if (Date.now() - s.last < 20000) return { gain: 0, bonus: 0, why: 'too_fast' };
+    if (s.dayBattles >= 15) return { gain: 0, bonus: 0, capped: true };
+    const gain = won ? gain0 : Math.floor(gain0 / 3), bonus = won && !s.dayBonus ? 30 : 0;
+    s.coins += gain + bonus; s.dayBattles++; if (won) { s.wins++; s.dayBonus = true; } else s.losses++; s.last = Date.now(); saveLocal();
+    return { gain, bonus };
+  }
+  async function saveDeck(fid, cards) {
+    const s = state(); if (new Set(cards).size !== 4 || cards.some(c => own(c) < 1)) return false;
+    if (online) { try { const r = await rpc('cb_save_deck', { fid, cards }, 1); if (!r || !r.ok) return false; } catch (e) { return false; } }
+    s.decks[fid] = cards.slice(); saveLocal(); return true;
+  }
+  // A good starting hand for a fighter from the cards you own: attack, defence/support, a control or support card, and one more.
+  function deckFor(fid) {
+    const s = state(); if (s.decks[fid] && s.decks[fid].length === 4 && s.decks[fid].every(c => own(c) > 0)) return s.decks[fid].slice();
+    const f = FI.find(x => x.id === fid), r = (() => { let z = (fid * 2654435761 + 7) >>> 0; return () => (z = (Math.imul(z, 1664525) + 1013904223) >>> 0) / 4294967296; })();
+    const mine = CARDS.filter(c => own(c.id) > 0 && (c.cls === f.cls || (f.cls === 'Angel' && (c.cls === 'Caster' || c.cls === 'Brawler')))), pool = mine.length >= 8 ? mine : CARDS.filter(c => own(c.id) > 0), hand = [];
+    const take = cats => { const p = pool.filter(c => cats.includes(c.cat) && !hand.includes(c.id)); if (p.length) hand.push(p[Math.floor(r() * p.length)].id); };
+    take(['Attack']); take(['Defense', 'Support']); take(['Debuff & Control', 'Support']); take(['Attack', 'Defense', 'Ultimate']);
+    while (hand.length < 4) { const p = pool.filter(c => !hand.includes(c.id)); if (!p.length) break; hand.push(p[Math.floor(r() * p.length)].id); }
+    return hand;
+  }
+  // Team rule: at most 2 copies of a card, and never more copies than you own. Swaps in owned cards where the team breaks it.
+  function fixTeam(team) {
+    const use = {}; team.forEach(f => f.cards.forEach(c => use[c] = (use[c] || 0) + 1));
+    for (const f of team) for (let k = 0; k < 4; k++) {
+      const c = f.cards[k]; if (use[c] <= Math.min(2, own(c))) continue;
+      const cand = CARDS.filter(x => own(x.id) > 0 && !f.cards.includes(x.id) && (use[x.id] || 0) < Math.min(2, own(x.id)) && (x.cls === f.cls || f.cls === 'Angel')).concat(CARDS.filter(x => own(x.id) > 0 && !f.cards.includes(x.id) && (use[x.id] || 0) < Math.min(2, own(x.id))));
+      if (cand.length) { use[c]--; use[cand[0].id] = (use[cand[0].id] || 0) + 1; f.cards[k] = cand[0].id; }
+    }
+    return team;
+  }
+  window.CBS = { init, state, isOnline, notice, own, openPack, reward, saveDeck, deckFor, fixTeam, PACK };
+})();
