@@ -1311,7 +1311,7 @@ requestAnimationFrame(loop);
       case 'shield': tl.forEach(x => { if (x.alive) { const a = Math.round(o.v * cb); x.shield += a; ev(S, { t: 'shield', side: x.side, f: x.i, amt: a }); } }); break;
       case 'heal': tl.forEach(x => healF(S, x, o.v * cb)); break;
       case 'hype': tl.forEach(x => { x.hype = Math.max(0, Math.min(100, x.hype + o.v)); }); break;
-      case 'draw': drawN(S, me, o.n); break;
+      case 'draw': { const h0 = me.hand.length; drawN(S, me, o.n); ev(S, { t: 'draw', side: src.side, f: src.i, n: me.hand.length - h0 }); break; }
       case 'preview': {
         if (me.hand.length >= R.handMax) break;
         if (me.deck.length < o.n) { me.deck = me.deck.concat(shuffle(S, me.discard.filter(x => me.fighters[x.owner].alive))); me.discard = []; }
@@ -2195,6 +2195,7 @@ requestAnimationFrame(loop);
     else if (e.t === 'crit') tone(700, 1500, 0.18, 'square', 0.06);
     else if (e.t === 'heal') chime(700, 3);
     else if (e.t === 'shield') tone(500, 900, 0.18, 'triangle', 0.07);
+    else if (e.t === 'draw') { tone(600, 900, 0.08, 'triangle', 0.06); tone(800, 1100, 0.08, 'triangle', 0.06); }
     else if (e.t === 'ko') { thud(0.55); tone(220, 40, 0.6, 'sawtooth', 0.07); }
     else if (e.t === 'fx' || e.t === 'status') tone(e.kind === 'buff' ? 500 : 420, e.kind === 'buff' ? 900 : 200, 0.2, 'triangle', 0.05);
   }
@@ -2522,6 +2523,7 @@ requestAnimationFrame(loop);
       const v = e.side !== undefined && view[e.side] ? view[e.side][e.f] : null, g2 = FX(), p = v && at(e.side, e.f);
       if (e.t === 'dmg' && v) { v.hp = e.hp; fl(e.side, e.f, '-' + (e.amt + (e.shield || 0)), e.amt ? '#ff6b6b' : '#7ad7ff'); hitReact(e.side, e.f, e.amt >= 40 || cur.ult); if (e.amt >= 40 || cur.ult) await wait(D(70)); }
       else if (e.t === 'heal' && v) { v.hp = Math.min(B.teams[e.side].fighters[e.f].maxHp, v.hp + e.amt); fl(e.side, e.f, '+' + e.amt, '#6bff7a'); g2 && p && g2.heal(p.x, p.y - 10); }
+      else if (e.t === 'draw' && v) { fl(e.side, e.f, e.n ? '🃏 +' + e.n + ' CARD' + (e.n > 1 ? 'S' : '') : '🃏 hand full', '#ffd24a'); g2 && p && g2.ring(p.x, p.y, '#ffd24a', 90, .6, 5); }
       else if (e.t === 'shield' && v) { fl(e.side, e.f, '🛡+' + e.amt, '#7ad7ff'); g2 && p && g2.shield(p.x, p.y, '#7ad7ff'); }
       else if (e.t === 'fx' && v) { g2 && p && (e.kind === 'buff' ? g2.buff(p.x, p.y - 10, cur.col) : g2.debuff(p.x, p.y)); }
       else if (e.t === 'selfdmg' && v) { v.hp = Math.max(0, v.hp + e.amt); if (e.amt < 0) fl(e.side, e.f, String(e.amt), '#ff6b6b'); }
@@ -2532,7 +2534,7 @@ requestAnimationFrame(loop);
       else if (e.t === 'crit') { fl(e.side, e.f, 'CRIT!', '#ffd24a'); flashStage('#ffd24a'); stageShake(5); }
       else if (['miss', 'evade', 'stunned', 'silenced', 'disabled', 'intercept', 'critblocked', 'execute', 'markhit'].includes(e.t) && v) fl(e.side, e.f, { miss: 'MISS', evade: 'EVADE', stunned: 'STUNNED', silenced: 'SILENCED', disabled: 'LOCKED', intercept: 'GUARD', critblocked: 'NO CRIT', execute: 'EXECUTED', markhit: 'MARKED' }[e.t], '#fff');
       else continue;
-      refresh({ live: true }); await wait(D(e.t === 'dmg' ? (multi ? 170 : 300) : e.t === 'heal' || e.t === 'shield' ? 300 : 200));
+      refresh({ live: true }); await wait(D(e.t === 'dmg' ? (multi ? 170 : 300) : e.t === 'heal' || e.t === 'shield' || e.t === 'draw' ? 300 : 200));
     }
     if (back) await back();
     if (cur.ult) { dim(false); await wait(D(250)); }

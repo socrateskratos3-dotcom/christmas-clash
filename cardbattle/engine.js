@@ -235,7 +235,7 @@
       case 'shield': tl.forEach(x => { if (x.alive) { const a = Math.round(o.v * cb); x.shield += a; ev(S, { t: 'shield', side: x.side, f: x.i, amt: a }); } }); break;
       case 'heal': tl.forEach(x => healF(S, x, o.v * cb)); break;
       case 'hype': tl.forEach(x => { x.hype = Math.max(0, Math.min(100, x.hype + o.v)); }); break;
-      case 'draw': drawN(S, me, o.n); break;
+      case 'draw': { const h0 = me.hand.length; drawN(S, me, o.n); ev(S, { t: 'draw', side: src.side, f: src.i, n: me.hand.length - h0 }); break; }
       case 'preview': {
         if (me.hand.length >= R.handMax) break;
         if (me.deck.length < o.n) { me.deck = me.deck.concat(shuffle(S, me.discard.filter(x => me.fighters[x.owner].alive))); me.discard = []; }
