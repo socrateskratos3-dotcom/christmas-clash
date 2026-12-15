@@ -698,5 +698,6 @@
     setup(); CBS.init().then(() => { if (root && !B) setup(); }); try { if (!localStorage.getItem('cclash.cb.tut')) setTimeout(() => root && tutorial(), 400); } catch (e) {}
   }
   function close() { if (!root) return; clearTimer(); if (window.CBNET) CBNET.cancel(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; ME = 0; root.remove(); root = null; const s = document.getElementById('cbs'); if (s) s.remove(); window.removeEventListener('keydown', keyBlock, true); window.removeEventListener('keyup', keyUp, true); window.CBFX && CBFX.detach(); B = null; busy = false; sfx('back'); }
+  try { if (/[?&]cards\b/.test(location.search)) { const go = () => setTimeout(() => { if (!root) open(); }, 700); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); } } catch (e) {}
   window.CCB = { open, close, _state: () => B, _refresh: refresh, _auto: () => { try { queued = CB.autoPick(B, ME, Math.random); } catch (e) { queued = []; } fight(); }, _me: () => ME };
 })();

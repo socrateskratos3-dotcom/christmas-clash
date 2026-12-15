@@ -186,9 +186,10 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
 
 <nav class="nav" aria-label="Main"><div class="wrap">
  <a class="logo" href="#top"><b>Christmas</b> <i>Clash</i></a>
- <div class="links"><a href="#trailer">Trailer</a><a href="#arena">Live arena</a><a href="#patch">Patch notes</a><a href="#legends">Legends</a><a href="#roster">Roster</a><a href="#modes">Modes</a><a href="ranks.html">Rankings</a></div>
+ <div class="links"><a href="#trailer">Trailer</a><a href="#arena">Live arena</a><a href="#patch">Patch notes</a><a href="#legends">Legends</a><a href="#roster">Roster</a><a href="#cardbattle">Card Battle</a><a href="#modes">Modes</a><a href="ranks.html">Rankings</a></div>
  <div class="right" style="display:flex;gap:10px;align-items:center">
   <button class="ico" id="music" type="button" aria-pressed="false" title="Music off" aria-label="Background music"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.2l12-2.4v12.7a3 3 0 1 1-2-2.83V6.04L9 7.64z"/></svg></button>
+  <a class="btn sm ghost" href="play.html?cards=1">Card Battle</a>
   <a class="btn sm" href="play.html">Play now</a>
  </div>
 </div></nav>
@@ -205,6 +206,7 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
   <div class="cta">
    <a class="btn xl" href="play.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play now</a>
    <a class="btn ghost apk" href="https://github.com/socrateskratos3-dotcom/christmas-clash/releases/download/android-latest/ChristmasClash.apk" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.7-.4l-1.86 3.22a11.4 11.4 0 0 0-9.76 0L5.26 5.9a.4.4 0 1 0-.7.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Android APK</a>
+   <a class="btn ghost" href="play.html?cards=1">Card Battle</a>
    <a class="btn ghost" href="#trailer">Watch trailer</a>
   </div>
  </div>
@@ -214,6 +216,14 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
 <div class="ticker" aria-hidden="true"><div id="tk"></div></div>
 
 <main>
+<section id="cardbattle" style="padding-top:0"><div class="wrap">
+ <div class="mode" style="--c:#ff7ad9;padding:clamp(22px,4vw,44px);text-align:center;background:linear-gradient(135deg,rgba(192,91,255,.22),rgba(255,122,217,.12));border-color:rgba(255,122,217,.45)">
+  <span class="new">NEW</span><span class="kick">Card Battle</span>
+  <h2 style="margin:6px 0 10px">Build a team. <span class="g">Play your cards.</span></h2>
+  <p style="max-width:60ch;margin:0 auto 22px;color:var(--mute)">3v3 battles where every fighter carries its own hand of 4 cards. Open packs, collect 100 cards, climb the Ranked ladder, beat the 10-stage Office Tower and take on the Daily Gauntlet. Master a legendary fighter to unlock its own Ultimate.</p>
+  <a class="btn xl" href="play.html?cards=1">Play Card Battle</a>
+ </div>
+</div></section>
 <section id="trailer"><div class="wrap tgrid">
  <div>
   <span class="kick">Gameplay</span>
@@ -290,6 +300,7 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
  <span class="kick">Ways to fight</span>
  <h2>Game <span class="g">modes</span></h2>
  <div class="modes">
+  <a class="mode" href="play.html?cards=1" style="--c:#ff7ad9;text-decoration:none;color:inherit"><span class="new">NEW</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/></svg><h3>Card Battle</h3><p>3v3 card duels, packs, ranked ladder, adventure and a daily gauntlet.</p></a>
   <div class="mode" style="--c:var(--green)"><span class="new">NEW</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><h3>Quick Match</h3><p>One tap finds another player online. No codes to share.</p></div>
   <div class="mode" style="--c:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><h3>Online 1v1</h3><p>Host a room with a five-letter code and fight a friend anywhere.</p></div>
   <div class="mode" style="--c:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><h3>Ban phase</h3><p>Each player bans one fighter before every online match.</p></div>
