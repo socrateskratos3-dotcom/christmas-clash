@@ -250,7 +250,7 @@
   }
   function kwView(box) {
     const g = H.el('div', 'wk-kws');
-    KW.forEach(k => { const n = allCards().filter(k.has).length, t = H.el('div', 'wk-kw', '<div class="ic">' + k.i + '</div><div><b>' + esc(k.n) + '</b><small>' + k.g + ' · ' + n + ' cards</small></div>'); t.style.setProperty('--c', k.col); t.onclick = () => { H.sfx('ok'); openPage('kw', k.id, null, false); }; g.appendChild(t); });
+    KW.forEach(k => { const n = allCards().filter(k.has).length, t = H.el('div', 'wk-kw', '<div class="ic">' + k.i + '</div><div><b>' + esc(k.n) + '</b><small>' + k.g + ' · ' + n + (n === 1 ? ' card' : ' cards') + '</small></div>'); t.style.setProperty('--c', k.col); t.onclick = () => { H.sfx('ok'); openPage('kw', k.id, null, false); }; g.appendChild(t); });
     box.appendChild(H.el('div', 'cb-sub', KW.length + ' keywords · tap one to see every card that uses it')); box.appendChild(g);
   }
   function classView(box) {
