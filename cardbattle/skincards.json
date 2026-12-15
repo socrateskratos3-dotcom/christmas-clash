@@ -1,0 +1,197 @@
+{
+ "version": 1,
+ "note": "Mastery skin Ultimates: one per legendary skin, unlocked by mastering that fighter in the main game. Only that fighter may carry it.",
+ "cards": [
+  {
+   "id": 101,
+   "name": "Jester's Last Laugh",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Mastery",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 40,
+     "hits": 1
+    },
+    {
+     "k": "atkmod",
+     "pct": -15,
+     "dur": 2
+    }
+   ],
+   "text": "Deal 40 damage to all enemies; their Attack -15% for 2 rounds",
+   "only": 47,
+   "skin": "EVIL ELF JESTER"
+  },
+  {
+   "id": 102,
+   "name": "Red Nose Rampage",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Mastery",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 75,
+     "hits": 1
+    },
+    {
+     "k": "hype",
+     "v": 20,
+     "on": "allies"
+    }
+   ],
+   "text": "Deal 75 damage; allies gain 20 Hype",
+   "only": 3,
+   "skin": "RUDOLPH BRAVO"
+  },
+  {
+   "id": 103,
+   "name": "Nightmare Carol",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Mastery",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 35,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "jam",
+     "dur": 1
+    }
+   ],
+   "text": "Deal 35 damage to all enemies; Jam 1 round",
+   "only": 27,
+   "skin": "NORTH POLE NIGHTMARE"
+  },
+  {
+   "id": 104,
+   "name": "Aurora Fury",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Mastery",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 60,
+     "hits": 1
+    },
+    {
+     "k": "shield",
+     "v": 30,
+     "on": "allies"
+    }
+   ],
+   "text": "Deal 60 damage; allies gain 30 Shield",
+   "only": 2,
+   "skin": "GENERAL NUTCRACKER"
+  },
+  {
+   "id": 105,
+   "name": "Judgment Day",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Mastery",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 85,
+     "hits": 1
+    },
+    {
+     "k": "heal",
+     "v": 25,
+     "on": "allies"
+    }
+   ],
+   "text": "Deal 85 damage; allies heal 25 HP",
+   "only": 0,
+   "skin": "SUPREME ANGEL FRITZ"
+  },
+  {
+   "id": 106,
+   "name": "Yeti Storm",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Mastery",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 35,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 1
+    }
+   ],
+   "text": "Deal 35 damage to all enemies; Mark 1 round",
+   "only": 32,
+   "skin": "EVIL JIN SAM"
+  },
+  {
+   "id": 107,
+   "name": "Gingerbread Fortress",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Mastery",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 80,
+     "hits": 1
+    },
+    {
+     "k": "shield",
+     "v": 40,
+     "on": "self"
+    }
+   ],
+   "text": "Deal 80 damage; gain 40 Shield",
+   "only": 4,
+   "skin": "GINGERBREAD KING"
+  },
+  {
+   "id": 108,
+   "name": "An Offer You Can't Refuse",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Mastery",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 80,
+     "hits": 1
+    },
+    {
+     "k": "stealshield",
+     "v": 30
+    }
+   ],
+   "text": "Deal 80 damage; steal 30 Shield",
+   "only": 8,
+   "skin": "SHELDON THE MAFIA SANTA"
+  }
+ ]
+}

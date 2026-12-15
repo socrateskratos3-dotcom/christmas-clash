@@ -55,7 +55,7 @@
       if (!d || typeof d !== 'object') return;
       if (d.t === 'hi' && !got) {
         if (!Array.isArray(d.team) || d.team.length !== 3) return;
-        got = { name: String(d.u || '').slice(0, 16), team: d.team.map(x => ({ id: x && x.id | 0, cards: Array.isArray(x && x.cards) ? x.cards.map(v => v | 0) : [] })) };
+        got = { name: String(d.u || '').slice(0, 16), team: d.team.map(x => ({ id: x && x.id | 0, sv: x && x.sv ? 1 : 0, cards: Array.isArray(x && x.cards) ? x.cards.map(v => v | 0) : [] })) };
         m.opp = got; if (!m.oppName) m.oppName = got.name;
         if (side === 0) { m.seed = (Math.random() * 4294967296) >>> 0 || 1; m.key = rc(12); m.send({ t: 'go', seed: m.seed, key: m.key }); go(); }
       } else if (d.t === 'go' && side === 1 && got && !started) {

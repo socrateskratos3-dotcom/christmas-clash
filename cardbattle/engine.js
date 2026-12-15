@@ -7,11 +7,11 @@
 //        b.winner  ('0' | '1' | 'draw' | null)
 // A pick is { uid, tgt, extra }: uid of a hand card, tgt = fighter index (0..2) of the chosen target, extra = second pick for cards 51 and 79.
 (function (root, make) {
-  if (typeof module === 'object' && module.exports) module.exports = make(require('./cards.json').cards);
-  else root.CardBattle = make(root.CC_CARDS);
-})(typeof self !== 'undefined' ? self : this, function (CARDS) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./cards.json').cards, require('./skincards.json').cards);
+  else root.CardBattle = make(root.CC_CARDS, root.CC_SKIN || []);
+})(typeof self !== 'undefined' ? self : this, function (CARDS, SKIN_CARDS) {
   'use strict';
-  const BY_ID = {}; CARDS.forEach(c => BY_ID[c.id] = c);
+  const BY_ID = {}; CARDS.forEach(c => BY_ID[c.id] = c); SKIN_CARDS.forEach(c => BY_ID[c.id] = c);
   const DEFAULTS = { energy: 3, draw: 3, handMax: 6, classBonus: 0.10, critChance: 0.10, critMul: 1.5, markBonus: 0.20,
     burnout: 10, internHp: 50, internDmg: 10, hpScale: 1.0, maxRounds: 30, hypePerAction: 0, energyRamp: null, fatigueFrom: 14, fatigueDmg: 6 };
   const CARRY = new Set(['jam', 'silence', 'noheal', 'taunt', 'mark', 'forcetarget', 'nab', 'disable', 'dmgoutmod', 'stun']);   // these also cover the next round
@@ -29,7 +29,7 @@
     for (const f of team) {
       if (!f.cards || f.cards.length !== 4) throw new Error('a fighter carries 4 cards');
       if (new Set(f.cards).size !== 4) throw new Error('no duplicate card on one fighter');
-      for (const id of f.cards) { if (!BY_ID[id]) throw new Error('unknown card ' + id); copies[id] = (copies[id] || 0) + 1; if (copies[id] > 2) throw new Error('at most 2 copies of card ' + id + ' per team'); }
+      for (const id of f.cards) { if (!BY_ID[id]) throw new Error('unknown card ' + id); if (BY_ID[id].only !== undefined && BY_ID[id].only !== f.id) throw new Error('card ' + id + ' belongs to fighter ' + BY_ID[id].only); copies[id] = (copies[id] || 0) + 1; if (copies[id] > 2) throw new Error('at most 2 copies of card ' + id + ' per team'); }
     }
   }
   function mkTeam(side, team, R) {
@@ -367,5 +367,5 @@
   }
 
   const clone = S => { const l = S.log; S.log = []; const c = JSON.parse(JSON.stringify(S)); S.log = l; return c; };
-  return { clone, CARDS, BY_ID, DEFAULTS, create, legal, checkPicks, resolveRound, autoPick, validateTeam, effSpd, rnd };
+  return { clone, CARDS, SKIN_CARDS, BY_ID, DEFAULTS, create, legal, checkPicks, resolveRound, autoPick, validateTeam, effSpd, rnd };
 });

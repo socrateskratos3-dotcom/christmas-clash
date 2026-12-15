@@ -67,6 +67,18 @@ t('every one of the 100 cards resolves without an error', () => {
   for (const c of CB.CARDS) { const b = rig(); [0, 1, 2].forEach(i => F(b, 1, i).st.push({ k: 'burnout', d: 3 })); const p = { uid: give(b, 0, 0, c.id), tgt: 0, extra: 1 }; b.teams[0].energy = 9;
     CB.resolveRound(b, [p], []); [0, 1].forEach(s => b.teams[s].fighters.forEach(f => ok(Number.isFinite(f.hp) && f.hp <= f.maxHp && f.shield >= 0 && f.shieldOld >= 0, 'bad state after card ' + c.id))); } });
 
+t('the 8 mastery skin cards resolve and only fit their own fighter', () => {
+  ok(CB.SKIN_CARDS.length === 8, '8 skin cards');
+  for (const c of CB.SKIN_CARDS) { const b = rig(); [0, 1, 2].forEach(i => F(b, 1, i).st.push({ k: 'burnout', d: 3 })); const p = { uid: give(b, 0, 0, c.id), tgt: 0 }; b.teams[0].energy = 9;
+    CB.resolveRound(b, [p], []); [0, 1].forEach(s => b.teams[s].fighters.forEach(f => ok(Number.isFinite(f.hp) && f.hp <= f.maxHp && f.shield >= 0, 'bad state after skin card ' + c.id)));
+    const tm = team(0); tm[0].id = c.only; tm[0].cards = [c.id, 1, 2, 3]; CB.validateTeam(tm);          // the owner may carry it
+    const bad = team(0); bad[0].id = c.only === 1 ? 2 : 1; bad[0].cards = [c.id, 1, 2, 3]; let th = false; try { CB.validateTeam(bad); } catch (e) { th = true; } ok(th, 'wrong fighter may not carry ' + c.id); } });
+t('battles with skin cards in the owners hands stay deterministic and valid', () => { let ran = 0;
+  for (let n = 0; n < 200; n++) { const mk = side => CB.SKIN_CARDS.slice(side * 4, side * 4 + 4).map((c, pos) => { const f = FIGHTERS.find(x => x.id === c.only); return Object.assign({}, f, { cards: [c.id, 1, 2, 3].map((v, i) => i ? CB.CARDS.filter(k => k.cls === (f.cls === 'Angel' ? 'Caster' : f.cls))[(n * 3 + i * 7 + pos * 4) % 25].id : v) }); });
+    const A = mk(0).slice(0, 3), Bt = mk(1).slice(0, 3); try { CB.validateTeam(A); CB.validateTeam(Bt); } catch (e) { continue; } ran++;
+    const b1 = CB.create(A, Bt, n + 1), b2 = CB.create(A, Bt, n + 1); for (let r = 0; r < 12 && !b1.winner; r++) { const p0 = CB.autoPick(b1, 0, () => 0.3), p1 = CB.autoPick(b1, 1, () => 0.6); CB.resolveRound(b1, p0, p1); CB.resolveRound(b2, p0, p1); }
+    eq(JSON.stringify(b1.teams.map(t => t.fighters.map(f => f.hp))), JSON.stringify(b2.teams.map(t => t.fighters.map(f => f.hp)))); } ok(ran > 50, 'only ' + ran + ' valid skin battles'); });
+
 // --- fuzz ------------------------------------------------------------------------------------------------
 function randTeam(seed, own) {
   let s = seed >>> 0; const r = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;

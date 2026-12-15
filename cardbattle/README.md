@@ -35,3 +35,8 @@ Next: collections and card packs (phase 4), then online ranked.
 - Phone layout: tabs scroll on their own row, fighters scale with the arena (container query units, with a vh fallback), hand wraps to 3 cards per row in portrait, deck editor shrinks on short screens.
 - First-time "How to play" (re-open with the ? button), battle sound effects (synth, follow the game's sound toggle).
 - Battle/end overlays now sit above fighter sprites (z-index 1000).
+
+## Mastery skin Ultimates (phase 8)
+- `skincards.json`: 8 extra Ultimates (ids 101-108, rarity `Mastery`), one per legendary skin (fighters 47, 3, 27, 2, 0, 32, 4, 8). Each card has `only: <fighter id>`: only that fighter may carry it (`validateTeam` enforces it), and it is unlocked when you master that fighter in the main game (300 mastery XP, the same rule as the skin). They never appear in packs, the CPU's hands or the simulator.
+- Art: `python3 cardbattle/tools/skinart.py` builds `site/cards/101..108.webp` from the skin portraits.
+- Mastered skins also show up on your fighters in card battles (and your ranked opponent sees them). Server checks (`cb_card_count` in `cards.sql`) read the `mastery` table.

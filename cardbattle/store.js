@@ -18,7 +18,8 @@
     loadLocal(); if (!live()) note = 'Sign in to save your cards online.'; return S;
   }
   const state = () => S || (loadLocal(), S), isOnline = () => online, notice = () => note;
-  const own = id => (state().own[id] | 0);
+  const skinOwned = fid => { try { return typeof unl === 'function' && !!unl(fid); } catch (e) { return false; } };   // mastery skin unlocked in the main game
+  const own = id => { const c = BY[id]; return c && c.only !== undefined ? (skinOwned(c.only) ? 1 : 0) : (state().own[id] | 0); };
   const roll = () => {
     const r = Math.random(); let rar = 'Common'; let acc = 0; for (const [n, p] of SLOT_ODDS) { acc += p; if (r < acc) { rar = n; break; } }
     return rar;

@@ -140,6 +140,19 @@ alter table public.card_rarity enable row level security;
 alter table public.card_state  enable row level security;
 -- no policies on purpose: players only reach these tables through the functions below
 
+-- mastery skin Ultimates (cards 101-108, one per legendary skin): owned once that fighter has 300 mastery XP, and only that fighter may carry it
+create or replace function public.cb_card_count(uid uuid, own jsonb, cid int, fid int)
+returns int language plpgsql stable security definer set search_path = public as $$
+declare owner int[] := array[47, 3, 27, 2, 0, 32, 4, 8];
+begin
+  if cid between 101 and 108 then
+    if fid is distinct from owner[cid - 100] then return 0; end if;
+    return case when exists (select 1 from public.mastery m where m.user_id = uid and m.char_id = owner[cid - 100] and m.xp >= 300) then 1 else 0 end;
+  end if;
+  return coalesce((own ->> cid::text)::int, 0);
+end $$;
+revoke all on function public.cb_card_count(uuid, jsonb, int, int) from public, anon, authenticated;
+
 create or replace function public.cb_state()
 returns json language plpgsql security definer set search_path = public as $$
 declare c public.card_state; st jsonb;
@@ -202,7 +215,7 @@ begin
   if not found then return json_build_object('ok', false, 'error', 'no_state'); end if;
   if fid not between 0 and 48 or cards is null or array_length(cards, 1) <> 4 or (select count(distinct v) from unnest(cards) v) <> 4 then return json_build_object('ok', false, 'error', 'bad_deck'); end if;
   foreach x in array cards loop
-    if coalesce((c.own ->> x::text)::int, 0) < 1 then return json_build_object('ok', false, 'error', 'not_owned'); end if;
+    if public.cb_card_count(auth.uid(), c.own, x, fid) < 1 then return json_build_object('ok', false, 'error', 'not_owned'); end if;
   end loop;
   update public.card_state set decks = jsonb_set(decks, array[fid::text], to_jsonb(cards)) where user_id = auth.uid();
   return json_build_object('ok', true);
@@ -388,7 +401,7 @@ begin
     ids := ids || x;
     for cid in select v::int from jsonb_array_elements_text(f -> 'c') v loop
       n := coalesce((use ->> cid::text)::int, 0) + 1;
-      if n > 2 or n > coalesce((c.own ->> cid::text)::int, 0) then return json_build_object('status','bad_deck'); end if;
+      if n > 2 or n > public.cb_card_count(me, c.own, cid, x) then return json_build_object('status','bad_deck'); end if;
       use := jsonb_set(use, array[cid::text], to_jsonb(n));
     end loop;
   end loop;
