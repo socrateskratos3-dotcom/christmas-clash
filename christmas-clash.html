@@ -2024,6 +2024,20 @@ requestAnimationFrame(loop);
 .cb-dc{display:flex;flex-direction:column;align-items:center;border:1px solid #ffffff2a;border-radius:8px;padding:3px 5px;min-width:62px}.cb-dc img{height:26px;margin:0 -2px}.cb-dc{flex-direction:row;flex-wrap:wrap;justify-content:center}.cb-dc small{width:100%;font-size:9px;opacity:.7}.cb-dc.ok{border-color:#6bff7a;background:#6bff7a14}
 .cb-stages{display:flex;flex-direction:column;gap:6px;width:min(96vw,640px)}.cb-stg{display:flex;align-items:center;gap:10px;border:1px solid #ffffff2a;border-radius:10px;padding:6px 10px;cursor:pointer;background:#ffffff0a}.cb-stg:hover{border-color:#ffd24a}.cb-stg .sn{font:900 20px system-ui;width:30px;text-align:center;color:#ffd24a}.cb-stg .si{flex:1;display:flex;flex-direction:column}.cb-stg small{opacity:.65;font-size:11px}
 .cb-stg.ok{border-color:#6bff7a66}.cb-stg.lock{opacity:.4;cursor:default}.cb-stg.boss{border-color:#ff5a64aa;background:#ff5a6414}
+
+.cb-stage{--u:clamp(64px,23vh,150px)}
+@supports (container-type:size){.cb-stage{container-type:size;--u:clamp(44px,min(26cqh,23cqw),150px)}}
+.cb-top h2,.cb-coin,.cb-top button{white-space:nowrap}.cb-help{width:30px;height:30px;padding:0!important;border-radius:50%!important;font-weight:900}
+.cb-tut{max-width:min(92vw,460px);text-align:center;gap:10px}.cb-tut h2{margin:0;color:#ffd24a;letter-spacing:2px}.cb-tut .tb{font-size:15px;line-height:1.5;min-height:110px;display:flex;align-items:center;justify-content:center}.cb-tut .ic{font-size:44px}
+.cb-dots{display:flex;gap:6px;justify-content:center}.cb-dots i{width:8px;height:8px;border-radius:50%;background:#ffffff33}.cb-dots i.on{background:#ffd24a}
+@media (max-width:900px){.cb-top{gap:6px}.cb-top h2{font-size:13px}.cb-tabs button{padding:5px 9px;font-size:12px}}
+@media (max-width:640px){
+.cb-top{flex-wrap:wrap;row-gap:4px}
+.cb-tabs{order:5;flex:1 0 100%;overflow-x:auto;gap:4px;padding-bottom:2px}.cb-tabs button{padding:5px 9px;font-size:12px;white-space:nowrap;flex:0 0 auto}
+.cb-tf{width:calc((100vw - 52px) / 3)}
+.cb-hand{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:40vh;justify-content:center;align-content:flex-start}.cb-hand .cb-card{width:clamp(72px,29vw,118px)}
+}
+@media (max-height:520px){.cb-slots .cb-card{width:clamp(54px,15vh,80px)}.cb-deck .cb-cards .cb-card{width:clamp(64px,9vw,92px)}}
 /* setup */
 .cb-setup{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;width:min(100%,760px)}
@@ -2068,7 +2082,7 @@ requestAnimationFrame(loop);
   function topbar(extra) {
     const t = el('div', 'cb-top'); t.innerHTML = '<h2>CARD BATTLE</h2>'; const tabs = el('div', 'cb-tabs');
     [['battle', 'Battle'], ['adventure', 'Adventure'], ['ranked', 'Ranked'], ['collection', 'Collection'], ['packs', 'Packs']].forEach(([k, n]) => { const b = el('button', k === tab ? 'on' : '', n); b.onclick = () => { sfx('ok'); tab = k; setup(); }; tabs.appendChild(b); });
-    t.append(tabs, el('span', 'cb-sp'), el('span', 'cb-coin', '🪙 <b id="cbcoin">' + CBS.state().coins + '</b>'), (() => { const b = el('button', 'x', 'Back to game'); b.onclick = close; return b; })()); return t;
+    const hb = el('button', 'cb-help', '?'); hb.onclick = () => tutorial(); t.append(tabs, el('span', 'cb-sp'), hb, el('span', 'cb-coin', '🪙 <b id="cbcoin">' + CBS.state().coins + '</b>'), (() => { const b = el('button', 'x', 'Exit'); b.onclick = close; return b; })()); return t;
   }
   function setup() {
     clearTimer(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; PVE = null; ME = 0; B = null;
@@ -2126,7 +2140,7 @@ requestAnimationFrame(loop);
   }
   // ---- pack opening ceremony -----------------------------------------------------------------------------------------
   let AC = null;
-  function tone(f0, f1, d, type, vol, when) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + Math.min(0.05, d / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} }
+  function tone(f0, f1, d, type, vol, when) { try { if (typeof mus !== 'undefined' && !mus) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + Math.min(0.05, d / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} }
   const thud = (v) => { tone(120, 40, 0.25, 'sine', v || 0.3); tone(60, 30, 0.3, 'triangle', (v || 0.3) * 0.7); };
   const chime = (base, n) => { for (let i = 0; i < n; i++) tone(base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), 0.5, 'triangle', 0.1, i * 0.07); };
   const RANK = { Common: 0, Rare: 1, Epic: 2, Legendary: 3 };
@@ -2172,6 +2186,29 @@ requestAnimationFrame(loop);
 
 
 
+
+  function bsfx(e) {
+    if (skip) return;
+    if (e.t === 'dmg') { if (e.amt >= 40) { thud(0.38); tone(180, 50, 0.25, 'square', 0.07); } else if (e.amt > 0) { thud(0.2); tone(300, 120, 0.1, 'square', 0.05); } else tone(900, 700, 0.1, 'triangle', 0.06); }
+    else if (e.t === 'crit') tone(700, 1500, 0.18, 'square', 0.06);
+    else if (e.t === 'heal') chime(700, 3);
+    else if (e.t === 'shield') tone(500, 900, 0.18, 'triangle', 0.07);
+    else if (e.t === 'ko') { thud(0.55); tone(220, 40, 0.6, 'sawtooth', 0.07); }
+    else if (e.t === 'fx' || e.t === 'status') tone(e.kind === 'buff' ? 500 : 420, e.kind === 'buff' ? 900 : 200, 0.2, 'triangle', 0.05);
+  }
+  // ---- how to play ------------------------------------------------------------------------------------------------------
+  const TUT = [['🃏', '<b>Build a team.</b> Pick 3 fighters. Each one carries its own hand of 4 cards. Tap a fighter on the Battle tab to change its cards.'],
+    ['⚡', '<b>Each round</b> you draw cards and have 3 energy. Tap a card, then a target, and press FIGHT. Both teams act at the same time, fastest fighters first.'],
+    ['🎯', '<b>Card types:</b> Attack hits, Defense shields, Debuffs slow and silence, Support heals and draws, and Ultimates hit hardest. Cards that add Hype make a fighter\'s Ultimate cheaper.'],
+    ['🏆', '<b>Win</b> by knocking out all 3 enemy fighters. After round 14 everyone takes growing overtime damage, so battles end.'],
+    ['🎁', '<b>Earn coins</b> from battles, the Adventure and the Daily Gauntlet. Spend them on packs, collect rarer cards, and climb the Ranked ladder.']];
+  function tutorial() {
+    if (!root) return; let k = 0; const m = modal(''); m.classList.add('cb-tutm'); const box = el('div', 'cb-tut'); m.appendChild(box);
+    const draw = () => { box.innerHTML = `<h2>HOW TO PLAY</h2><div class="ic">${TUT[k][0]}</div><div class="tb"><span>${TUT[k][1]}</span></div><div class="cb-dots">${TUT.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>`;
+      const row = el('div', 'cb-bar2'), skipB = el('button', 'x', 'Close'), nx = el('button', 'go', k === TUT.length - 1 ? 'Let\'s play!' : 'Next'); skipB.onclick = fin; nx.onclick = () => { sfx('ok'); if (k === TUT.length - 1) fin(); else { k++; draw(); } }; row.append(skipB, nx); box.appendChild(row); };
+    const fin = () => { try { localStorage.setItem('cclash.cb.tut', '1'); } catch (e) {} m.remove(); };
+    draw();
+  }
   // ---- adventure and daily gauntlet ------------------------------------------------------------------------------------
   function enemyRow(team) { const w = el('div', 'cb-erow'); team.forEach(f => w.appendChild(el('img', '', '')) && (w.lastChild.src = sprite(f.id), w.lastChild.title = f.cls)); return w; }
   function advTab(box) {
@@ -2327,7 +2364,7 @@ requestAnimationFrame(loop);
   function unitEl(side, i, sl) {
     const f = B.teams[side].fighters[i], mineU = side === ME, d = el('div', 'cbu' + (mineU ? '' : ' foe'));
     d.id = 'cbf' + side + '_' + i; d.style.left = (mineU ? sl.x : 100 - sl.x) + '%'; d.style.bottom = sl.b + '%'; d.style.zIndex = 100 - sl.b;
-    d.style.setProperty('--sz', `calc(clamp(64px,23vh,150px) * ${sl.k})`);
+    d.style.setProperty('--sz', `calc(var(--u) * ${sl.k})`);
     d.innerHTML = `<div class="plate"><div class="cl" style="color:${CLS[f.cls]}">${f.cls.toUpperCase()}</div><div class="cb-chips"></div><div class="cb-bar"><i class="lag"></i><i class="hp"></i><i class="sh"></i></div><div class="cb-hp"></div><div class="cb-hy"><i></i></div><span class="qm"></span></div><div class="arrow">▼</div><div class="mv"><div class="shadow"></div><div class="ko"><div class="bob" style="animation-delay:${-(i * 0.6 + side * 0.9)}s"><img class="spr" src="${sprite(f.id)}" alt=""></div></div></div>`;
     d.onclick = () => pickTarget(side, i); return d;
   }
@@ -2445,6 +2482,7 @@ requestAnimationFrame(loop);
   async function playGroup(g) {
     const log = document.getElementById('cbl'); let back = null, raised = [];
     if (g.play) {
+      if (!skip) tone(240, 900, 0.2, 'sawtooth', 0.045);
       const e = g.play, c = BY[e.card], who = B.teams[e.side].fighters[e.f], att = unit(e.side, e.f), fxg = FX();
       log.innerHTML = (e.side !== ME ? 'Enemy' : 'You') + ' play <b>' + c.name + '</b>';
       document.querySelectorAll('.cbu.act').forEach(x => x.classList.remove('act')); att && att.classList.add('act');
@@ -2478,6 +2516,7 @@ requestAnimationFrame(loop);
     }
     const multi = cur.hits > 1;
     for (const e of g.list) {
+      bsfx(e);
       const v = e.side !== undefined && view[e.side] ? view[e.side][e.f] : null, g2 = FX(), p = v && at(e.side, e.f);
       if (e.t === 'dmg' && v) { v.hp = e.hp; fl(e.side, e.f, '-' + (e.amt + (e.shield || 0)), e.amt ? '#ff6b6b' : '#7ad7ff'); hitReact(e.side, e.f, e.amt >= 40 || cur.ult); if (e.amt >= 40 || cur.ult) await wait(D(70)); }
       else if (e.t === 'heal' && v) { v.hp = Math.min(B.teams[e.side].fighters[e.f].maxHp, v.hp + e.amt); fl(e.side, e.f, '+' + e.amt, '#6bff7a'); g2 && p && g2.heal(p.x, p.y - 10); }
@@ -2518,7 +2557,7 @@ requestAnimationFrame(loop);
     ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click', 'wheel'].forEach(n => root.addEventListener(n, e => e.stopPropagation(), { passive: true }));
     keyBlock = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') close(); };
     keyUp = e => e.stopImmediatePropagation(); window.addEventListener('keydown', keyBlock, true); window.addEventListener('keyup', keyUp, true);
-    setup(); CBS.init().then(() => { if (root && !B) setup(); });
+    setup(); CBS.init().then(() => { if (root && !B) setup(); }); try { if (!localStorage.getItem('cclash.cb.tut')) setTimeout(() => root && tutorial(), 400); } catch (e) {}
   }
   function close() { if (!root) return; clearTimer(); if (window.CBNET) CBNET.cancel(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; ME = 0; root.remove(); root = null; const s = document.getElementById('cbs'); if (s) s.remove(); window.removeEventListener('keydown', keyBlock, true); window.removeEventListener('keyup', keyUp, true); window.CBFX && CBFX.detach(); B = null; busy = false; sfx('back'); }
   window.CCB = { open, close, _state: () => B, _refresh: refresh, _auto: () => { try { queued = CB.autoPick(B, ME, Math.random); } catch (e) { queued = []; } fight(); }, _me: () => ME };

@@ -30,3 +30,8 @@ Next: collections and card packs (phase 4), then online ranked.
 - `pve.js`: 10 Office Tower stages (fixed seeded enemy teams, bosses at 5 and 10 with extra HP and Legendary cards) and the daily gauntlet (5 battles, seeded by the UTC date, same enemies for everyone).
 - First clear of each stage pays coins (40/40/50/60/150/70/80/90/100/300). Gauntlet pays 20/50/90/140/220 for 1-5 wins, one run per UTC day (resets 08:00 Manila time); a loss or quitting ends the run.
 - Progress is saved on the server (`cb_adv_clear`, `cb_daily_*` in `site/supabase/cards.sql`, with 20 s guards and unlock-order checks) or on the device when signed out.
+
+## Polish (phase 7)
+- Phone layout: tabs scroll on their own row, fighters scale with the arena (container query units, with a vh fallback), hand wraps to 3 cards per row in portrait, deck editor shrinks on short screens.
+- First-time "How to play" (re-open with the ? button), battle sound effects (synth, follow the game's sound toggle).
+- Battle/end overlays now sit above fighter sprites (z-index 1000).
