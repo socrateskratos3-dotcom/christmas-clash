@@ -222,6 +222,8 @@
     const R = S.rules, me = team(S, side), op = foe(S, side);
     const cb = card.cls === src.cls ? 1 + R.classBonus : 1;
     const isAll = card.tgt === 'EA';
+    const fxk = { atkmod: o.pct > 0 ? 'buff' : 'debuff', spdmod: o.pct > 0 ? 'buff' : 'debuff', accmod: 'debuff', dmgoutmod: 'debuff', incomingreduce: 'buff', nexthitreduce: 'buff', reflect: 'buff', evade: 'buff', critimmune: 'buff', taunt: 'buff', intercept: 'buff', nextattackbonus: 'buff', forcetarget: 'debuff', disablenext: 'debuff', removebuffs: 'debuff', energylose: 'debuff', energynext: 'buff', bonusaction: 'buff' }[o.k];
+    if (fxk) (tl.length ? tl : [src]).forEach(x => x && ev(S, { t: 'fx', kind: fxk, side: x.side, f: x.i }));        // for the battle screen's effects
     switch (o.k) {
       case 'dmg':
         for (const x of tl) {

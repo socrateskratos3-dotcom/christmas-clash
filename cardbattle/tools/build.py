@@ -7,7 +7,7 @@ CB = R + 'cardbattle/'
 rd = lambda p: open(p, encoding='utf8').read()
 cards = json.dumps(json.load(open(CB + 'cards.json'))['cards'], separators=(',', ':'), ensure_ascii=False)
 fighters = json.dumps(json.load(open(CB + 'fighters.json')), separators=(',', ':'))
-bundle = '<!--CB:START--><script id="cardbattle">window.CC_CARDS=%s;window.CC_FIGHTERS=%s;\n%s\n%s\n%s</script><!--CB:END-->' % (cards, fighters, rd(CB + 'engine.js'), rd(CB + 'cpu.js'), rd(CB + 'ui.js'))
+bundle = '<!--CB:START--><script id="cardbattle">window.CC_CARDS=%s;window.CC_FIGHTERS=%s;\n%s\n%s\n%s\n%s</script><!--CB:END-->' % (cards, fighters, rd(CB + 'engine.js'), rd(CB + 'cpu.js'), rd(CB + 'fx.js'), rd(CB + 'ui.js'))
 s = rd(R + 'christmas-clash.html')
 if '<!--CB:START-->' in s:
     a = s.index('<!--CB:START-->'); b = s.index('<!--CB:END-->') + len('<!--CB:END-->'); s = s[:a] + bundle + s[b:]
