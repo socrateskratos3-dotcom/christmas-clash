@@ -6,11 +6,11 @@
   const KEY = 'cclash.cards.v1', PACK = 100, START_COINS = 300, SLOT_ODDS = [['Legendary', .02], ['Epic', .12], ['Rare', .40]];
   let S = null, online = false, note = '';
   const today = () => new Date().toISOString().slice(0, 10);
-  const starter = () => { const own = {}; CARDS.filter(c => c.rarity === 'Common').forEach(c => own[c.id] = 2); return { coins: START_COINS, own, decks: {}, wins: 0, losses: 0, packs: 0, day: '', dayBattles: 0, dayBonus: false, last: 0 }; };
+  const starter = () => { const own = {}; CARDS.filter(c => c.rarity === 'Common').forEach(c => own[c.id] = 2); return { coins: START_COINS, own, decks: {}, wins: 0, losses: 0, packs: 0, day: '', dayBattles: 0, dayBonus: false, last: 0, adv: 0, lastAdv: 0, daily: null }; };
   const live = () => typeof rpc === 'function' && typeof SES !== 'undefined' && SES && typeof SBON !== 'undefined' && SBON;
   const saveLocal = () => { if (online) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-  function loadLocal() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || !S.own) S = starter(); online = false; }
-  function fromServer(r) { S = { coins: r.coins, own: r.own || {}, decks: r.decks || {}, wins: r.wins || 0, losses: r.losses || 0, packs: r.packs || 0, day: today(), dayBattles: r.day_battles || 0, dayBonus: !!r.day_bonus, last: 0 }; online = true; }
+  function loadLocal() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || !S.own) S = starter(); if (S.adv === undefined) { S.adv = 0; S.lastAdv = 0; } if (S.daily && S.daily.day !== today()) S.daily = null; online = false; }
+  function fromServer(r) { S = { coins: r.coins, own: r.own || {}, decks: r.decks || {}, wins: r.wins || 0, losses: r.losses || 0, packs: r.packs || 0, day: today(), dayBattles: r.day_battles || 0, dayBonus: !!r.day_bonus, last: 0, adv: r.adv | 0, lastAdv: 0, daily: r.daily || null }; online = true; }
 
   async function init() {
     note = '';
@@ -67,5 +67,29 @@
     }
     return team;
   }
-  window.CBS = { init, state, isOnline, notice, own, openPack, reward, saveDeck, deckFor, fixTeam, PACK };
+  // ---- adventure and daily gauntlet ---------------------------------------------------------------------------
+  const ADV_PAY = [40, 40, 50, 60, 150, 70, 80, 90, 100, 300], DAILY_PAY = [0, 20, 50, 90, 140, 220];
+  async function advClear(stage) {
+    const s = state();
+    if (online) { try { const r = await rpc('cb_adv_clear', { stage }, 1); if (r && r.ok) { s.coins = r.coins; s.adv = r.adv; return { ok: true, first: r.first, gain: r.gain }; } return { ok: false, error: (r && r.error) || 'failed' }; } catch (e) { return { ok: false, error: 'network' }; } }
+    if (stage < 1 || stage > 10 || stage > s.adv + 1) return { ok: false, error: 'locked' };
+    if (Date.now() - (s.lastAdv || 0) < 20000) return { ok: false, error: 'too_fast' };
+    const first = stage === s.adv + 1, gain = first ? ADV_PAY[stage - 1] : 0; if (first) { s.adv = stage; s.coins += gain; } s.lastAdv = Date.now(); saveLocal(); return { ok: true, first, gain };
+  }
+  function dailyLocal() { const s = state(); if (!s.daily || s.daily.day !== today()) s.daily = null; return s.daily; }
+  async function dailyStart() {
+    const s = state();
+    if (online) { try { const r = await rpc('cb_daily_start', {}, 1); if (r && r.ok) { s.daily = { day: today(), wins: r.wins, done: r.done, reward: r.reward }; return s.daily; } } catch (e) {} return null; }
+    if (!dailyLocal()) { s.daily = { day: today(), wins: 0, done: false, reward: 0, last: 0 }; saveLocal(); } return s.daily;
+  }
+  async function dailyFinish(wonOne) {
+    const s = state(); let d = s.daily;
+    if (online) { try { const r = await rpc(wonOne ? 'cb_daily_win' : 'cb_daily_end', {}, 1); if (r && r.ok) { d = s.daily = { day: today(), wins: r.wins, done: r.done, reward: r.reward }; if (r.coins !== undefined) s.coins = r.coins; return Object.assign({ ok: true }, d); } return { ok: false, error: (r && r.error) || 'failed' }; } catch (e) { return { ok: false, error: 'network' }; } }
+    d = dailyLocal(); if (!d || d.done) return { ok: false, error: 'done' };
+    if (wonOne) { if (Date.now() - (d.last || 0) < 20000) return { ok: false, error: 'too_fast' }; d.wins++; d.last = Date.now(); }
+    if (!wonOne || d.wins >= 5) { d.done = true; d.reward = DAILY_PAY[d.wins]; s.coins += d.reward; }
+    saveLocal(); return Object.assign({ ok: true }, d);
+  }
+  const dailyWin = () => dailyFinish(true), dailyEnd = () => dailyFinish(false), dailyEnd2 = won => won ? dailyFinish(true) : dailyFinish(false);
+  window.CBS = { init, state, isOnline, notice, own, openPack, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
 })();

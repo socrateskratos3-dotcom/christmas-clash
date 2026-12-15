@@ -122,6 +122,20 @@ create table if not exists public.card_state (
   day_bonus   boolean not null default false,
   last_reward timestamptz not null default 'epoch'
 );
+-- adventure progress and the daily gauntlet
+alter table public.card_state add column if not exists adv      int  not null default 0;
+alter table public.card_state add column if not exists last_adv timestamptz not null default 'epoch';
+create table if not exists public.cb_daily (
+  user_id  uuid not null references public.profiles(id) on delete cascade,
+  day      date not null default current_date,
+  wins     int  not null default 0,
+  done     boolean not null default false,
+  reward   int  not null default 0,
+  last_win timestamptz not null default 'epoch',
+  primary key (user_id, day)
+);
+alter table public.cb_daily enable row level security;
+revoke all on public.cb_daily from anon, authenticated;
 alter table public.card_rarity enable row level security;
 alter table public.card_state  enable row level security;
 -- no policies on purpose: players only reach these tables through the functions below
@@ -138,7 +152,9 @@ begin
   end if;
   return json_build_object('coins', c.coins, 'own', c.own, 'decks', c.decks, 'wins', c.wins, 'losses', c.losses, 'packs', c.packs,
     'day_battles', case when c.day = current_date then c.day_battles else 0 end,
-    'day_bonus',   case when c.day = current_date then c.day_bonus else false end);
+    'day_bonus',   case when c.day = current_date then c.day_bonus else false end,
+    'adv', c.adv,
+    'daily', (select json_build_object('wins', d.wins, 'done', d.done, 'reward', d.reward) from public.cb_daily d where d.user_id = auth.uid() and d.day = current_date));
 end $$;
 
 create or replace function public.cb_open_pack()
@@ -428,3 +444,75 @@ grant execute on function public.cb_submit_ranked(text, text, boolean, int, json
 grant execute on function public.cb_ranked_result(text)                                 to authenticated;
 grant execute on function public.cb_lb(int)                                             to authenticated, anon;
 grant execute on function public.cb_history(int)                                        to authenticated;
+
+-- =====================================================================
+-- ADVENTURE (10 stages, first clear pays) and DAILY GAUNTLET (5 battles, one run a day)
+-- =====================================================================
+create or replace function public.cb_adv_clear(stage int)
+returns json language plpgsql security definer set search_path = public as $$
+declare c public.card_state; gain int := 0; first boolean := false;
+  pay int[] := array[40, 40, 50, 60, 150, 70, 80, 90, 100, 300];
+begin
+  select * into c from public.card_state where user_id = auth.uid() for update;
+  if not found then return json_build_object('ok', false, 'error', 'no_state'); end if;
+  if stage not between 1 and 10 then return json_build_object('ok', false, 'error', 'bad_stage'); end if;
+  if stage > c.adv + 1 then return json_build_object('ok', false, 'error', 'locked'); end if;
+  if now() - c.last_adv < interval '20 seconds' then return json_build_object('ok', false, 'error', 'too_fast'); end if;
+  if stage = c.adv + 1 then first := true; gain := pay[stage]; end if;
+  update public.card_state set adv = greatest(adv, stage), coins = coins + gain, last_adv = now() where user_id = auth.uid();
+  return json_build_object('ok', true, 'first', first, 'gain', gain, 'coins', c.coins + gain, 'adv', greatest(c.adv, stage));
+end $$;
+
+create or replace function public.cb_daily_start()
+returns json language plpgsql security definer set search_path = public as $$
+declare d public.cb_daily;
+begin
+  if not exists (select 1 from public.card_state where user_id = auth.uid()) then return json_build_object('ok', false, 'error', 'no_state'); end if;
+  insert into public.cb_daily (user_id) values (auth.uid()) on conflict do nothing;
+  select * into d from public.cb_daily where user_id = auth.uid() and day = current_date;
+  return json_build_object('ok', true, 'wins', d.wins, 'done', d.done, 'reward', d.reward);
+end $$;
+
+-- finish today's run (a loss, quitting, or 5 wins) and pay once
+create or replace function public.cb_daily_finish(uid uuid)
+returns json language plpgsql security definer set search_path = public as $$
+declare d public.cb_daily; pay int[] := array[0, 20, 50, 90, 140, 220]; r int;
+begin
+  select * into d from public.cb_daily where user_id = uid and day = current_date for update;
+  if not found then return json_build_object('ok', false, 'error', 'no_run'); end if;
+  if d.done then return json_build_object('ok', true, 'wins', d.wins, 'done', true, 'reward', d.reward, 'paid', false); end if;
+  r := pay[d.wins + 1];
+  update public.cb_daily set done = true, reward = r where user_id = uid and day = current_date;
+  update public.card_state set coins = coins + r where user_id = uid;
+  return json_build_object('ok', true, 'wins', d.wins, 'done', true, 'reward', r, 'paid', true);
+end $$;
+revoke all on function public.cb_daily_finish(uuid) from public, anon, authenticated;
+
+create or replace function public.cb_daily_win()
+returns json language plpgsql security definer set search_path = public as $$
+declare d public.cb_daily; res json; coins int;
+begin
+  select * into d from public.cb_daily where user_id = auth.uid() and day = current_date for update;
+  if not found then return json_build_object('ok', false, 'error', 'no_run'); end if;
+  if d.done then return json_build_object('ok', false, 'error', 'done'); end if;
+  if now() - d.last_win < interval '20 seconds' then return json_build_object('ok', false, 'error', 'too_fast'); end if;
+  update public.cb_daily set wins = wins + 1, last_win = now() where user_id = auth.uid() and day = current_date;
+  if d.wins + 1 >= 5 then res := public.cb_daily_finish(auth.uid());
+  else res := json_build_object('ok', true, 'wins', d.wins + 1, 'done', false, 'reward', 0); end if;
+  select card_state.coins into coins from public.card_state where user_id = auth.uid();
+  return (res::jsonb || jsonb_build_object('coins', coins))::json;
+end $$;
+
+create or replace function public.cb_daily_end()
+returns json language plpgsql security definer set search_path = public as $$
+declare res json; coins int;
+begin
+  res := public.cb_daily_finish(auth.uid());
+  select card_state.coins into coins from public.card_state where user_id = auth.uid();
+  return (res::jsonb || jsonb_build_object('coins', coins))::json;
+end $$;
+
+grant execute on function public.cb_adv_clear(int)  to authenticated;
+grant execute on function public.cb_daily_start()   to authenticated;
+grant execute on function public.cb_daily_win()     to authenticated;
+grant execute on function public.cb_daily_end()     to authenticated;

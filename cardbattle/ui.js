@@ -60,7 +60,7 @@
 .cb-card .qn{position:absolute;top:3px;right:3px;background:#6bff7a;color:#041;border-radius:9px;padding:0 6px;font:900 12px system-ui}
 .cb-card .own{position:absolute;top:30px;left:2px;width:30px;height:30px;border-radius:7px;background:#0009;border:1.5px solid var(--cls);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.cb-card .own img{max-height:100%;max-width:100%}
 .cb-bar2{display:flex;gap:8px;align-items:center;padding:4px 10px;flex:0 0 auto;justify-content:center}
-.cb-ov{position:absolute;inset:0;background:#05020ccc;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
+.cb-ov{position:absolute;inset:0;background:#05020ccc;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
 .cb-ov h1{margin:0;font-size:44px;letter-spacing:2px}
 .cb-prompt{background:#ffd24a;color:#241400;font-weight:900;padding:5px 12px;border-radius:14px;font-size:13px}
 
@@ -155,6 +155,12 @@
 
 .cb-rhead{text-align:center}.cb-rhead .rt{font:900 22px system-ui;letter-spacing:5px;color:#ffd24a}.cb-rhead .rr{font-size:26px}.cb-rhead .rr b{color:#ffd24a}
 .cb-lb{width:min(94vw,420px);background:#ffffff0a;border:1px solid #ffffff22;border-radius:10px;padding:8px 12px;font-size:13px}.cb-lb .row{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid #ffffff12}.cb-lb small{opacity:.6}
+
+.cb-daily{width:min(96vw,640px);border:2px solid #ffd24a66;background:linear-gradient(135deg,#2a1450aa,#0a0620cc);border-radius:12px;padding:10px 12px;text-align:center}.cb-daily .dh{display:flex;justify-content:space-between;color:#ffd24a;font-size:15px}.cb-daily .dsub{font-size:11px;opacity:.75;margin:4px 0 6px}
+.cb-erow{display:flex;gap:4px;justify-content:center;align-items:flex-end}.cb-erow img{height:34px;max-width:40px;object-fit:contain}
+.cb-dc{display:flex;flex-direction:column;align-items:center;border:1px solid #ffffff2a;border-radius:8px;padding:3px 5px;min-width:62px}.cb-dc img{height:26px;margin:0 -2px}.cb-dc{flex-direction:row;flex-wrap:wrap;justify-content:center}.cb-dc small{width:100%;font-size:9px;opacity:.7}.cb-dc.ok{border-color:#6bff7a;background:#6bff7a14}
+.cb-stages{display:flex;flex-direction:column;gap:6px;width:min(96vw,640px)}.cb-stg{display:flex;align-items:center;gap:10px;border:1px solid #ffffff2a;border-radius:10px;padding:6px 10px;cursor:pointer;background:#ffffff0a}.cb-stg:hover{border-color:#ffd24a}.cb-stg .sn{font:900 20px system-ui;width:30px;text-align:center;color:#ffd24a}.cb-stg .si{flex:1;display:flex;flex-direction:column}.cb-stg small{opacity:.65;font-size:11px}
+.cb-stg.ok{border-color:#6bff7a66}.cb-stg.lock{opacity:.4;cursor:default}.cb-stg.boss{border-color:#ff5a64aa;background:#ff5a6414}
 /* setup */
 .cb-setup{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;width:min(100%,760px)}
@@ -194,19 +200,19 @@
 
   // ---- home: Battle / Collection / Packs ----------------------------------------------------------------------------
   const CATS = ['Attack', 'Defense', 'Debuff & Control', 'Support', 'Ultimate'];
-  let tab = 'battle', ME = 0, NET = null, tmr = 0;
+  let tab = 'battle', ME = 0, NET = null, tmr = 0, PVE = null;
   const myTeam = ids => CBS.fixTeam(ids.map(id => Object.assign({}, FI.find(x => x.id === id), { cards: CBS.deckFor(id) })));
   function topbar(extra) {
     const t = el('div', 'cb-top'); t.innerHTML = '<h2>CARD BATTLE</h2>'; const tabs = el('div', 'cb-tabs');
-    [['battle', 'Battle'], ['ranked', 'Ranked'], ['collection', 'Collection'], ['packs', 'Packs']].forEach(([k, n]) => { const b = el('button', k === tab ? 'on' : '', n); b.onclick = () => { sfx('ok'); tab = k; setup(); }; tabs.appendChild(b); });
+    [['battle', 'Battle'], ['adventure', 'Adventure'], ['ranked', 'Ranked'], ['collection', 'Collection'], ['packs', 'Packs']].forEach(([k, n]) => { const b = el('button', k === tab ? 'on' : '', n); b.onclick = () => { sfx('ok'); tab = k; setup(); }; tabs.appendChild(b); });
     t.append(tabs, el('span', 'cb-sp'), el('span', 'cb-coin', '🪙 <b id="cbcoin">' + CBS.state().coins + '</b>'), (() => { const b = el('button', 'x', 'Back to game'); b.onclick = close; return b; })()); return t;
   }
   function setup() {
-    clearTimer(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; ME = 0; B = null;
+    clearTimer(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; PVE = null; ME = 0; B = null;
     window.CBFX && CBFX.detach(); root.innerHTML = ''; root.appendChild(topbar());
     const box = el('div', 'cb-setup'); root.appendChild(box);
     const n = CBS.notice(); if (n) box.appendChild(el('div', 'cb-note', n));
-    (tab === 'collection' ? collection : tab === 'packs' ? packs : tab === 'ranked' ? rankedTab : battleTab)(box);
+    (tab === 'collection' ? collection : tab === 'packs' ? packs : tab === 'ranked' ? rankedTab : tab === 'adventure' ? advTab : battleTab)(box);
   }
   function battleTab(box) {
     const sel = G && G.sel ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3), level = G && G.level || 'normal';
@@ -302,6 +308,43 @@
   }
 
 
+
+  // ---- adventure and daily gauntlet ------------------------------------------------------------------------------------
+  function enemyRow(team) { const w = el('div', 'cb-erow'); team.forEach(f => w.appendChild(el('img', '', '')) && (w.lastChild.src = sprite(f.id), w.lastChild.title = f.cls)); return w; }
+  function advTab(box) {
+    const sel = G && G.sel && G.sel.length === 3 ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3); G = Object.assign(G || {}, { sel });
+    const s = CBS.state(), P = CBPVE;
+    box.appendChild(el('div', '', 'Your team is the one chosen on the Battle tab (with your saved hands). Stages unlock in order; the first clear of each pays coins.'));
+    const daily = el('div', 'cb-daily');
+    const d = s.daily && s.daily.day === CBS.today() ? s.daily : null, left = d ? d.wins : 0;
+    daily.innerHTML = `<div class="dh"><b>DAILY GAUNTLET</b><span>${d && d.done ? 'Finished: +' + d.reward + ' 🪙' : left + ' / 5 wins'}</span></div><div class="dsub">5 battles, one run a day, the same enemies for everyone. Wins pay ${P.DAILY.slice(1).join(' / ')} 🪙 in total (a loss ends the run).</div>`;
+    const dr = el('div', 'cb-erow'); for (let i = 0; i < 5; i++) { const e = P.dailyTeam(CBS.today(), i), c = el('div', 'cb-dc' + (d && i < d.wins ? ' ok' : ''), `<small>${i + 1}</small>`); e.team.forEach(f => { const im = el('img'); im.src = sprite(f.id); c.appendChild(im); }); c.appendChild(el('small', '', e.lv.toUpperCase())); dr.appendChild(c); } daily.appendChild(dr);
+    const db = el('button', 'go', d ? (left ? 'Resume run (battle ' + (left + 1) + ')' : 'Start run') : 'Start run'); if (d && d.done) { db.disabled = true; db.textContent = 'Come back tomorrow'; }
+    db.onclick = async () => { db.disabled = true; sfx('ok'); const r = await CBS.dailyStart(); if (!r) { db.textContent = 'Could not start (sign in / update database)'; return; } if (r.done) return setup(); startDaily(sel, r.wins); }; daily.appendChild(db); box.appendChild(daily);
+    box.appendChild(el('h3', '', 'Adventure: the Office Tower'));
+    const list = el('div', 'cb-stages'); P.STAGES.forEach((st, k) => { const n = k + 1, cleared = s.adv >= n, open = s.adv >= n - 1, foe = P.stageTeam(n);
+      const row = el('div', 'cb-stg' + (cleared ? ' ok' : open ? '' : ' lock') + (st.boss ? ' boss' : ''), `<div class="sn">${cleared ? '★' : open ? n : '🔒'}</div><div class="si"><b>${st.name}</b><small>${st.lv.toUpperCase()} · first clear ${P.PAY[k]} 🪙</small></div>`);
+      row.appendChild(enemyRow(foe)); if (open) row.onclick = () => { sfx('ok'); startStage(sel, n); }; list.appendChild(row); }); box.appendChild(list);
+  }
+  function startStage(ids, n) { const st = CBPVE.STAGES[n - 1]; start(ids, st.lv, { kind: 'adv', stage: n, label: st.name, foe: CBPVE.stageTeam(n) }); }
+  function startDaily(ids, wins) { const e = CBPVE.dailyTeam(CBS.today(), wins); start(ids, e.lv, { kind: 'daily', i: wins, ids, label: 'Gauntlet ' + (wins + 1) + '/5', foe: e.team }); }
+  async function endPve() {
+    const w = B.winner, win = w === '0', P = PVE, ov = el('div', 'cb-ov'), draw = w === 'draw';
+    ov.innerHTML = `<h1 style="color:${draw ? '#ffd24a' : win ? '#6bff7a' : '#ff5a64'}">${draw ? 'DRAW' : win ? (P.kind === 'adv' && CBPVE.STAGES[P.stage - 1].boss ? 'BOSS DEFEATED!' : 'VICTORY!') : 'DEFEAT'}</h1><div>${P.label} · ${B.round} rounds</div><div id="cbrw" style="font-size:18px;color:#ffd24a;min-height:44px;text-align:center">…</div>`;
+    const bar = el('div', 'cb-bar2'); ov.appendChild(bar); root.appendChild(ov); sfx(win ? 'ok' : 'back');
+    const t = () => document.getElementById('cbrw'), btn = (txt, cls, f) => { const b = el('button', cls || '', txt); b.onclick = f; bar.appendChild(b); };
+    const sel = P.kind === 'daily' ? P.ids : mySel;
+    if (P.kind === 'adv') {
+      let res = null; if (win) res = await CBS.advClear(P.stage);
+      const d = t(); if (d) d.innerHTML = !win ? 'Try a different team or hands.' : !res.ok ? (res.error === 'too_fast' ? 'No reward: stages cleared too quickly.' : 'Could not record the clear (' + res.error + ').') : res.first ? `Stage cleared! +${res.gain} 🪙` : 'Cleared again (rewards are for the first clear).';
+      if (win && P.stage < 10) btn('Next stage', 'go', () => startStage(sel, P.stage + 1)); btn(win ? 'Replay' : 'Retry', win ? '' : 'go', () => startStage(sel, P.stage)); btn('Map', '', () => { tab = 'adventure'; setup(); });
+    } else {
+      const res = await CBS.dailyEnd2(win), d = t();
+      if (!res.ok) { d && (d.textContent = 'Could not record this battle (' + res.error + ').'); btn('Back', '', () => { tab = 'adventure'; setup(); }); return; }
+      if (res.done) { d && (d.innerHTML = res.wins >= 5 ? `GAUNTLET CLEARED! 5/5<br>+${res.reward} 🪙` : `Run over: ${res.wins} / 5 wins<br>+${res.reward} 🪙`); btn('Back', 'go', () => { tab = 'adventure'; setup(); }); }
+      else { d && (d.textContent = `${res.wins} / 5 wins. Next enemy is stronger.`); btn('Next battle', 'go', () => startDaily(sel, res.wins)); btn('Stop here', '', () => CBS.dailyEnd().then(() => { tab = 'adventure'; setup(); })); }
+    }
+  }
   // ---- ranked online --------------------------------------------------------------------------------------------------
   function clearTimer() { clearInterval(tmr_i); tmr_i = 0; tmr = 0; }
   let tmr_i = 0;
@@ -380,17 +423,18 @@
 
   // ---- battle ---------------------------------------------------------------------------------------------------------------------
   let B = null, view = null, queued = [], pending = null, busy = false, level = 'normal', skip = false, mySel = [];
-  function start(ids, lv) {
-    NET = null; ME = 0; clearTimer(); level = lv; mySel = ids; G = Object.assign(G || {}, { level: lv, sel: ids });
-    const mine = myTeam(ids), foeIds = randomIds((Date.now() * 7) >>> 0, 3, ids), foe = defaultTeam(foeIds);
+  function start(ids, lv, opt) {
+    NET = null; ME = 0; clearTimer(); level = lv; mySel = ids; PVE = opt || null; if (!opt) G = Object.assign(G || {}, { level: lv, sel: ids });
+    const mine = myTeam(ids), foeIds = randomIds((Date.now() * 7) >>> 0, 3, ids), foe = opt ? opt.foe : defaultTeam(foeIds);
     B = CB.create(mine, foe, (Date.now() ^ ids.reduce((a, b) => a * 31 + b, 7)) >>> 0);
+    if (PVE) { const lb = document.getElementById('cbr'); }
     queued = []; pending = null; busy = false; skip = false; view = null; build(); sync(); refresh();
     document.querySelectorAll('.cbu').forEach((u, k) => { const side = u.classList.contains('foe') ? 1 : 0; u.querySelector('.mv').animate([{ transform: `translateX(${side ? 120 : -120}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 520, delay: (k >> 1) * 120, easing: 'ease-out', fill: 'backwards' }); });
   }
   function build() {
     root.innerHTML = '';
     const top = el('div', 'cb-top'); top.innerHTML = '<h2>CARD BATTLE</h2><span id="cbr" style="opacity:.8"></span><span class="cb-sp"></span><span class="cb-en" id="cbe"></span>';
-    const sk = el('button', '', 'Skip'); sk.id = 'cbsk'; sk.onclick = () => { skip = true; window.CBFX && CBFX.mute(true); dim(false); }; const ex = el('button', 'x', 'Quit'); ex.onclick = () => { if (NET && !B.winner) { if (!confirm('Leave this ranked match? It counts as a loss.')) return; quitRanked(); return; } if (busy) { skip = true; window.CBFX && CBFX.mute(true); } clearTimer(); NET = null; ME = 0; setup(); };
+    const sk = el('button', '', 'Skip'); sk.id = 'cbsk'; sk.onclick = () => { skip = true; window.CBFX && CBFX.mute(true); dim(false); }; const ex = el('button', 'x', 'Quit'); ex.onclick = () => { if (NET && !B.winner) { if (!confirm('Leave this ranked match? It counts as a loss.')) return; quitRanked(); return; } if (PVE && PVE.kind === 'daily' && !B.winner) { if (!confirm('Leave the gauntlet? Your run ends with the rewards you have earned.')) return; skip = true; window.CBFX && CBFX.mute(true); CBS.dailyEnd().then(() => setup()); return; } if (busy) { skip = true; window.CBFX && CBFX.mute(true); } clearTimer(); NET = null; ME = 0; setup(); };
     top.append(sk, ex); root.appendChild(top);
     const field = el('div', 'cb-field'), body = el('div', 'cb-body'); const mid = el('div', 'cb-mid'); mid.innerHTML = '<div class="cb-log" id="cbl">Pick your cards, then press FIGHT.</div>'; mid.id = 'cbm';
     const stage = el('div', 'cb-stage'); stage.id = 'cbst'; arenaEls(stage);
@@ -427,7 +471,7 @@
   function sync() { view = B.teams.map(t => t.fighters.map(f => ({ hp: f.hp, alive: f.alive }))); }
   function refresh(opt) {
     opt = opt || {};
-    document.getElementById('cbr').textContent = (NET ? 'RANKED vs ' + NET.m.oppName + '  ·  ' : '') + 'Round ' + B.round + (B.round >= B.rules.fatigueFrom ? '  ·  OVERTIME' : '') + (NET && tmr > 0 && !busy && !B.winner ? '  ·  ⏱ ' + tmr : '');
+    document.getElementById('cbr').textContent = (NET ? 'RANKED vs ' + NET.m.oppName + '  ·  ' : PVE ? PVE.label + '  ·  ' : '') + 'Round ' + B.round + (B.round >= B.rules.fatigueFrom ? '  ·  OVERTIME' : '') + (NET && tmr > 0 && !busy && !B.winner ? '  ·  ⏱ ' + tmr : '');
     const energyLeft = B.winner ? 0 : B.teams[ME].energy - spentNow();
     document.getElementById('cbe').innerHTML = Array.from({ length: Math.max(B.teams[ME].energy, 3) }, (_, i) => `<i class="${i < energyLeft ? '' : 'off'}"></i>`).join('');
     [0, 1].forEach(s => B.teams[s].fighters.forEach(f => {
@@ -596,6 +640,7 @@
   function mark(s, i) { document.querySelectorAll('.cb-f.act').forEach(x => x.classList.remove('act')); const d = document.getElementById('cbf' + s + '_' + i); if (d) d.classList.add('act'); setTimeout(() => d && d.classList.remove('act'), 700); }
   async function end() {
     if (NET) return endRanked();
+    if (PVE) return endPve();
     const w = B.winner, ov = el('div', 'cb-ov'), me = w === String(ME), dr = w === 'draw';
     ov.innerHTML = `<h1 style="color:${dr ? '#ffd24a' : me ? '#6bff7a' : '#ff5a64'}">${dr ? 'DRAW' : me ? 'VICTORY!' : 'DEFEAT'}</h1><div>${B.round} rounds${B.timeout ? ' · decided on remaining HP' : ''}</div><div id="cbrw" style="font-size:18px;color:#ffd24a;min-height:24px">…</div>`;
     const a = el('button', 'go', 'Rematch'), b = el('button', '', 'New team'), c = el('button', 'x', 'Back to game');

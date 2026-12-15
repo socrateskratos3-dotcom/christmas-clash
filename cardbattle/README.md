@@ -25,3 +25,8 @@ Next: collections and card packs (phase 4), then online ranked.
 - `net.js`: matchmaking (`cb_find` in Supabase, rating-based window that widens while waiting) then a direct PeerJS link. Both players run the same engine from a shared seed and swap only their picks each round; a state hash is compared after every round and a mismatch cancels the match.
 - Never call `CB.autoPick`/`CB.legal`-style helpers with the default RNG on one client only: `autoPick` uses the battle RNG unless you pass `Math.random`, which desyncs the two games.
 - Results: each player reports (with the team they played); the server checks card ownership, applies Elo (K=32) and coins once both reports agree, or after 3 minutes for a loss/forfeit report. SQL is in `site/supabase/cards.sql`.
+
+## Adventure and daily gauntlet (phase 6)
+- `pve.js`: 10 Office Tower stages (fixed seeded enemy teams, bosses at 5 and 10 with extra HP and Legendary cards) and the daily gauntlet (5 battles, seeded by the UTC date, same enemies for everyone).
+- First clear of each stage pays coins (40/40/50/60/150/70/80/90/100/300). Gauntlet pays 20/50/90/140/220 for 1-5 wins, one run per UTC day (resets 08:00 Manila time); a loss or quitting ends the run.
+- Progress is saved on the server (`cb_adv_clear`, `cb_daily_*` in `site/supabase/cards.sql`, with 20 s guards and unlock-order checks) or on the device when signed out.
