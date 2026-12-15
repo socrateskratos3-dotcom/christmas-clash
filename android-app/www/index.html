@@ -1845,13 +1845,32 @@ requestAnimationFrame(loop);
 .cb-pack .pk{text-align:center;color:#fff;text-shadow:0 2px 8px #000}.cb-pack b{font:900 64px system-ui;display:block;line-height:1}.cb-pack small{letter-spacing:4px;font-weight:800}
 @keyframes cbpk{to{transform:translateY(-8px) rotate(2deg)}}
 .cb-bal{font-size:15px}
-.cb-reveal{justify-content:center}.cb-rv{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cb-rv{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .cb-flip{position:relative;width:clamp(84px,17vw,150px);aspect-ratio:.7;perspective:700px;cursor:pointer}
 .cb-flip>.cb-card{position:absolute;inset:0;width:100%;backface-visibility:hidden;transition:transform .55s}
 .cb-flip .front{transform:rotateY(180deg)}.cb-flip.on .front{transform:rotateY(0)}.cb-flip.on .backc{transform:rotateY(-180deg)}
 .cb-flip .backc{background:linear-gradient(145deg,#2a1450,#5a2fc8);display:flex;align-items:center;justify-content:center;border-color:#7a5cff}.backc .bk{font-size:44px;color:#9fe8ff}
 .cb-flip.glow{animation:cbgl 1.2s ease-out}@keyframes cbgl{0%{filter:drop-shadow(0 0 0 var(--g))}30%{filter:drop-shadow(0 0 28px var(--g))}100%{filter:drop-shadow(0 0 10px var(--g))}}
-.cb-reveal.flash{animation:cbfs .7s}@keyframes cbfs{0%{background:#fff}100%{background:#05020ccc}}
+
+.cb-reveal{overflow:hidden;background:radial-gradient(ellipse at center,#1a0c3a,#030108 75%)!important;transition:background 1s,filter .3s}.cb-reveal.dim{background:#000!important}.cb-reveal.dim .cb-flip:not(.tense){opacity:.25;transition:opacity .6s}
+.cb-rays{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg,var(--g,#fff) 0 4deg,transparent 4deg 16deg);-webkit-mask:radial-gradient(circle,#000,transparent 55%);mask:radial-gradient(circle,#000,transparent 55%);transition:opacity .8s}.cb-rays.on{opacity:.4;animation:cbspin 14s linear infinite}@keyframes cbspin{to{transform:rotate(360deg)}}
+.cb-flashfx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.cb-flashfx.go{animation:cbfl .8s ease-out}.cb-flashfx.gold{background:#ffd24a}@keyframes cbfl{0%{opacity:.95}100%{opacity:0}}
+.cb-pk2{position:relative;width:170px;height:230px;opacity:0;transform:scale(.4) translateY(120px);--g:#fff;--sh:2px;--gl:10px}.cb-pk2.in{opacity:1;transform:none;transition:all .5s cubic-bezier(.2,1.4,.4,1)}
+.cb-pk2 .half{position:absolute;top:0;width:50%;height:100%;background:linear-gradient(145deg,#5a2fc8,#e04aa0 55%,#ffd24a);border:3px solid #fff9;box-shadow:0 0 var(--gl) var(--g),inset 0 0 30px #fff3;display:flex;align-items:center;justify-content:center;color:#fff;transition:transform .7s cubic-bezier(.5,0,.9,.4),opacity .7s}
+.cb-pk2 .l{left:0;border-radius:14px 0 0 14px;border-right:0;justify-content:flex-end}.cb-pk2 .r{right:0;border-radius:0 14px 14px 0;border-left:0;justify-content:flex-start}.cb-pk2 .pkn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 2px 8px #000;z-index:2;transition:opacity .2s}.cb-pk2 .pkn b{font:900 64px system-ui;line-height:1}.cb-pk2 .pkn small{letter-spacing:4px;font-weight:800}.cb-pk2.burst .pkn{opacity:0}
+.cb-pk2 .seam{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 18px 6px var(--g);opacity:0;transition:opacity .3s}
+.cb-pk2.shake{animation:cbshk .42s linear}.cb-pk2.shake .seam{opacity:.7}@keyframes cbshk{0%,100%{transform:translate(0,0) rotate(0)}15%{transform:translate(calc(var(--sh)*-1),var(--sh)) rotate(-1.5deg)}35%{transform:translate(var(--sh),calc(var(--sh)*-.5)) rotate(1.5deg)}55%{transform:translate(calc(var(--sh)*-.8),0) rotate(-1deg)}75%{transform:translate(var(--sh),var(--sh)) rotate(1deg)}}
+.cb-pk2.burst .seam{opacity:1;width:14px;margin-left:-7px}.cb-pk2.burst .l{transform:translateX(-160px) rotate(-18deg);opacity:0}.cb-pk2.burst .r{transform:translateX(160px) rotate(18deg);opacity:0}
+.cb-hint{position:absolute;bottom:16px;width:100%;text-align:center;font-size:12px;opacity:.7;pointer-events:none}
+.cb-reveal .cb-rv{position:relative;z-index:2;margin-top:6vh;width:min(96vw,920px)}.cb-reveal .cb-bar2{position:relative;z-index:2;margin-top:14px}
+.cb-flip.drop{animation:cbdrop .55s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:var(--d)}@keyframes cbdrop{0%{opacity:0;transform:translateY(-70vh) rotate(-14deg) scale(1.4)}}
+.cb-flip .backc{box-shadow:0 0 14px -2px var(--hint),inset 0 0 18px -6px var(--hint)}
+.cb-flip.tense{animation:cbtense .12s linear infinite;z-index:5;transform:scale(1.18)}@keyframes cbtense{0%,100%{translate:0 0}25%{translate:-3px 2px}50%{translate:3px -2px}75%{translate:-2px -3px}}
+.cb-flip.tense .backc{box-shadow:0 0 40px 8px var(--g)}.cb-flip.wait{pointer-events:none}
+.cb-flip.pop1{animation:cbp 1s}.cb-flip.pop2{animation:cbp 1.2s;z-index:3}.cb-flip.pop3{animation:cbp3 1.8s;z-index:4}
+@keyframes cbp{0%{transform:scale(1)}30%{transform:scale(1.22)}100%{transform:scale(1)}}@keyframes cbp3{0%{transform:scale(1.2)}25%{transform:scale(1.45)}100%{transform:scale(1.08)}}
+.cb-reveal.shock{animation:cbsk .8s}@keyframes cbsk{0%,100%{transform:none}10%{transform:translate(-8px,6px)}25%{transform:translate(9px,-7px)}40%{transform:translate(-6px,-5px)}60%{transform:translate(5px,6px)}80%{transform:translate(-3px,2px)}}
+.cb-legend{position:absolute;top:13%;left:0;right:0;text-align:center;font:900 clamp(34px,9vw,84px) system-ui;letter-spacing:6px;color:#ffd24a;text-shadow:0 0 30px #ffb300,0 4px 0 #7a4a00;animation:cbleg 2.2s ease-out forwards;pointer-events:none;z-index:6}@keyframes cbleg{0%{opacity:0;transform:scale(2.4)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
 /* setup */
 .cb-setup{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;width:min(100%,760px)}
@@ -1951,12 +1970,50 @@ requestAnimationFrame(loop);
     box.append(pk, el('div', 'cb-bal', `You have <b>${s.coins}</b> 🪙 · packs opened: ${s.packs}`), btn, info);
     btn.onclick = async () => { btn.disabled = true; const r = await CBS.openPack(); if (!r.ok) { box.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
   }
+  // ---- pack opening ceremony -----------------------------------------------------------------------------------------
+  let AC = null;
+  function tone(f0, f1, d, type, vol, when) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + Math.min(0.05, d / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} }
+  const thud = (v) => { tone(120, 40, 0.25, 'sine', v || 0.3); tone(60, 30, 0.3, 'triangle', (v || 0.3) * 0.7); };
+  const chime = (base, n) => { for (let i = 0; i < n; i++) tone(base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), 0.5, 'triangle', 0.1, i * 0.07); };
+  const RANK = { Common: 0, Rare: 1, Epic: 2, Legendary: 3 };
   function reveal(r) {
-    const m = modal(''); m.classList.add('cb-reveal'); m.appendChild(el('h3', '', 'Pack opened!')); const row = el('div', 'cb-rv'); m.appendChild(row); let flipped = 0;
-    const done = el('button', 'go', 'Collect'); done.style.visibility = 'hidden'; done.onclick = () => { m.remove(); setup(); }; m.appendChild(done);
-    r.cards.forEach((id, k) => { const c = BY[id], wrap = el('div', 'cb-flip'), face = cardEl(c, undefined, ''); face.classList.add('front'); const back = el('div', 'cb-card backc', '<div class="bk">❄</div>'); wrap.append(back, face); if (r.isNew[k]) face.appendChild(el('div', 'qn', 'NEW'));
-      const flip = () => { if (wrap.classList.contains('on')) return; wrap.classList.add('on'); wrap.style.setProperty('--g', RARCOL[c.rarity]); if (c.rarity !== 'Common') wrap.classList.add('glow'); if (c.rarity === 'Legendary') m.classList.add('flash'); sfx('ok'); if (++flipped === r.cards.length) done.style.visibility = 'visible'; };
-      wrap.onclick = flip; row.appendChild(wrap); setTimeout(flip, 700 + k * 650); });
+    const order = r.cards.map((id, k) => ({ id, isNew: r.isNew[k] })).sort((x, y) => RANK[BY[x.id].rarity] - RANK[BY[y.id].rarity]);
+    const best = order[order.length - 1], bestR = BY[best.id].rarity, hint = RARCOL[bestR];
+    const m = modal(''); m.classList.add('cb-reveal'); let skip = false, alive = true; const live = () => alive && m.isConnected;
+    m.innerHTML = '<div class="cb-rays"></div><div class="cb-flashfx"></div><div class="cb-pk2"><div class="half l"></div><div class="half r"></div><div class="pkn"><b>5</b><small>CARDS</small></div><div class="seam"></div></div><div class="cb-hint">Tap to skip</div>';
+    const pk = m.querySelector('.cb-pk2'), flash = m.querySelector('.cb-flashfx'), rays = m.querySelector('.cb-rays'), hintEl = m.querySelector('.cb-hint');
+    pk.style.setProperty('--g', hint); m.onclick = () => { skip = true; };
+    const sleep = async ms => { const t0 = Date.now(); while (live() && !skip && Date.now() - t0 < ms) await wait(30); };
+    (async () => {
+      // 1. the pack charges up: shake harder, glow toward the best card's rarity colour
+      pk.classList.add('in'); tone(90, 90, 0.6, 'sine', 0.12); await sleep(500);
+      for (let i = 0; i < 5 && live() && !skip; i++) { pk.style.setProperty('--sh', (2 + i * 2.2) + 'px'); pk.style.setProperty('--gl', (10 + i * 22) + 'px'); pk.classList.remove('shake'); void pk.offsetWidth; pk.classList.add('shake'); tone(110 + i * 55, 150 + i * 80, 0.42, 'sawtooth', 0.05 + i * 0.012); thud(0.12 + i * 0.05); await sleep(480 - i * 40); }
+      if (!live()) return;
+      // 2. rip open
+      hintEl.style.visibility = 'hidden'; pk.classList.add('burst'); flash.classList.add('go'); rays.style.setProperty('--g', hint); rays.classList.add('on'); thud(0.5); tone(300, 1800, 0.5, 'sawtooth', 0.08); chime(520, 6); await sleep(900); if (!live()) return;
+      pk.remove(); m.onclick = null;
+      // 3. cards land face down in a row; their back edges glow the colour of what's inside
+      const row = el('div', 'cb-rv'), done = el('button', 'go', 'Collect'), all = el('button', '', 'Reveal all'); done.style.visibility = 'hidden';
+      const ctl = el('div', 'cb-bar2'); ctl.append(all, done); m.append(row, ctl); m.appendChild(el('div', 'cb-hint', 'Tap each card to reveal it — the best one is last'));
+      let flipped = 0, busy = false; const wraps = [];
+      done.onclick = () => { alive = false; m.remove(); setup(); };
+      function finish() { done.style.visibility = 'visible'; all.style.visibility = 'hidden'; m.querySelector('.cb-hint:last-child') && (m.querySelector('.cb-hint:last-child').style.visibility = 'hidden'); if (RANK[bestR] >= 2) chime(660, 6); }
+      async function flip(i, fast) {
+        const w = wraps[i], c = BY[order[i].id], rk = RANK[c.rarity]; if (w.classList.contains('on')) return; w.classList.add('wait');
+        w.style.setProperty('--g', RARCOL[c.rarity]);
+        if (!fast && rk >= 1) { // suspense hold: shake and glow, longer the rarer the card
+          const hold = [0, 700, 1100, 2100][rk]; w.classList.add('tense'); if (rk === 3) { m.classList.add('dim'); rays.classList.add('on'); rays.style.setProperty('--g', RARCOL.Legendary); }
+          for (let t = 0; t < hold && live(); t += 220) { thud(0.15 + t / hold * 0.3); tone(140 + t * 0.4, 200 + t * 0.6, 0.3, 'sawtooth', 0.04 + t / hold * 0.05); await wait(220); }
+          w.classList.remove('tense');
+        }
+        if (!live()) return; w.classList.remove('wait'); w.classList.add('on'); if (c.rarity !== 'Common') w.classList.add('glow', 'pop' + rk);
+        if (rk === 0) tone(500, 700, 0.15, 'triangle', 0.08); else if (rk === 1) { chime(600, 3); } else if (rk === 2) { chime(520, 5); thud(0.35); } else { thud(0.6); chime(440, 8); tone(200, 2000, 0.9, 'sawtooth', 0.06); flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go', 'gold'); m.classList.add('shock'); setTimeout(() => m.classList.remove('shock'), 900); const t = el('div', 'cb-legend', 'LEGENDARY!'); m.appendChild(t); setTimeout(() => t.remove(), 2200); }
+        if (rk === 3) setTimeout(() => m.classList.remove('dim'), 1800);
+        if (++flipped === order.length) finish();
+      }
+      order.forEach((o, i) => { const c = BY[o.id], wrap = el('div', 'cb-flip drop'), face = cardEl(c, undefined, ''); face.classList.add('front'); const back = el('div', 'cb-card backc', '<div class="bk">❄</div>'); wrap.append(back, face); if (o.isNew) face.appendChild(el('div', 'qn', 'NEW')); wrap.style.setProperty('--d', i * 0.12 + 's'); wrap.style.setProperty('--hint', RARCOL[c.rarity]); wrap.onclick = async () => { if (busy) return; busy = true; await flip(i); busy = false; }; row.appendChild(wrap); wraps.push(wrap); tone(300 + i * 40, 200, 0.12, 'triangle', 0.07, i * 0.12); });
+      all.onclick = async () => { if (busy) return; busy = true; for (let i = 0; i < order.length; i++) { await flip(i, i < order.length - 1); await wait(i < order.length - 1 ? 140 : 0); } busy = false; };
+    })();
   }
 
   // ---- battle ---------------------------------------------------------------------------------------------------------------------
