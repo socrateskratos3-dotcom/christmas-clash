@@ -50,3 +50,16 @@ These numbers were not on the cards. See the `note` field in `cards.json`.
 - "Turn" became "round" on every card; 22 cards have different text than the printed art (see `sheetText` in `cards.json`).
 - One rarity per card: 30 Common, 40 Rare, 25 Epic, 5 Legendary (the five strongest Ultimates).
 - 25 cards per class.
+
+## Engine decisions (phase 1)
+- **Durations**: the round an effect is applied counts as round 1. "Next round" effects (Jam, Silence, No-heal, Taunt, Mark, Stun, Force target, Disable, Overtime) also cover the round after, so they still bite a fighter that already acted.
+- **Stun** skips the fighter's next action, even if that action is in a later round. **Jam** adds 1 to the fighter's first card of the next round.
+- **Accuracy** (Spreadsheet Confusion): that percentage becomes a chance the fighter's damage cards miss.
+- **Micromanagement**: the second pick is one of your own fighters; the target's attacks must hit that fighter.
+- **Corporate Merger**: moves 20 Shield from the first pick to the second.
+- **Team Leader**: the ally plays one cost-1 (or cheaper) card from the hand right away, for free, at a random enemy.
+- **Strategic Planning**: the player picks one of 3 on the screen; the CPU takes the first.
+- **Intern**: hits a random enemy for 10 at the end of each round. Only attacks that hit all enemies can damage it.
+- **Both teams defeated at once** is a draw. After 30 rounds the team with more HP left wins.
+- **Hype** only comes from cards (a passive gain per action exists as a setting, off).
+- **HP scale** is 1.0: a greedy player vs a greedy player finishes in a median of 7 rounds. Random players take much longer, so phase 2 re-measures with the real CPU.
