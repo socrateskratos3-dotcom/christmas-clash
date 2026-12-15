@@ -187,6 +187,47 @@
 .cb-seg{display:flex;gap:6px}.cb-seg button.on{border-color:#ffd24a;color:#ffd24a}
 @media (orientation:landscape) and (max-height:520px){.cb-body{flex-direction:row}.cb-field{flex:0 0 57%;min-width:0}.cb-hand{flex:1 1 auto;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;border-top:0;border-left:1px solid #ffffff18}.cb-card{width:calc((100% - 16px)/3)}.cb-card:hover{transform:none}.cb-f{width:31%}}
 @media (max-height:520px){.cb-top{padding:3px 8px}.cb-row{padding:3px 8px}.cb-card{width:clamp(80px,12vw,118px)}.cb-card .ct{font-size:8.5px}.cb-hand{padding:5px 8px 6px}.cb-f .pic{height:clamp(40px,14vh,76px)}.cb-f .nm{display:none}.cb-bar2{padding:2px 8px}#cbx button{padding:5px 12px}}
+/* ---- battle HUD v2: play queue, crystals, game-style hand ---- */
+.cb-q{display:flex;align-items:center;gap:10px;padding:6px 10px 8px;flex:0 0 auto;position:relative;z-index:200;background:linear-gradient(#1b0e3dee,#0c0620ee)}
+.cb-q::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#4af2ff,#ff7ad9,#ffd24a,transparent);opacity:.8}
+.cb-q .qe{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto;padding:4px 8px;border:1.5px solid #4af2ff55;border-radius:10px;background:#04102a99}
+.cb-q .qe b{font:900 9px system-ui;letter-spacing:2px;color:#4af2ff}
+.cb-q .cb-en{gap:3px}.cb-q .cb-en i{width:14px;height:19px;border-radius:0;border:0;clip-path:polygon(50% 0,100% 36%,80% 100%,20% 100%,0 36%);background:linear-gradient(135deg,#d6fdff,#1ec8ea 60%,#0b7aa8);box-shadow:none;filter:drop-shadow(0 0 4px #4af2ff);transition:all .2s}
+.cb-q .cb-en i.off{background:#2a2250;filter:none;opacity:.7;transform:scale(.8)}
+.cb-q .lbl{position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%);font:900 9px system-ui;letter-spacing:3px;color:#ffffff66;pointer-events:none;display:none}
+.cb-qs{display:flex;gap:8px;flex:1 1 auto;min-width:0;justify-content:center;align-items:center}
+.qc,.qempty{position:relative;flex:0 0 auto;width:clamp(62px,min(9.5vw,13vh),96px);height:clamp(74px,min(11.5vw,16vh),112px);border-radius:10px}
+.qempty{border:2px dashed #ffffff2e;background:repeating-linear-gradient(45deg,#ffffff06 0 6px,#ffffff0d 6px 12px);display:flex;align-items:center;justify-content:center;color:#ffffff40;font:900 22px system-ui}
+.qc{border:2.5px solid var(--rar);background:linear-gradient(#2b1658,#0e0820);overflow:hidden;cursor:pointer;box-shadow:0 0 12px var(--rar),0 6px 14px #0008;transition:transform .15s}
+.qc:hover{transform:translateY(-3px)}
+.qc .qa{height:50%;background:#fff;overflow:hidden}.qc .qa img{width:100%;height:100%;object-fit:cover}
+.qc .qk{position:absolute;top:2px;left:2px;min-width:20px;height:20px;border-radius:10px;background:linear-gradient(#8bff98,#2bb34a);color:#031;font:900 12px/20px system-ui;text-align:center;box-shadow:0 0 8px #6bff7a}
+.qc .qcost{position:absolute;top:2px;right:2px;width:19px;height:19px;border-radius:50%;background:#150a2e;border:2px solid #4af2ff;color:#4af2ff;font:900 11px/15px system-ui;text-align:center}
+.qc .qnm{font:800 9.5px/1.05 system-ui;padding:3px 3px 0;text-align:center;color:#fff;height:22%;overflow:hidden}
+.qc .qtg{position:absolute;left:0;right:0;bottom:0;height:25%;display:flex;align-items:center;justify-content:center;gap:3px;background:#000b;font:900 8.5px system-ui;color:#ffd24a;letter-spacing:.5px}
+.qc .qtg img{height:92%;width:auto;filter:drop-shadow(0 0 3px #000)}
+.qc.pend{border-color:#ffd24a;animation:cbpulse .7s infinite}.qc.pend .qtg{color:#fff;background:#ffd24acc;color:#241400}
+.qc.played{cursor:default}.qc.played:hover{transform:none}.qc.played.done{opacity:.45;filter:grayscale(.7)}
+.qc.on{transform:scale(1.14)!important;box-shadow:0 0 26px #fff,0 0 12px var(--rar);z-index:3;border-color:#fff}
+@keyframes cbpulse{50%{box-shadow:0 0 24px #ffd24a,0 0 6px #ffd24a}}
+.cb-hand{background:linear-gradient(#0a051c00,#00000066);border-top:2px solid #7a5cff44;position:relative}
+.cb-card{box-shadow:0 0 8px var(--rar),0 4px 10px #0007;transition:transform .15s,box-shadow .15s}
+.cb-card:hover{transform:translateY(-9px) scale(1.05);box-shadow:0 10px 22px #000a,0 0 18px var(--rar);z-index:3}
+.cb-card.na:hover{transform:none;box-shadow:0 0 8px var(--rar)}
+.cb-card.rh::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#ffffff55 50%,transparent 62%);transform:translateX(-130%);animation:cbshine 3.4s infinite;pointer-events:none}
+@keyframes cbshine{55%,100%{transform:translateX(130%)}}
+.cb-card.deal{animation:cbdeal .4s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes cbdeal{from{opacity:0;transform:translateY(70px) rotate(9deg) scale(.6)}to{opacity:1;transform:none}}
+#cbx #cbg{min-width:150px;padding:11px 34px;font:900 20px system-ui;letter-spacing:3px;border:2px solid #ffb3b8;border-radius:8px 20px;background:linear-gradient(#ff6a72,#c4162f);color:#fff;text-shadow:0 2px 0 #0006;box-shadow:0 4px 0 #6d0b1a,0 0 14px #ff5a6455}
+#cbx #cbg:active{transform:translateY(3px);box-shadow:0 1px 0 #6d0b1a}
+#cbx #cbg.rdy{animation:cbgo 1s infinite}
+#cbx #cbg:not(.rdy){background:linear-gradient(#4a4670,#2b2850);border-color:#8a86b8;box-shadow:0 4px 0 #14122c;font-size:15px;letter-spacing:1px}
+@keyframes cbgo{50%{box-shadow:0 4px 0 #6d0b1a,0 0 30px #ff5a64}}
+.cb-prompt{animation:cbpulse2 .9s infinite;box-shadow:0 0 14px #ffd24a}
+@keyframes cbpulse2{50%{transform:scale(1.06)}}
+@media (max-height:520px){.cb-q{padding:3px 8px 5px;gap:6px}.qc,.qempty{width:54px;height:64px}.qc .qnm{font-size:8px}.cb-q .qe{padding:2px 5px}.cb-q .cb-en i{width:11px;height:15px}#cbx #cbg{padding:7px 22px;font-size:16px;min-width:110px}}
+@media (max-width:520px) and (orientation:portrait){.qc,.qempty{width:clamp(56px,19vw,80px);height:clamp(68px,23vw,96px)}.cb-q{gap:6px;padding:5px 6px 7px}.cb-qs{gap:5px}}
+
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -206,7 +247,7 @@
 
   // ---- card element ---------------------------------------------------------------------------------------------
   function cardEl(card, owner, extraCls) {
-    const e = el('div', 'cb-card ' + (extraCls || '')); e.style.setProperty('--rar', RAR[card.rarity]); e.style.setProperty('--cls', CLS[card.cls]);
+    const e = el('div', 'cb-card ' + (card.rarity === 'Common' || card.rarity === 'Rare' ? '' : 'rh ') + (extraCls || '')); e.style.setProperty('--rar', RAR[card.rarity]); e.style.setProperty('--cls', CLS[card.cls]);
     const n = String(card.id).padStart(3, '0');
     e.innerHTML = `<div class="art"><img src="cards/${n}.webp" alt="" onerror="this.style.display='none'"></div><div class="cs">${card.cost}</div><div class="cl"></div><div class="cn">${card.name}</div><div class="ct">${card.text}</div><div class="ck">${card.cls.toUpperCase()} · ${card.cat.toUpperCase()}</div>`;
     if (owner !== undefined) { const o = el('div', 'own'); o.innerHTML = `<img src="${sprite(owner)}" alt="">`; e.appendChild(o); }
@@ -425,7 +466,7 @@
   function oppLeft() { if (!NET || NET.over) return; NET.over = true; NET.forfeitWin = true; B.winner = String(ME); end(); }
   async function netFight() {
     if (!NET || busy || B.winner) return; pending = null; busy = true; skip = false; clearTimer(); window.CBFX && CBFX.mute(false);
-    const mine = queued, r = B.round; queued = [];
+    const mine = queued, r = B.round; lastPlayed = mine.map(p => ({ p, i: qinfo(p) })); queued = [];
     try { CB.checkPicks(B, ME, mine); } catch (e) { busy = false; queued = mine; flash(e.message); startTimer(); return refresh(); }
     NET.m.send({ t: 'p', r, picks: cleanPicks(mine) }); refresh({ live: true }); flash('Waiting for your opponent…');
     const t0 = Date.now();
@@ -461,6 +502,7 @@
   }
 
   // ---- battle ---------------------------------------------------------------------------------------------------------------------
+  let lastPlayed = [], fly = null, dealt = null;
   let B = null, view = null, queued = [], pending = null, busy = false, level = 'normal', skip = false, mySel = [];
   function start(ids, lv, opt) {
     NET = null; ME = 0; clearTimer(); level = lv; mySel = ids; PVE = opt || null; if (!opt) G = Object.assign(G || {}, { level: lv, sel: ids });
@@ -472,7 +514,8 @@
   }
   function build() {
     root.innerHTML = '';
-    const top = el('div', 'cb-top'); top.innerHTML = '<h2>CARD BATTLE</h2><span id="cbr" style="opacity:.8"></span><span class="cb-sp"></span><span class="cb-en" id="cbe"></span>';
+    const top = el('div', 'cb-top'); top.innerHTML = '<h2>CARD BATTLE</h2><span id="cbr" style="opacity:.8"></span><span class="cb-sp"></span>';
+    dealt = null; lastPlayed = []; fly = null;
     const sk = el('button', '', 'Skip'); sk.id = 'cbsk'; sk.onclick = () => { skip = true; window.CBFX && CBFX.mute(true); dim(false); }; const ex = el('button', 'x', 'Quit'); ex.onclick = () => { if (NET && !B.winner) { if (!confirm('Leave this ranked match? It counts as a loss.')) return; quitRanked(); return; } if (PVE && PVE.kind === 'daily' && !B.winner) { if (!confirm('Leave the gauntlet? Your run ends with the rewards you have earned.')) return; skip = true; window.CBFX && CBFX.mute(true); CBS.dailyEnd().then(() => setup()); return; } if (busy) { skip = true; window.CBFX && CBFX.mute(true); } clearTimer(); NET = null; ME = 0; setup(); };
     top.append(sk, ex); root.appendChild(top);
     const field = el('div', 'cb-field'), body = el('div', 'cb-body'); const mid = el('div', 'cb-mid'); mid.innerHTML = '<div class="cb-log" id="cbl">Pick your cards, then press FIGHT.</div>'; mid.id = 'cbm';
@@ -482,7 +525,8 @@
     const clr = el('button', '', 'Clear'); clr.id = 'cbc'; clr.onclick = () => { if (busy) return; queued = []; pending = null; refresh(); };
     const go = el('button', 'go', 'FIGHT!'); go.id = 'cbg'; go.onclick = fight; bar.append(clr, go);
     const hand = el('div', 'cb-hand'); hand.id = 'cbh';
-    field.append(stage, bar); body.append(field, hand); root.appendChild(body);
+    const qd = el('div', 'cb-q'); qd.innerHTML = '<div class="qe"><b>ENERGY</b><span class="cb-en" id="cbe"></span></div><div class="cb-qs" id="cbqs"></div>';
+    field.append(qd, stage, bar); body.append(field, hand); root.appendChild(body);
   }
 
   function arenaEls(st) {
@@ -507,6 +551,28 @@
     d.innerHTML = `<div class="plate"><div class="cl" style="color:${CLS[f.cls]}">${f.cls.toUpperCase()}</div><div class="cb-chips"></div><div class="cb-bar"><i class="lag"></i><i class="hp"></i><i class="sh"></i></div><div class="cb-hp"></div><div class="cb-hy"><i></i></div><span class="qm"></span></div><div class="arrow">▼</div><div class="mv"><div class="shadow"></div><div class="ko"><div class="bob" style="animation-delay:${-(i * 0.6 + side * 0.9)}s"><img class="spr" src="${sprite(f.id, mineU ? undefined : !!(NET && NET.oppSv && NET.oppSv[f.id]))}" alt=""></div></div></div>`;
     d.onclick = () => pickTarget(side, i); return d;
   }
+  const spr = (side, i) => { const id = B.teams[side].fighters[i].id; return sprite(id, side === ME ? undefined : !!(NET && NET.oppSv && NET.oppSv[id])); };
+  function qinfo(p) { try { const l = CB.legal(B, ME).find(x => x.uid === p.uid); return l ? { card: BY[l.card], owner: l.owner, cost: l.cost } : null; } catch (e) { return null; } }
+  function renderQ() {
+    const qs = document.getElementById('cbqs'); if (!qs) return; qs.innerHTML = '';
+    if (!busy) lastPlayed = [];
+    const items = (busy ? lastPlayed : queued.map(p => ({ p, i: qinfo(p) }))).filter(x => x.i);
+    if (pending && !busy) { const i = qinfo(pending.p); if (i) items.push({ p: pending.p, i, pend: true }); }
+    const mk = (x, k) => {
+      const c = x.i.card, p = x.p, d = el('div', 'qc' + (x.pend ? ' pend' : busy ? ' played' : '')); d.dataset.uid = p.uid; d.dataset.card = c.id; d.style.setProperty('--rar', RAR[c.rarity]);
+      let tg = `<img src="${sprite(B.teams[ME].fighters[x.i.owner].id)}" alt="">`;
+      if (p.tgt != null) tg += `<span>›</span><img src="${spr(c.tgt === 'E' ? 1 - ME : ME, p.tgt)}" alt="">`;
+      else if (x.pend) tg += '<span>› ?</span>';
+      else tg += `<span>${c.tgt === 'S' ? 'SELF' : (c.tgt || '').startsWith('E') ? 'ALL FOES' : 'ALLIES'}</span>`;
+      if (p.extra != null) tg += `<span>+</span><img src="${spr(ME, p.extra)}" alt="">`;
+      d.innerHTML = `<div class="qa"><img src="cards/${String(c.id).padStart(3, '0')}.webp" alt="" onerror="this.style.display='none'"></div><div class="qk">${k + 1}</div><div class="qcost">${x.i.cost}</div><div class="qnm">${c.name}</div><div class="qtg">${tg}</div>`;
+      if (!busy) d.onclick = () => { if (x.pend) { pending = null; } else { const qi = queued.findIndex(q => q.uid === p.uid); if (qi >= 0) queued.splice(qi, 1); } sfx('back'); refresh(); };
+      return d;
+    };
+    items.forEach((x, k) => qs.appendChild(mk(x, k)));
+    for (let k = items.length; k < Math.max(3, items.length); k++) qs.appendChild(el('div', 'qempty', String(k + 1)));
+    if (fly) { const c = qs.querySelector('.qc[data-uid="' + fly.uid + '"]'); if (c && c.animate && !skip && fly.r) { const r = c.getBoundingClientRect(), dx = fly.r.left + fly.r.width / 2 - (r.left + r.width / 2), dy = fly.r.top + fly.r.height / 2 - (r.top + r.height / 2); c.animate([{ transform: `translate(${dx}px,${dy}px) scale(${Math.min(1.8, fly.r.width / r.width)}) rotate(-6deg)`, opacity: .85 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.9,.3,1.12)' }); } fly = null; }
+  }
   function sync() { view = B.teams.map(t => t.fighters.map(f => ({ hp: f.hp, alive: f.alive }))); }
   function refresh(opt) {
     opt = opt || {};
@@ -529,28 +595,33 @@
     const hand = document.getElementById('cbh'); hand.innerHTML = '';
     if (!B.winner) {
       const leg = CB.legal(B, ME), spent = spentNow();
+      const fresh = dealt !== B.round; dealt = B.round; let dk = 0;
       leg.forEach(l => {
-        const c = BY[l.card], qi = queued.findIndex(q => q.uid === l.uid); const e = cardEl(c, B.teams[ME].fighters[l.owner].id, qi >= 0 ? 'q' : '');
+        if (queued.some(q => q.uid === l.uid) || (pending && pending.p.uid === l.uid)) return;
+        const c = BY[l.card], qi = -1; const e = cardEl(c, B.teams[ME].fighters[l.owner].id, qi >= 0 ? 'q' : '');
         const cost = l.cost; e.querySelector('.cs').textContent = cost; if (cost !== c.cost) e.querySelector('.cs').style.borderColor = cost > c.cost ? '#ff5a64' : '#6bff7a';
         const afford = qi >= 0 || (cost <= B.teams[ME].energy - spent && l.playable);
         if (!afford || busy) e.classList.add('na');
         if (qi >= 0) e.appendChild(el('div', 'qn', String(qi + 1)));
-        e.onclick = () => tapCard(l);
+        e.onclick = ev => tapCard(l, ev);
+        if (fresh && !skip) { e.classList.add('deal'); e.style.animationDelay = (dk++ * 70) + 'ms'; }
         hand.appendChild(e);
       });
     }
+    renderQ();
     const pr = document.getElementById('cbp'); pr.style.display = pending ? '' : 'none'; if (pending) pr.textContent = pending.msg;
     document.getElementById('cbg').disabled = busy || !!B.winner; document.getElementById('cbc').disabled = busy || !queued.length && !pending; document.getElementById('cbsk').style.display = busy ? '' : 'none';
-    document.getElementById('cbg').textContent = queued.length ? 'FIGHT!' : 'PASS (no cards)';
+    document.getElementById('cbg').textContent = queued.length ? 'FIGHT!' : 'PASS (no cards)'; document.getElementById('cbg').classList.toggle('rdy', queued.length > 0 && !busy);
   }
   function spentNow() { if (!queued.length) return 0; try { return CB.checkPicks(B, ME, queued); } catch (e) { return 0; } }
-  function tapCard(l) {
+  function tapCard(l, ev) {
     if (busy || B.winner) return;
+    const from = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : null;
     const qi = queued.findIndex(q => q.uid === l.uid);
     if (qi >= 0) { queued.splice(qi, 1); pending = null; sfx('back'); return refresh(); }
     const c = BY[l.card]; if (!l.playable) return flash('That fighter is silenced');
     if (l.cost > B.teams[ME].energy - spentNow()) return flash('Not enough energy');
-    sfx('ok');
+    sfx('ok'); fly = from ? { uid: l.uid, r: from } : null;
     const p = { uid: l.uid, tgt: null }, needExtra = c.fx.some(o => o.k === 'forcetarget' || o.k === 'transfershield');
     if (c.tgt === 'E') pending = { p, need: 'E', msg: 'Pick an enemy for ' + c.name, extra: needExtra, card: c };
     else if (c.tgt === 'A') pending = { p, need: 'A', msg: 'Pick an ally for ' + c.name, extra: needExtra, card: c };
@@ -572,7 +643,7 @@
     if (NET) return netFight();
     if (busy || B.winner) return; pending = null; busy = true; skip = false; window.CBFX && CBFX.mute(false);
     let picks1; try { picks1 = CPU.pick(B, 1, level); } catch (e) { picks1 = CB.autoPick(B, 1); }
-    let evs; const mine = queued; queued = [];
+    let evs; const mine = queued; lastPlayed = mine.map(p => ({ p, i: qinfo(p) })); queued = [];
     try { evs = CB.resolveRound(B, mine, picks1); } catch (e) { busy = false; flash(e.message); return refresh(); }
     refresh({ live: true }); await playback(evs); busy = false; sync(); refresh();
     if (B.winner) end();
@@ -623,6 +694,7 @@
     if (g.play) {
       if (!skip) tone(240, 900, 0.2, 'sawtooth', 0.045);
       const e = g.play, c = BY[e.card], who = B.teams[e.side].fighters[e.f], att = unit(e.side, e.f), fxg = FX();
+      { const qcs = [...document.querySelectorAll('.qc.played')]; qcs.filter(x => x.classList.contains('on')).forEach(x => { x.classList.remove('on'); x.classList.add('done'); }); if (e.side === ME) { const q = qcs.find(x => +x.dataset.card === e.card && !x.classList.contains('done') && !x.classList.contains('on')); if (q) q.classList.add('on'); } }
       log.innerHTML = (e.side !== ME ? 'Enemy' : 'You') + ' play <b>' + c.name + '</b>';
       document.querySelectorAll('.cbu.act').forEach(x => x.classList.remove('act')); att && att.classList.add('act');
       const col = CLS[c.cls] || '#ffb347', ult = c.cat === 'Ultimate', sty = STYLE[c.cls] || 'slash', hits = Math.max(1, ...c.fx.filter(o => o.k === 'dmg').map(o => o.hits));
