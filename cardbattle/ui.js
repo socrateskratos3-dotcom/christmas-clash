@@ -354,6 +354,14 @@
 @media (max-height:520px) and (max-width:700px){.cb-nav{padding-top:3px;padding-bottom:3px}#cbx .cb-nav button{flex-direction:row;justify-content:center;gap:6px;padding:5px 2px}}
 
 @media (max-height:520px){.cb-act{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 12px;padding:12px 8px 14px;background:linear-gradient(#0c062000,#0c0620 10px)}#cbx button.cb-cta{padding:8px 26px;font-size:15px;border-radius:8px 16px;box-shadow:0 3px 0 #6d0b1a}#cbx .cb-lvs button{min-width:62px;padding:3px 8px;font-size:10px}#cbx button.cb-ghost{padding:7px 10px;font-size:11px}.cb-h h1{font-size:22px}.cb-h p{display:none}}
+.cb-modal.cb-deck{justify-content:flex-start;padding:0 12px 20px;background:radial-gradient(800px 400px at 50% -10%,#3a1a7a,#0b0620 70%)!important}
+.dk-top{position:sticky;top:0;z-index:6;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 10px;background:linear-gradient(#0b0620 88%,#0b062000)}
+.dk-h{display:flex;align-items:center;gap:12px}.dk-h img{height:54px;filter:drop-shadow(0 4px 4px #000a)}.dk-h small{display:block;font:900 10px system-ui;letter-spacing:4px;color:#4af2ff;text-align:left}.dk-h b{font:900 24px system-ui;font-style:italic;letter-spacing:2px}
+.dk-top .cb-slots{gap:10px;counter-reset:s}.dk-top .cb-slots .cb-card{width:clamp(62px,8.5vw,96px)}
+.cb-slots .cb-card::before{counter-increment:s;content:counter(s);position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);background:#ffd24a;color:#241400;font:900 11px system-ui;padding:0 9px;border-radius:8px 8px 0 0;z-index:2}
+#cbx .dk-top .cb-bar2 button{padding:9px 28px;font:900 14px system-ui;letter-spacing:2px;border-radius:10px}
+.cb-note:empty{display:none}
+
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -449,9 +457,9 @@
     const fi = FI.find(x => x.id === fid), cur = CBS.deckFor(fid), others = sel.filter(x => x !== fid).map(x => CBS.deckFor(x)), use = {}; others.flat().forEach(c => use[c] = (use[c] || 0) + 1);
     const m = modal(''); m.classList.add('cb-deck'); const f = { cls: 'All' };
     const slots = el('div', 'cb-slots'), pool = el('div', 'cb-cards'), msg = el('div', 'cb-note', '');
-    m.append(el('h3', '', `Hand for <span style="color:${CLS[fi.cls]}">${fi.cls}</span> fighter`), slots, msg);
+    const top = el('div', 'dk-top'); top.innerHTML = '<div class="dk-h"><img src="' + sprite(fid) + '" alt=""><div><small>BUILD THE HAND</small><b style="color:' + CLS[fi.cls] + '">' + fi.cls.toUpperCase() + ' FIGHTER</b></div></div>'; top.append(slots); m.appendChild(top);
     const bar = filterBar(f, drawPool); m.appendChild(bar); m.appendChild(pool);
-    const save = el('button', 'go', 'Save hand'), cancel = el('button', 'x', 'Cancel'), row = el('div', 'cb-bar2'); row.append(cancel, save); m.appendChild(row);
+    const save = el('button', 'go', 'Save hand'), cancel = el('button', 'x', 'Cancel'), row = el('div', 'cb-bar2'); row.append(cancel, save); top.append(row, msg);
     cancel.onclick = () => m.remove();
     save.onclick = async () => { if (cur.length !== 4) return; save.disabled = true; const ok = await CBS.saveDeck(fid, cur); if (!ok) { msg.textContent = 'Could not save this hand.'; save.disabled = false; return; } sfx('ok'); m.remove(); done(); };
     function drawSlots() { slots.innerHTML = ''; for (let k = 0; k < 4; k++) { const c = cur[k]; const d = c ? cardEl(BY[c], undefined, '') : el('div', 'cb-card na', '<div class="cn" style="margin:auto">empty</div>'); if (c) d.onclick = () => { cur.splice(k, 1); drawSlots(); drawPool(); }; slots.appendChild(d); } save.disabled = cur.length !== 4; }
