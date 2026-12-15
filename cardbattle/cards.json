@@ -702,11 +702,11 @@
    "fx": [
     {
      "k": "reflect",
-     "pct": 20,
+     "pct": 35,
      "dur": 1
     }
    ],
-   "text": "Reflect 20% of damage received this round",
+   "text": "Reflect 35% of damage received this round",
    "sheetText": "Reflect 20% of damage received this turn"
   },
   {
@@ -1047,7 +1047,7 @@
   {
    "id": 56,
    "name": "Endless Meeting",
-   "cost": 2,
+   "cost": 3,
    "cat": "Debuff & Control",
    "cls": "Tank",
    "rarity": "Epic",
@@ -1179,7 +1179,7 @@
   {
    "id": 64,
    "name": "Corporate Restructuring",
-   "cost": 3,
+   "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Tank",
    "rarity": "Epic",
@@ -1601,16 +1601,11 @@
    "fx": [
     {
      "k": "dmg",
-     "v": 70,
+     "v": 45,
      "hits": 1
-    },
-    {
-     "k": "status",
-     "name": "silence",
-     "dur": 1
     }
    ],
-   "text": "Deal 70 damage to all enemies; Silence 1 round",
+   "text": "Deal 45 damage to all enemies; Silence 1 round",
    "sheetText": "Deal 70 damage to all enemies; Silence 1 turn"
   },
   {
@@ -1709,7 +1704,7 @@
    "fx": [
     {
      "k": "dmg",
-     "v": 50,
+     "v": 32,
      "hits": 1
     },
     {
@@ -1718,7 +1713,8 @@
      "dur": 1
     }
    ],
-   "text": "Deal 50 damage to all enemies; apply Jam"
+   "text": "Deal 32 damage to all enemies; apply Jam",
+   "sheetText": "Deal 50 damage to all enemies; apply Jam"
   },
   {
    "id": 93,
@@ -1731,7 +1727,7 @@
    "fx": [
     {
      "k": "dmg",
-     "v": 80,
+     "v": 70,
      "hits": 1
     },
     {
@@ -1740,7 +1736,8 @@
      "on": "self"
     }
    ],
-   "text": "Deal 80 damage; gain 50 Hype"
+   "text": "Deal 70 damage; gain 50 Hype",
+   "sheetText": "Deal 80 damage; gain 50 Hype"
   },
   {
    "id": 94,
@@ -1753,7 +1750,7 @@
    "fx": [
     {
      "k": "dmg",
-     "v": 60,
+     "v": 50,
      "hits": 1
     },
     {
@@ -1762,7 +1759,7 @@
      "dur": 2
     }
    ],
-   "text": "Deal 60 damage; Mark target for 2 rounds",
+   "text": "Deal 50 damage; Mark target for 2 rounds",
    "sheetText": "Deal 60 damage; Mark target for 2 turns"
   },
   {
@@ -1798,7 +1795,7 @@
    "fx": [
     {
      "k": "dmg",
-     "v": 40,
+     "v": 28,
      "hits": 1
     },
     {
@@ -1807,7 +1804,7 @@
      "on": "self"
     }
    ],
-   "text": "Deal 40 damage to all enemies; gain 2 Energy next round",
+   "text": "Deal 28 damage to all enemies; gain 2 Energy next round",
    "sheetText": "Deal 40 damage to all enemies; gain 2 Energy next turn"
   },
   {
@@ -1887,7 +1884,7 @@
    "fx": [
     {
      "k": "dmg",
-     "v": 80,
+     "v": 70,
      "hits": 1
     },
     {
@@ -1901,7 +1898,8 @@
      "on": "allies"
     }
    ],
-   "text": "Deal 80 damage; allies heal 20 HP; gain 30 Hype"
+   "text": "Deal 70 damage; allies heal 20 HP; gain 30 Hype",
+   "sheetText": "Deal 80 damage; allies heal 20 HP; gain 30 Hype"
   }
  ]
 }

@@ -13,4 +13,7 @@ Axie-style 3v3 card battles for Christmas Clash using the Office Mayhem cards.
 - `fighters.json`: the 49 fighters' class, HP, speed and power from the game.
 - `tools/length.js`: measures battle length for different HP scales.
 
-Not in the game yet. Next: the simulator and CPU opponent (phase 2), then the battle screen.
+- `cpu.js`: the CPU opponent (easy, normal, hard).
+- `tools/sim.js`, `tools/tune.js`, `tools/cpu-strength.js`: the balance simulator, the fighter HP tuner and the CPU strength check.
+
+Not in the game yet. Next: the battle screen (phase 3).

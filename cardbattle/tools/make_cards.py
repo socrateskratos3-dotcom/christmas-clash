@@ -116,7 +116,7 @@ card(84, K_, 'A',  [heal(30), dict(k='cleanse', n=1)])
 card(85, T_, 'AA', [heal(25), shield(25)])
 # ---- ULTIMATE -----------------------------------------------------------------------------------
 card(86, B_, 'E',  [dmg(100)], rarity='Legendary')
-card(87, K_, 'EA', [dmg(70), st('silence', 1)], rarity='Legendary')
+card(87, K_, 'EA', [dmg(70)], rarity='Legendary')
 card(88, K_, 'E',  [dict(k='removebuffs'), dmg(60, perBuffRemoved=20)])
 card(89, B_, 'E',  [dict(k='removeshield', v='all'), dmg(80)])
 card(90, B_, 'E',  [dmg(50), dict(k='execute', pct=0.20)])
@@ -130,6 +130,24 @@ card(97, B_, 'E',  [dmg(90), dict(k='stealshield', v=30)], rarity='Legendary')
 card(98, K_, 'EA', [dmg(35), atk(-25, 2)], note='Assumed 2 rounds.')
 card(99, B_, 'E',  [dmg(110), self_(dict(k='selfhp', v=-20))], rarity='Legendary')
 card(100, T_, 'E', [dmg(80), allies(heal(20)), allies(hype(30))], rarity='Legendary')
+
+
+# ---- balance pass 1 (from tools/sim.js, 8000 battles): the strongest Ultimates and one control card were too good --------------
+BAL = {  # id: (cost override or None, [(old text, new text)], effect edits {op index: {field: value}})
+    87: (None, [('70 damage', '45 damage'), ('; Silence 1 round', '')], {0: {'v': 45}}),
+    92: (None, [('50 damage', '32 damage')], {0: {'v': 32}}),
+    96: (None, [('40 damage', '28 damage')], {0: {'v': 28}}),
+    100: (None, [('80 damage', '70 damage')], {0: {'v': 70}}),
+    94: (None, [('60 damage', '50 damage')], {0: {'v': 50}}),
+    93: (None, [('80 damage', '70 damage')], {0: {'v': 70}}),
+    56: (3, [], {}),
+    64: (2, [], {}),
+    37: (None, [('20%', '35%')], {0: {'pct': 35}}),
+}
+for n, (cost, subs, edits) in BAL.items():
+    c = C[n]
+    for i, e in edits.items(): c['ops'][i].update(e)
+    c['cost'] = cost; c['subs'] = subs
 
 # ---- text cleanup ---------------------------------------------------------------------------------
 CATS = {'ATTACK': 'Attack', 'DEFENSE': 'Defense', 'DEBUFF & CONTROL': 'Debuff & Control', 'SUPPORT': 'Support', 'ULTIMATE': 'Ultimate'}
@@ -160,6 +178,8 @@ cards = []
 for n in range(1, 101):
     name, cost, cat, sheet_text = parse(n)
     c = C[n]
+    if c.get('cost') is not None: cost = c['cost']
+    for a, b in c.get('subs', []): sheet_text_new = (c['text'] or sheet_text).replace(a, b); c['text'] = sheet_text_new
     text = re.sub(r'\bturns?\b', lambda m: 'rounds' if m.group(0) == 'turns' else 'round', c['text'] or sheet_text)   # one word for time: round
     d = dict(id=n, name=titleize(name), cost=cost, cat=cat, cls=c['cls'], rarity=c['rarity'] or rarity_for(cost, cat),
              tgt=c['tgt'], fx=c['ops'], text=text)

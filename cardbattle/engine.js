@@ -13,7 +13,7 @@
   'use strict';
   const BY_ID = {}; CARDS.forEach(c => BY_ID[c.id] = c);
   const DEFAULTS = { energy: 3, draw: 3, handMax: 6, classBonus: 0.10, critChance: 0.10, critMul: 1.5, markBonus: 0.20,
-    burnout: 10, internHp: 50, internDmg: 10, hpScale: 1.0, maxRounds: 30, hypePerAction: 0 };
+    burnout: 10, internHp: 50, internDmg: 10, hpScale: 1.0, maxRounds: 30, hypePerAction: 0, energyRamp: null, fatigueFrom: 14, fatigueDmg: 6 };
   const CARRY = new Set(['jam', 'silence', 'noheal', 'taunt', 'mark', 'forcetarget', 'nab', 'disable', 'dmgoutmod', 'stun']);   // these also cover the next round
   const DEBUFFS = new Set(['jam', 'silence', 'stun', 'mark', 'burnout', 'noheal', 'disable', 'forcetarget']);
 
@@ -81,7 +81,7 @@
     S.round++;
     S.teams.forEach((t, s) => {
       purgeDead(t);
-      t.energy = Math.max(0, S.rules.energy + t.energyNext - t.energyLose); t.energyNext = 0; t.energyLose = 0;
+      t.energy = Math.max(0, (S.rules.energyRamp ? S.rules.energyRamp[Math.min(S.round, S.rules.energyRamp.length) - 1] : S.rules.energy) + t.energyNext - t.energyLose); t.energyNext = 0; t.energyLose = 0;
       drawN(S, t, S.rules.draw);
       S.tie[s] = t.fighters.map(() => rnd(S));
     });
@@ -241,7 +241,7 @@
         const chosen = (p.preview && top.find(x => x.uid === p.preview)) || top[0];     // the screen lets players choose; the CPU takes the first
         me.hand.push(chosen); me.deck.unshift(...top.filter(x => x !== chosen)); break;
       }
-      case 'selfhp': src.hp = Math.min(src.maxHp, src.hp + o.v); ev(S, { t: 'selfdmg', side, f: src.i, amt: o.v }); break;
+      case 'selfhp': if (!src.alive) break; src.hp = Math.min(src.maxHp, src.hp + o.v); ev(S, { t: 'selfdmg', side, f: src.i, amt: o.v }); break;
       case 'status': tl.forEach(x => {
         if (!x.alive) return;
         if (o.ifHpBelow !== undefined && !(x.hp < o.ifHpBelow * x.maxHp)) return;
@@ -327,6 +327,10 @@
       if (!f.alive) return;
       const b = getSt(f, 'burnout'); if (b) { f.hp -= S.rules.burnout; ev(S, { t: 'burnout', side: f.side, f: f.i, hp: Math.max(0, f.hp) }); ko(S, f); }
     }));
+    if (S.round >= S.rules.fatigueFrom) {                                  // Overtime: everyone loses more HP each round, so no battle can stall
+      const d = S.rules.fatigueDmg * (S.round - S.rules.fatigueFrom + 1);
+      S.teams.forEach(t => t.fighters.forEach(f => { if (f.alive) { f.hp -= d; ev(S, { t: 'fatigue', side: f.side, f: f.i, amt: d }); ko(S, f); } }));
+    }
     S.teams.forEach(t => t.fighters.forEach(f => {
       f.shieldOld = f.shield; f.shield = 0;                              // Shield lasts until the end of the next round
       f.st.forEach(s => s.d--); f.st = f.st.filter(s => s.d > 0);
@@ -360,5 +364,6 @@
     return picks;
   }
 
-  return { CARDS, BY_ID, DEFAULTS, create, legal, checkPicks, resolveRound, autoPick, validateTeam, effSpd, rnd };
+  const clone = S => { const l = S.log; S.log = []; const c = JSON.parse(JSON.stringify(S)); S.log = l; return c; };
+  return { clone, CARDS, BY_ID, DEFAULTS, create, legal, checkPicks, resolveRound, autoPick, validateTeam, effSpd, rnd };
 });

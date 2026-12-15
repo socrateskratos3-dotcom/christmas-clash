@@ -63,3 +63,15 @@ These numbers were not on the cards. See the `note` field in `cards.json`.
 - **Both teams defeated at once** is a draw. After 30 rounds the team with more HP left wins.
 - **Hype** only comes from cards (a passive gain per action exists as a setting, off).
 - **HP scale** is 1.0: a greedy player vs a greedy player finishes in a median of 7 rounds. Random players take much longer, so phase 2 re-measures with the real CPU.
+
+## Balance pass 1 (phase 2, from `tools/sim.js`, 10,000 battles with the normal CPU)
+- Seat order: 50.1% for the first seat. Classes: 48.7% to 50.9%. Archangel: 51.8% after HP 160 to 72.
+- Median battle 8 rounds, 90% finish within 17. **Overtime**: from round 14 every fighter loses 6 HP, then 12, 18 and so on, so no battle stalls.
+- Ultimates still win 57 to 63% of battles when they are in the deck, which is the expected edge for 3-energy finishers.
+- Nerfed: System Shutdown (55 AoE and Silence, then 45 AoE, no Silence), Printer of Doom 32, Payroll Apocalypse 28, World's Best Employee 70, The Boss Is Watching 50, Promotion To Glory 70. Endless Meeting now costs 3. Legal Department reflects 35%. Corporate Restructuring costs 2.
+- **Energy ramp** (2,3,3,4 or 3,3,3,4) changed nothing measurable, so energy stays a flat 3.
+- Weakest cards (43 to 45%): Internal Investigation, Unpaid Leave, Group Chat, Office Rumor Network, Spreadsheet Confusion. The CPU values utility cards low, so part of this is the CPU. Left alone until human games show more.
+- Fighter HP is tuned per fighter in `tools/tune.json` (multipliers on `fighters.base.json`); `node tools/sim.js` then `node tools/tune.js` repeats the pass.
+
+## CPU levels (`cpu.js`)
+Easy picks at random. Normal scores every card and plays the best set that fits the energy. Hard tries its 12 best sets against a guess of your hand. Normal beats Easy 82% of the time; Hard beats Normal 54% and Easy 78%, so Hard is only a little stronger than Normal for now.
