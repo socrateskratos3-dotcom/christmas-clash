@@ -209,12 +209,12 @@
 .qc.pend{border-color:#ffd24a;animation:cbpulse .7s infinite}.qc.pend .qtg{color:#fff;background:#ffd24acc;color:#241400}
 .qc.played{cursor:default}.qc.played:hover{transform:none}.qc.played.done{opacity:.45;filter:grayscale(.7)}
 .qc.on{transform:scale(1.14)!important;box-shadow:0 0 26px #fff,0 0 12px var(--rar);z-index:3;border-color:#fff}
-@keyframes cbpulse{50%{box-shadow:0 0 24px #ffd24a,0 0 6px #ffd24a}}
+@keyframes cbpulse{50%{transform:scale(1.04)}}
 .cb-hand{background:linear-gradient(#0a051c00,#00000066);border-top:2px solid #7a5cff44;position:relative}
 .cb-card{box-shadow:0 0 8px var(--rar),0 4px 10px #0007;transition:transform .15s,box-shadow .15s}
 .cb-card:hover{transform:translateY(-9px) scale(1.05);box-shadow:0 10px 22px #000a,0 0 18px var(--rar);z-index:3}
 .cb-card.na:hover{transform:none;box-shadow:0 0 8px var(--rar)}
-.cb-card.rh::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#ffffff55 50%,transparent 62%);transform:translateX(-130%);animation:cbshine 3.4s infinite;pointer-events:none}
+.cb-card.rh::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#ffffff55 50%,transparent 62%);transform:translateX(-130%);pointer-events:none}.cb-card.rh:hover::after,.cb-hand .cb-card.rh::after{animation:cbshine 3.4s infinite}
 @keyframes cbshine{55%,100%{transform:translateX(130%)}}
 .cb-card.deal{animation:cbdeal .4s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes cbdeal{from{opacity:0;transform:translateY(70px) rotate(9deg) scale(.6)}to{opacity:1;transform:none}}
@@ -222,7 +222,7 @@
 #cbx #cbg:active{transform:translateY(3px);box-shadow:0 1px 0 #6d0b1a}
 #cbx #cbg.rdy{animation:cbgo 1s infinite}
 #cbx #cbg:not(.rdy){background:linear-gradient(#4a4670,#2b2850);border-color:#8a86b8;box-shadow:0 4px 0 #14122c;font-size:15px;letter-spacing:1px}
-@keyframes cbgo{50%{box-shadow:0 4px 0 #6d0b1a,0 0 30px #ff5a64}}
+@keyframes cbgo{50%{transform:scale(1.05)}}
 .cb-prompt{animation:cbpulse2 .9s infinite;box-shadow:0 0 14px #ffd24a}
 @keyframes cbpulse2{50%{transform:scale(1.06)}}
 @media (max-height:520px){.cb-q{padding:3px 8px 5px;gap:6px}.qc,.qempty{width:54px;height:64px}.qc .qnm{font-size:8px}.cb-q .qe{padding:2px 5px}.cb-q .cb-en i{width:11px;height:15px}#cbx #cbg{padding:7px 22px;font-size:16px;min-width:110px}}
@@ -235,8 +235,8 @@
 .cb-logo b{font:900 22px system-ui;font-style:italic;letter-spacing:1px;text-transform:uppercase;background:linear-gradient(90deg,#ffd24a,#ff5a8a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #0008)}
 .cb-coin{display:flex;align-items:center;gap:7px;font:900 15px system-ui;color:#ffe27a;background:linear-gradient(#2a1a05,#150c02);border:1.5px solid #ffd24a;border-radius:16px;padding:4px 14px 4px 6px;box-shadow:0 0 12px #ffd24a44}
 .cb-coin .cn{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd24a 45%,#b57a00);box-shadow:inset 0 0 0 2px #7a5000,0 0 8px #ffd24a;display:inline-block}
-.cb-snow{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(2px 2px at 10% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 32% 62%,#fff9,transparent),radial-gradient(2px 2px at 56% 35%,#fff,transparent),radial-gradient(1.5px 1.5px at 76% 76%,#fff9,transparent),radial-gradient(2px 2px at 91% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 44% 88%,#fff8,transparent);background-size:320px 320px;animation:cbsnow 16s linear infinite}
-@keyframes cbsnow{to{background-position:70px 320px}}
+.cb-snow{position:absolute;left:0;right:0;top:-320px;bottom:0;pointer-events:none;z-index:0;opacity:.55;will-change:transform;background-image:radial-gradient(2px 2px at 10% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 32% 62%,#fff9,transparent),radial-gradient(2px 2px at 56% 35%,#fff,transparent),radial-gradient(1.5px 1.5px at 76% 76%,#fff9,transparent),radial-gradient(2px 2px at 91% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 44% 88%,#fff8,transparent);background-size:320px 320px;animation:cbsnow 16s linear infinite}
+@keyframes cbsnow{to{transform:translateY(320px)}}
 .cb-nav{display:flex;gap:4px;justify-content:center;padding:10px 12px 0;flex:0 0 auto;position:relative;z-index:5;background:linear-gradient(#0f0825,#0c0620)}
 #cbx .cb-nav button{position:relative;display:flex;align-items:center;gap:8px;padding:10px 22px;border:0;border-radius:0;background:linear-gradient(#2e1a60,#1a0d3a);color:#b9a8ee;font:900 13px system-ui;letter-spacing:1.5px;text-transform:uppercase;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:filter .15s,color .15s}
 #cbx .cb-nav button:hover{filter:brightness(1.3);color:#fff}
@@ -271,7 +271,7 @@
 .sq:hover{transform:translateY(-5px)}
 .sq::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--c)}
 .sq .sn{position:absolute;top:8px;left:10px;font:900 24px system-ui;font-style:italic;color:var(--c);text-shadow:0 2px 0 #000a}
-.sq .spr{display:block;margin:6px auto 0;height:clamp(72px,18vh,140px);max-width:100%;object-fit:contain;filter:drop-shadow(0 7px 6px #000b);animation:cbbob 2.4s ease-in-out infinite}
+.sq .spr{display:block;margin:6px auto 0;height:clamp(72px,18vh,140px);max-width:100%;object-fit:contain;}
 .sq .cl{font:900 12px system-ui;letter-spacing:3px;color:var(--c);margin-top:6px}
 .sq .mini{display:flex;gap:3px;justify-content:center;margin-top:7px}.sq .mini img{width:23%;border-radius:4px;border:1.5px solid #ffffff44;background:#fff}
 .sq .ed{margin-top:7px;font:900 10px system-ui;letter-spacing:2px;color:#4af2ff}
@@ -302,7 +302,7 @@
 .cb-stg:hover:not(.lock){transform:translateX(4px);border-color:#ffd24a}
 .cb-stg .nd{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 16px system-ui;background:#1c1040;border:3px solid #7a5cff;color:#fff;margin-left:0;box-shadow:0 0 0 4px #0c0620}
 .cb-stg.ok .nd{background:linear-gradient(#8bff98,#1fa43a);border-color:#c8ffd0;color:#031}
-.cb-stg.cur{border-color:#ffd24a;box-shadow:0 0 22px #ffd24a66;animation:cbpulse 1.4s infinite}.cb-stg.cur .nd{background:linear-gradient(#ffe27a,#ff9f1a);border-color:#fff2b0;color:#241400;animation:cbpulse2 1.2s infinite}
+.cb-stg.cur{border-color:#ffd24a;box-shadow:0 0 22px #ffd24a66}.cb-stg.cur .nd{background:linear-gradient(#ffe27a,#ff9f1a);border-color:#fff2b0;color:#241400;animation:cbpulse2 1.2s infinite}
 .cb-stg.boss{border-color:#ff5a6488;background:linear-gradient(90deg,#4a0f24dd,#120a2ad9)}.cb-stg.boss .nd{flex-basis:44px;width:44px;height:44px;border-color:#ff5a64;background:#3a0a1a;font-size:20px;margin:-4px 0}
 .cb-stg.lock{opacity:.5;cursor:default}
 .cb-stg .si{flex:1 1 auto;min-width:0}.cb-stg .si b{display:block;font:900 15px system-ui;letter-spacing:.5px}.cb-stg .si small{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:3px;font:700 11px system-ui;color:#ffd24a}
@@ -328,9 +328,9 @@
 .cb-seg .fl{font:900 9px system-ui;letter-spacing:2px;color:#4af2ff;margin-right:4px;text-transform:uppercase}
 #cbx .cb-filters .cb-seg button{padding:4px 11px;border-radius:14px;font:900 11px system-ui;border:1.5px solid #ffffff2a;background:#ffffff0a}
 #cbx .cb-filters .cb-seg button.on{border-color:#ffd24a;color:#ffd24a;background:#ffd24a14;box-shadow:0 0 10px -2px #ffd24a}
-.cb-cards{gap:10px}
+.cb-cards{gap:10px}.cb-cards .cb-card{content-visibility:auto;contain-intrinsic-size:120px 172px}.cb-g{content-visibility:auto;contain-intrinsic-size:62px 72px}
 .pk-stage{position:relative;width:min(100%,420px);height:clamp(230px,38vh,320px);display:flex;align-items:center;justify-content:center}
-.pk-rays{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px;background:repeating-conic-gradient(#ffd24a33 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000,transparent 66%);mask:radial-gradient(circle,#000,transparent 66%);animation:cbspin 24s linear infinite}
+.pk-rays{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px;-webkit-mask:radial-gradient(circle,#000,transparent 66%);mask:radial-gradient(circle,#000,transparent 66%)}.pk-rays i{position:absolute;inset:0;background:repeating-conic-gradient(#ffd24a33 0 6deg,transparent 6deg 18deg);animation:cbspin 24s linear infinite;will-change:transform}
 @keyframes cbspin{to{transform:rotate(360deg)}}
 .pk-stage .cb-pack{position:relative;width:clamp(130px,19vh,170px);height:clamp(180px,27vh,230px);margin:0}
 .pk-stage .cb-pack::after{content:'';position:absolute;inset:0;border-radius:11px;background:linear-gradient(115deg,transparent 35%,#ffffff66 50%,transparent 65%);transform:translateX(-130%);animation:cbshine 3s infinite}
@@ -458,7 +458,7 @@
   function packs(box) {
     const s = CBS.state();
     box.appendChild(hdr('Card packs', '5 cards in every pack, and at least one Rare or better.'));
-    const stage = el('div', 'pk-stage', '<div class="pk-rays"></div><div class="cb-pack"><div class="pk"><b>5</b><small>CARDS</small></div></div>');
+    const stage = el('div', 'pk-stage', '<div class="pk-rays"><i></i></div><div class="cb-pack"><div class="pk"><b>5</b><small>CARDS</small></div></div>');
     const odds = el('div', 'odds', [['Common', '60%'], ['Rare', '28%'], ['Epic', '10%'], ['Legendary', '2%']].map(([n, p]) => `<div style="--c:${RAR[n]}"><b>${p}</b><small>${n}</small></div>`).join(''));
     const btn = el('button', 'cb-cta y pulse', 'Open pack · ' + CBS.PACK + ' 🪙'); btn.disabled = s.coins < CBS.PACK;
     const earn = el('div', 'earn', '<div><b>Easy</b>+8 🪙</div><div><b>Normal</b>+15 🪙</div><div><b>Hard</b>+25 🪙</div><div><b>First win each day</b>+30 🪙</div>');
@@ -919,14 +919,14 @@
   }
 
   function open() {
-    if (root) return; const st = el('style'); st.id = 'cbs'; st.textContent = CSS; document.head.appendChild(st);
+    if (root) return; window.CBPAUSE = true; const st = el('style'); st.id = 'cbs'; st.textContent = CSS; document.head.appendChild(st);
     root = el('div'); root.id = 'cbx'; document.body.appendChild(root);
     ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click', 'wheel'].forEach(n => root.addEventListener(n, e => e.stopPropagation(), { passive: true }));
     keyBlock = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') close(); };
     keyUp = e => e.stopImmediatePropagation(); window.addEventListener('keydown', keyBlock, true); window.addEventListener('keyup', keyUp, true);
     setup(); CBS.init().then(() => { if (root && !B) setup(); }); try { if (!localStorage.getItem('cclash.cb.tut')) setTimeout(() => root && tutorial(), 400); } catch (e) {}
   }
-  function close() { if (!root) return; clearTimer(); if (window.CBNET) CBNET.cancel(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; ME = 0; root.remove(); root = null; const s = document.getElementById('cbs'); if (s) s.remove(); window.removeEventListener('keydown', keyBlock, true); window.removeEventListener('keyup', keyUp, true); window.CBFX && CBFX.detach(); B = null; busy = false; sfx('back'); }
+  function close() { if (!root) return; window.CBPAUSE = false; clearTimer(); if (window.CBNET) CBNET.cancel(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; ME = 0; root.remove(); root = null; const s = document.getElementById('cbs'); if (s) s.remove(); window.removeEventListener('keydown', keyBlock, true); window.removeEventListener('keyup', keyUp, true); window.CBFX && CBFX.detach(); B = null; busy = false; sfx('back'); }
   try { if (/[?&]cards\b/.test(location.search)) { const go = () => setTimeout(() => { if (!root) open(); }, 700); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); } } catch (e) {}
   window.CCB = { open, close, _state: () => B, _refresh: refresh, _auto: () => { try { queued = CB.autoPick(B, ME, Math.random); } catch (e) { queued = []; } fight(); }, _me: () => ME };
 })();
