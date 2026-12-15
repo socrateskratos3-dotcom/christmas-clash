@@ -1,0 +1,1907 @@
+{
+ "version": 1,
+ "set": "Office Mayhem",
+ "cards": [
+  {
+   "id": 1,
+   "name": "Stapler Shot",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 25,
+     "hits": 1
+    }
+   ],
+   "text": "25 damage"
+  },
+  {
+   "id": 2,
+   "name": "Paperwork Barrage",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 15,
+     "hits": 3
+    }
+   ],
+   "text": "15 damage × 3 hits"
+  },
+  {
+   "id": 3,
+   "name": "Coffee-Fueled Rage",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 20,
+     "hits": 1
+    },
+    {
+     "k": "hype",
+     "v": 10,
+     "on": "self"
+    }
+   ],
+   "text": "20 damage; gain 10 Hype",
+   "sheetText": "20 damage; gain 1 Hype",
+   "note": "Hype 1 became 10 (Hype is a 0-100 meter)."
+  },
+  {
+   "id": 4,
+   "name": "Deadline Slam",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 45,
+     "hits": 1
+    }
+   ],
+   "text": "45 damage"
+  },
+  {
+   "id": 5,
+   "name": "Keyboard Smash",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 20,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "jam",
+     "dur": 1,
+     "chance": 0.2
+    }
+   ],
+   "text": "20 damage; 20% chance to Jam"
+  },
+  {
+   "id": 6,
+   "name": "Office Chair Charge",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 40,
+     "hits": 1
+    },
+    {
+     "k": "push"
+    }
+   ],
+   "text": "40 damage; push target back",
+   "note": "Push = target acts last this round."
+  },
+  {
+   "id": 7,
+   "name": "Printer Punch",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 25,
+     "hits": 1,
+     "bonusIf": "shield",
+     "bonus": 10
+    }
+   ],
+   "text": "25 damage; bonus vs. Shield",
+   "note": "Assumed +10 damage if the target has Shield."
+  },
+  {
+   "id": 8,
+   "name": "Desk Dive",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "ER",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 35,
+     "hits": 1
+    }
+   ],
+   "text": "35 damage to a random enemy"
+  },
+  {
+   "id": 9,
+   "name": "File Cabinet Drop",
+   "cost": 3,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 65,
+     "hits": 1
+    }
+   ],
+   "text": "65 damage"
+  },
+  {
+   "id": 10,
+   "name": "Angry Email",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 20,
+     "hits": 1
+    },
+    {
+     "k": "atkmod",
+     "pct": -10,
+     "dur": 2
+    }
+   ],
+   "text": "20 damage; reduce Attack by 10% for 2 rounds",
+   "sheetText": "20 damage; reduce Attack by 5",
+   "note": "Flat Attack 5 became a percentage; assumed 2 rounds."
+  },
+  {
+   "id": 11,
+   "name": "Spreadsheet Strike",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 25,
+     "hits": 1
+    }
+   ],
+   "text": "25 damage",
+   "note": "Same effect as Stapler Shot."
+  },
+  {
+   "id": 12,
+   "name": "Mouse Click Combo",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 10,
+     "hits": 3
+    }
+   ],
+   "text": "10 damage × 3 hits"
+  },
+  {
+   "id": 13,
+   "name": "Overtime Elbow",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 45,
+     "hits": 1
+    },
+    {
+     "k": "selfhp",
+     "v": -10,
+     "on": "self"
+    }
+   ],
+   "text": "45 damage; lose 10 HP"
+  },
+  {
+   "id": 14,
+   "name": "Meeting Room Brawl",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 25,
+     "hits": 1
+    }
+   ],
+   "text": "25 damage to all enemies"
+  },
+  {
+   "id": 15,
+   "name": "Project Deadline",
+   "cost": 3,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 70,
+     "hits": 1
+    }
+   ],
+   "text": "70 damage"
+  },
+  {
+   "id": 16,
+   "name": "Coffee Mug Swing",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 30,
+     "hits": 1
+    }
+   ],
+   "text": "30 damage"
+  },
+  {
+   "id": 17,
+   "name": "Double Monitor Slam",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 50,
+     "hits": 1
+    }
+   ],
+   "text": "50 damage"
+  },
+  {
+   "id": 18,
+   "name": "Lunch Break Ambush",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 25,
+     "hits": 1
+    },
+    {
+     "k": "shield",
+     "v": 10,
+     "on": "self"
+    }
+   ],
+   "text": "25 damage; gain 10 Shield"
+  },
+  {
+   "id": 19,
+   "name": "Office Supply Frenzy",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 20,
+     "hits": 2
+    }
+   ],
+   "text": "20 damage × 2 hits"
+  },
+  {
+   "id": 20,
+   "name": "Report Submission",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 25,
+     "hits": 1
+    },
+    {
+     "k": "draw",
+     "n": 1,
+     "on": "self"
+    }
+   ],
+   "text": "25 damage; draw 1 card"
+  },
+  {
+   "id": 21,
+   "name": "Boss's Desk Slam",
+   "cost": 3,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 60,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "stun",
+     "dur": 1,
+     "ifHpBelow": 0.3
+    }
+   ],
+   "text": "60 damage; Stun if target below 30% HP"
+  },
+  {
+   "id": 22,
+   "name": "Rubber Stamp Strike",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 20,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 1
+    }
+   ],
+   "text": "20 damage; apply Mark"
+  },
+  {
+   "id": 23,
+   "name": "Contract Crusher",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "removeshield",
+     "v": 20
+    },
+    {
+     "k": "dmg",
+     "v": 40,
+     "hits": 1
+    }
+   ],
+   "text": "40 damage; remove 20 Shield",
+   "note": "Assumed the 20 Shield is removed before the damage lands."
+  },
+  {
+   "id": 24,
+   "name": "Annual Review Beatdown",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 50,
+     "hits": 1,
+     "bonusIf": "debuffed",
+     "bonus": 15
+    }
+   ],
+   "text": "50 damage; bonus vs. debuffed targets",
+   "note": "Assumed +15 damage if the target has any debuff."
+  },
+  {
+   "id": 25,
+   "name": "Corporate Chaos",
+   "cost": 3,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 30,
+     "hits": 1
+    }
+   ],
+   "text": "30 damage to all enemies"
+  },
+  {
+   "id": 26,
+   "name": "Office Chair Shield",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 35
+    }
+   ],
+   "text": "Gain 35 Shield"
+  },
+  {
+   "id": 27,
+   "name": "Paper Armor",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 25
+    },
+    {
+     "k": "draw",
+     "n": 1
+    }
+   ],
+   "text": "Gain 25 Shield; draw 1 card"
+  },
+  {
+   "id": 28,
+   "name": "Laptop Block",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 20
+    },
+    {
+     "k": "nexthitreduce",
+     "v": 10
+    }
+   ],
+   "text": "Gain 20 Shield; reduce next hit by 10"
+  },
+  {
+   "id": 29,
+   "name": "Not My Problem",
+   "cost": 0,
+   "cat": "Defense",
+   "cls": "Caster",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 10
+    },
+    {
+     "k": "cleanse",
+     "n": 1
+    }
+   ],
+   "text": "Gain 10 Shield; remove 1 debuff"
+  },
+  {
+   "id": 30,
+   "name": "Filing Cabinet Cover",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 50
+    }
+   ],
+   "text": "Gain 50 Shield"
+  },
+  {
+   "id": 31,
+   "name": "Corporate Insurance",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 30
+    },
+    {
+     "k": "critimmune"
+    }
+   ],
+   "text": "Gain 30 Shield; prevent next critical hit"
+  },
+  {
+   "id": 32,
+   "name": "HR Protection",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 20,
+     "on": "self"
+    },
+    {
+     "k": "intercept",
+     "scope": "ally"
+    }
+   ],
+   "text": "Gain 20 Shield; protect an ally"
+  },
+  {
+   "id": 33,
+   "name": "Coffee Immunity",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Brawler",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "incomingreduce",
+     "pct": 30,
+     "dur": 1
+    }
+   ],
+   "text": "Reduce incoming damage by 30% this round",
+   "sheetText": "Reduce incoming damage by 30% this turn"
+  },
+  {
+   "id": 34,
+   "name": "Emergency Sick Leave",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 35
+    }
+   ],
+   "text": "Heal 35 HP"
+  },
+  {
+   "id": 35,
+   "name": "Work From Home",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 20
+    },
+    {
+     "k": "evade",
+     "n": 1
+    }
+   ],
+   "text": "Gain 20 Shield; evade next single-target attack"
+  },
+  {
+   "id": 36,
+   "name": "Desk Fortification",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 20
+    }
+   ],
+   "text": "All allies gain 20 Shield"
+  },
+  {
+   "id": 37,
+   "name": "Legal Department",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "reflect",
+     "pct": 20,
+     "dur": 1
+    }
+   ],
+   "text": "Reflect 20% of damage received this round",
+   "sheetText": "Reflect 20% of damage received this turn"
+  },
+  {
+   "id": 38,
+   "name": "Employee Benefits",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 15
+    },
+    {
+     "k": "shield",
+     "v": 15
+    }
+   ],
+   "text": "Heal 15 HP; gain 15 Shield"
+  },
+  {
+   "id": 39,
+   "name": "Stress Ball Defense",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Brawler",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 25
+    },
+    {
+     "k": "hype",
+     "v": 10
+    }
+   ],
+   "text": "Gain 25 Shield; gain 10 Hype",
+   "sheetText": "Gain 25 Shield; gain 1 Hype",
+   "note": "Hype 1 became 10."
+  },
+  {
+   "id": 40,
+   "name": "Union Protection",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "incomingreduce",
+     "pct": 25,
+     "dur": 1
+    }
+   ],
+   "text": "Reduce damage to all allies by 25% this round",
+   "sheetText": "Reduce damage to all allies by 25% this turn"
+  },
+  {
+   "id": 41,
+   "name": "Security Guard",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "intercept",
+     "scope": "any"
+    }
+   ],
+   "text": "Intercept next attack targeting an ally"
+  },
+  {
+   "id": 42,
+   "name": "Sick Day Recovery",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 25
+    },
+    {
+     "k": "cleanse",
+     "names": [
+      "burnout"
+     ]
+    }
+   ],
+   "text": "Heal 25 HP; remove Burnout"
+  },
+  {
+   "id": 43,
+   "name": "Executive Protection",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 40
+    },
+    {
+     "k": "taunt",
+     "dur": 1
+    }
+   ],
+   "text": "Gain 40 Shield; Taunt enemies"
+  },
+  {
+   "id": 44,
+   "name": "Emergency Evacuation",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "evade",
+     "n": 1
+    },
+    {
+     "k": "hype",
+     "v": -10
+    }
+   ],
+   "text": "Evade next attack; lose 10 Hype"
+  },
+  {
+   "id": 45,
+   "name": "Golden Parachute",
+   "cost": 3,
+   "cat": "Defense",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 60
+    },
+    {
+     "k": "heal",
+     "v": 20
+    }
+   ],
+   "text": "Gain 60 Shield; heal 20 HP"
+  },
+  {
+   "id": 46,
+   "name": "Mandatory Overtime",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmgoutmod",
+     "pct": -20,
+     "dur": 1
+    }
+   ],
+   "text": "Enemy deals 20% less damage next round",
+   "sheetText": "Enemy deals 20% less damage next turn"
+  },
+  {
+   "id": 47,
+   "name": "Performance Review",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "atkmod",
+     "pct": -15,
+     "dur": 2
+    }
+   ],
+   "text": "Reduce Attack by 15% for 2 rounds",
+   "sheetText": "Reduce Attack by 15 for 2 turns",
+   "note": "Flat Attack 15 became a percentage."
+  },
+  {
+   "id": 48,
+   "name": "HR Warning",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "status",
+     "name": "silence",
+     "dur": 1
+    }
+   ],
+   "text": "Silence next special ability",
+   "note": "Silence = cannot play Ultimate cards."
+  },
+  {
+   "id": 49,
+   "name": "Meeting That Could Be An Email",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Tank",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "status",
+     "name": "stun",
+     "dur": 1
+    }
+   ],
+   "text": "Stun 1 enemy for 1 action"
+  },
+  {
+   "id": 50,
+   "name": "Printer Jam",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "energylose",
+     "n": 1
+    }
+   ],
+   "text": "Target loses 1 Energy next round",
+   "sheetText": "Target loses 1 Energy next turn"
+  },
+  {
+   "id": 51,
+   "name": "Micromanagement",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "forcetarget",
+     "dur": 1
+    }
+   ],
+   "text": "Force target to attack selected ally",
+   "note": "Needs a second pick: the ally the target must attack."
+  },
+  {
+   "id": 52,
+   "name": "Spreadsheet Confusion",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "accmod",
+     "pct": -25,
+     "dur": 2
+    }
+   ],
+   "text": "Reduce Accuracy by 25% for 2 rounds",
+   "sheetText": "Reduce Accuracy by 25% for 2 turns"
+  },
+  {
+   "id": 53,
+   "name": "Unpaid Leave",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "status",
+     "name": "noheal",
+     "dur": 1
+    }
+   ],
+   "text": "Prevent healing next round",
+   "sheetText": "Prevent healing next turn"
+  },
+  {
+   "id": 54,
+   "name": "Office Gossip",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 1
+    }
+   ],
+   "text": "Apply Mark; next attack deals 20% more damage"
+  },
+  {
+   "id": 55,
+   "name": "Broken Elevator",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "spdmod",
+     "pct": -30,
+     "dur": 2
+    }
+   ],
+   "text": "Reduce Speed by 30%",
+   "note": "Assumed 2 rounds."
+  },
+  {
+   "id": 56,
+   "name": "Endless Meeting",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Tank",
+   "rarity": "Epic",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "status",
+     "name": "stun",
+     "dur": 1
+    }
+   ],
+   "text": "Stun all enemies for 1 action"
+  },
+  {
+   "id": 57,
+   "name": "Password Reset",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "disablenext",
+     "minCost": 2
+    }
+   ],
+   "text": "Disable target's next card costing 2+ Energy"
+  },
+  {
+   "id": 58,
+   "name": "Budget Cut",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Tank",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "removeshield",
+     "v": 40
+    }
+   ],
+   "text": "Remove 40 Shield from target"
+  },
+  {
+   "id": 59,
+   "name": "Employee Warning",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "status",
+     "name": "burnout",
+     "dur": 2
+    }
+   ],
+   "text": "Apply Burnout for 2 rounds",
+   "sheetText": "Apply Burnout for 2 turns"
+  },
+  {
+   "id": 60,
+   "name": "Internal Investigation",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "removebuffs"
+    }
+   ],
+   "text": "Remove all buffs from target"
+  },
+  {
+   "id": 61,
+   "name": "Office Politics",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "hype",
+     "v": -20
+    }
+   ],
+   "text": "Reduce Hype by 20"
+  },
+  {
+   "id": 62,
+   "name": "Confidential Report",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "status",
+     "name": "silence",
+     "dur": 1
+    }
+   ],
+   "text": "Silence target for 1 round",
+   "sheetText": "Silence target for 1 turn"
+  },
+  {
+   "id": 63,
+   "name": "Unnecessary Approval",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "delay"
+    }
+   ],
+   "text": "Delay target's next move",
+   "note": "Delay = target acts last this round."
+  },
+  {
+   "id": 64,
+   "name": "Corporate Restructuring",
+   "cost": 3,
+   "cat": "Debuff & Control",
+   "cls": "Tank",
+   "rarity": "Epic",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "atkmod",
+     "pct": -20,
+     "dur": 2
+    }
+   ],
+   "text": "Reduce all enemies' Attack by 20% for 2 rounds",
+   "sheetText": "Reduce all enemies' Attack by 20% for 2 turns"
+  },
+  {
+   "id": 65,
+   "name": "Termination Notice",
+   "cost": 3,
+   "cat": "Debuff & Control",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 35,
+     "hits": 1
+    },
+    {
+     "k": "execute",
+     "pct": 0.1
+    }
+   ],
+   "text": "Deal 35 damage; execute below 10% HP"
+  },
+  {
+   "id": 66,
+   "name": "Coffee Break",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 25
+    }
+   ],
+   "text": "Heal ally 25 HP"
+  },
+  {
+   "id": 67,
+   "name": "Team Building",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 20
+    },
+    {
+     "k": "hype",
+     "v": 10
+    }
+   ],
+   "text": "All allies gain 20 Shield and 10 Hype"
+  },
+  {
+   "id": 68,
+   "name": "Work Efficiency",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "energynext",
+     "n": 1
+    }
+   ],
+   "text": "Gain 1 Energy next round",
+   "sheetText": "Gain 1 Energy next turn"
+  },
+  {
+   "id": 69,
+   "name": "Promotion",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "atkmod",
+     "pct": 20,
+     "dur": 2
+    }
+   ],
+   "text": "Increase ally Attack by 20% for 2 rounds",
+   "sheetText": "Increase ally Attack by 20% for 2 turns"
+  },
+  {
+   "id": 70,
+   "name": "Salary Day Frenzy",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 20
+    },
+    {
+     "k": "hype",
+     "v": 20
+    }
+   ],
+   "text": "Heal self 20 HP; gain 20 Hype"
+  },
+  {
+   "id": 71,
+   "name": "Group Chat",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "draw",
+     "n": 2
+    }
+   ],
+   "text": "Draw 2 cards"
+  },
+  {
+   "id": 72,
+   "name": "Shared Spreadsheet",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "nextattackbonus",
+     "v": 15
+    }
+   ],
+   "text": "Next ally attack gains 15 damage"
+  },
+  {
+   "id": 73,
+   "name": "Office Lunch",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 10
+    }
+   ],
+   "text": "Heal all allies 10 HP"
+  },
+  {
+   "id": 74,
+   "name": "Employee of the Month",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "atkmod",
+     "pct": 25,
+     "dur": 2
+    }
+   ],
+   "text": "Increase one ally's Attack by 25% for 2 rounds",
+   "sheetText": "Increase one ally's Attack by 25% for 2 turns"
+  },
+  {
+   "id": 75,
+   "name": "Team Leader",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "bonusaction",
+     "maxCost": 1
+    }
+   ],
+   "text": "Give one ally an immediate 1-cost bonus action"
+  },
+  {
+   "id": 76,
+   "name": "Recruitment Drive",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "summon",
+     "unit": "intern",
+     "hp": 50,
+     "dmg": 10
+    }
+   ],
+   "text": "Summon temporary Intern with 50 HP"
+  },
+  {
+   "id": 77,
+   "name": "IT Support",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Common",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "cleanse",
+     "names": [
+      "jam",
+      "silence"
+     ]
+    }
+   ],
+   "text": "Remove Jam and Silence from an ally"
+  },
+  {
+   "id": 78,
+   "name": "Payroll Bonus",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "hype",
+     "v": 20
+    }
+   ],
+   "text": "Gain 20 Hype",
+   "sheetText": "Gain 2 Hype",
+   "note": "Hype 2 became 20."
+  },
+  {
+   "id": 79,
+   "name": "Corporate Merger",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "transfershield",
+     "v": 20
+    }
+   ],
+   "text": "Transfer 20 Shield from one ally to another",
+   "note": "Needs a second pick: the ally that receives the Shield."
+  },
+  {
+   "id": 80,
+   "name": "Motivational Speech",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "atkmod",
+     "pct": 15,
+     "dur": 1
+    }
+   ],
+   "text": "All allies gain 15% Attack for 1 round",
+   "sheetText": "All allies gain 15 Attack for 1 turn",
+   "note": "Flat Attack 15 became a percentage."
+  },
+  {
+   "id": 81,
+   "name": "New Employee Orientation",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "draw",
+     "n": 1
+    },
+    {
+     "k": "shield",
+     "v": 10
+    }
+   ],
+   "text": "Draw 1 card; gain 10 Shield"
+  },
+  {
+   "id": 82,
+   "name": "Strategic Planning",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "preview",
+     "n": 3,
+     "pick": 1
+    }
+   ],
+   "text": "Preview 3 cards; choose 1"
+  },
+  {
+   "id": 83,
+   "name": "Office Rumor Network",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 1
+    }
+   ],
+   "text": "Mark all enemies"
+  },
+  {
+   "id": 84,
+   "name": "Work-Life Balance",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 30
+    },
+    {
+     "k": "cleanse",
+     "n": 1
+    }
+   ],
+   "text": "Heal 30 HP; remove 1 debuff"
+  },
+  {
+   "id": 85,
+   "name": "Company Anniversary",
+   "cost": 3,
+   "cat": "Support",
+   "cls": "Tank",
+   "rarity": "Epic",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 25
+    },
+    {
+     "k": "shield",
+     "v": 25
+    }
+   ],
+   "text": "All allies heal 25 HP and gain 25 Shield"
+  },
+  {
+   "id": 86,
+   "name": "CEO's Final Decision",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Legendary",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 100,
+     "hits": 1
+    }
+   ],
+   "text": "Deal 100 damage to one enemy"
+  },
+  {
+   "id": 87,
+   "name": "System Shutdown",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Legendary",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 70,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "silence",
+     "dur": 1
+    }
+   ],
+   "text": "Deal 70 damage to all enemies; Silence 1 round",
+   "sheetText": "Deal 70 damage to all enemies; Silence 1 turn"
+  },
+  {
+   "id": 88,
+   "name": "Audit Apocalypse",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "removebuffs"
+    },
+    {
+     "k": "dmg",
+     "v": 60,
+     "hits": 1,
+     "perBuffRemoved": 20
+    }
+   ],
+   "text": "Deal 60 damage; +20 damage per enemy buff removed"
+  },
+  {
+   "id": 89,
+   "name": "Procurement Powerbomb",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "removeshield",
+     "v": "all"
+    },
+    {
+     "k": "dmg",
+     "v": 80,
+     "hits": 1
+    }
+   ],
+   "text": "Deal 80 damage; remove all Shield"
+  },
+  {
+   "id": 90,
+   "name": "HR Termination",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 50,
+     "hits": 1
+    },
+    {
+     "k": "execute",
+     "pct": 0.2
+    }
+   ],
+   "text": "Deal 50 damage; execute below 20% HP"
+  },
+  {
+   "id": 91,
+   "name": "All-Hands Meeting",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Tank",
+   "rarity": "Epic",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "status",
+     "name": "stun",
+     "dur": 1
+    },
+    {
+     "k": "shield",
+     "v": 30,
+     "on": "allies"
+    }
+   ],
+   "text": "Stun all enemies for 1 action; allies gain 30 Shield"
+  },
+  {
+   "id": 92,
+   "name": "Printer of Doom",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 50,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "jam",
+     "dur": 1
+    }
+   ],
+   "text": "Deal 50 damage to all enemies; apply Jam"
+  },
+  {
+   "id": 93,
+   "name": "Promotion To Glory",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Rusher",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 80,
+     "hits": 1
+    },
+    {
+     "k": "hype",
+     "v": 50,
+     "on": "self"
+    }
+   ],
+   "text": "Deal 80 damage; gain 50 Hype"
+  },
+  {
+   "id": 94,
+   "name": "The Boss Is Watching",
+   "cost": 2,
+   "cat": "Ultimate",
+   "cls": "Rusher",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 60,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 2
+    }
+   ],
+   "text": "Deal 60 damage; Mark target for 2 rounds",
+   "sheetText": "Deal 60 damage; Mark target for 2 turns"
+  },
+  {
+   "id": 95,
+   "name": "The Great Resignation",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 70,
+     "hits": 1
+    },
+    {
+     "k": "heal",
+     "v": 30,
+     "on": "self"
+    }
+   ],
+   "text": "Deal 70 damage; heal self 30 HP"
+  },
+  {
+   "id": 96,
+   "name": "Payroll Apocalypse",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Rusher",
+   "rarity": "Epic",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 40,
+     "hits": 1
+    },
+    {
+     "k": "energynext",
+     "n": 2,
+     "on": "self"
+    }
+   ],
+   "text": "Deal 40 damage to all enemies; gain 2 Energy next round",
+   "sheetText": "Deal 40 damage to all enemies; gain 2 Energy next turn"
+  },
+  {
+   "id": 97,
+   "name": "Corporate Takeover",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Legendary",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 90,
+     "hits": 1
+    },
+    {
+     "k": "stealshield",
+     "v": 30
+    }
+   ],
+   "text": "Deal 90 damage; steal 30 Shield"
+  },
+  {
+   "id": 98,
+   "name": "Mandatory Team Meeting",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 35,
+     "hits": 1
+    },
+    {
+     "k": "atkmod",
+     "pct": -25,
+     "dur": 2
+    }
+   ],
+   "text": "Deal 35 damage to all enemies; reduce Attack by 25%",
+   "note": "Assumed 2 rounds."
+  },
+  {
+   "id": 99,
+   "name": "Deskbreaker 3000",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Legendary",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 110,
+     "hits": 1
+    },
+    {
+     "k": "selfhp",
+     "v": -20,
+     "on": "self"
+    }
+   ],
+   "text": "Deal 110 damage; lose 20 HP"
+  },
+  {
+   "id": 100,
+   "name": "World's Best Employee",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Tank",
+   "rarity": "Legendary",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 80,
+     "hits": 1
+    },
+    {
+     "k": "heal",
+     "v": 20,
+     "on": "allies"
+    },
+    {
+     "k": "hype",
+     "v": 30,
+     "on": "allies"
+    }
+   ],
+   "text": "Deal 80 damage; allies heal 20 HP; gain 30 Hype"
+  }
+ ]
+}

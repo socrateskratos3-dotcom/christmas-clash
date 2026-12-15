@@ -1,0 +1,52 @@
+# Card Battle rules (phase 0 draft)
+
+Proposals to test in the simulator. Change numbers in `tools/make_cards.py`, run `python3 tools/make_cards.py`, then `node validate.js`.
+
+## Battle
+- Each side has 3 fighters. Each fighter carries 4 cards (no duplicates on one fighter, at most 2 copies of a card per team). The team deck is 12 cards.
+- A **round**: both teams draw 3 cards and get 3 energy, pick cards in secret, then actions resolve in fighter speed order (fastest first). Hand carries over, up to 6 cards. Unused energy is lost.
+- An **action** is one card played. A **round** is one pass of everyone's actions. No other time words are used on cards.
+- A card of the fighter's own class gets +10% effect. Attack cards are also scaled by the fighter's Power (about 0.9 to 1.16).
+- A fighter is defeated at 0 HP. The team that loses all fighters loses the battle.
+
+## Targets
+`E` one chosen enemy, `EA` all enemies, `ER` a random enemy, `S` self, `A` one chosen ally (may be self), `AA` all allies.
+An effect with `on: self | allies | enemies` acts on that group instead of the card target.
+
+## Keywords
+| Keyword | Rule |
+| --- | --- |
+| Shield | Absorbs damage before HP. Lasts until the end of the next round. |
+| Heal | Restores HP, never above the maximum. |
+| Hype | A 0 to 100 meter per fighter. At 100, its next Ultimate costs 1 less energy, then Hype resets to 0. |
+| Attack | Always a percentage change to the damage a fighter deals. |
+| Draw | Take cards from the team deck; when empty, shuffle the discard pile back in. |
+| Energy | 3 per round. "Gain 1 Energy next round" adds 1 to the next round. |
+| Jam | The target's next card costs 1 more energy. |
+| Silence | The target cannot play Ultimate cards for the stated time. |
+| Stun | The target skips its next action. |
+| Mark | The next attack on the marked fighter deals 20% more, then the Mark ends. |
+| Burnout | The fighter loses 10 HP at the end of each round for the stated time. |
+| Evade | The next single-target attack on this fighter misses. |
+| Execute | Defeats the target if its HP is below the stated percentage (after any damage). |
+| Taunt | Enemy single-target cards must pick this fighter for 1 round. |
+| Intercept | The next single-target attack on an ally hits this fighter instead. |
+| Reflect | Returns a percentage of the damage this fighter takes this round to the attacker. |
+| Push / Delay | The target acts last this round. |
+| Critical hit | 10% chance on any damaging card, +50% damage. Corporate Insurance prevents the next one. |
+| Summon | Recruitment Drive adds a temporary Intern: 50 HP, no cards, hits for 10 each round. |
+
+## Assumptions made while structuring the cards
+These numbers were not on the cards. See the `note` field in `cards.json`.
+- Printer Punch: +10 damage against a target with Shield.
+- Annual Review Beatdown: +15 damage against a target with any debuff.
+- Contract Crusher removes the 20 Shield before its damage lands.
+- Angry Email, Broken Elevator and Mandatory Team Meeting debuffs last 2 rounds.
+- Micromanagement and Corporate Merger need a second pick (an ally).
+
+## Rule fixes applied to the sheet text
+- Hype: three cards used 1 or 2; now 10 and 20.
+- Attack: three cards used flat numbers; now percentages (Angry Email 10%, Performance Review 15%, Motivational Speech 15%).
+- "Turn" became "round" on every card; 22 cards have different text than the printed art (see `sheetText` in `cards.json`).
+- One rarity per card: 30 Common, 40 Rare, 25 Epic, 5 Legendary (the five strongest Ultimates).
+- 25 cards per class.

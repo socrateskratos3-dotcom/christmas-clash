@@ -1,0 +1,1467 @@
+[
+ {
+  "n": 1,
+  "cat": "Attack",
+  "t": [
+   "STAPLER SHOT",
+   "1",
+   "ATTACK",
+   "25 damage",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "001_stapler_shot.svg"
+ },
+ {
+  "n": 2,
+  "cat": "Attack",
+  "t": [
+   "PAPERWORK BARRAGE",
+   "2",
+   "ATTACK",
+   "15 damage \u00d7 3 hits",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "002_paperwork_barrage.svg"
+ },
+ {
+  "n": 3,
+  "cat": "Attack",
+  "t": [
+   "COFFEE-FUELED RAGE",
+   "1",
+   "ATTACK",
+   "20 damage; gain 1 Hype",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "003_coffee_fueled_rage.svg"
+ },
+ {
+  "n": 4,
+  "cat": "Attack",
+  "t": [
+   "DEADLINE SLAM",
+   "2",
+   "ATTACK",
+   "45 damage",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "004_deadline_slam.svg"
+ },
+ {
+  "n": 5,
+  "cat": "Attack",
+  "t": [
+   "KEYBOARD SMASH",
+   "1",
+   "ATTACK",
+   "20 damage; 20% chance to",
+   "Jam",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "005_keyboard_smash.svg"
+ },
+ {
+  "n": 6,
+  "cat": "Attack",
+  "t": [
+   "OFFICE CHAIR CHARGE",
+   "2",
+   "ATTACK",
+   "40 damage; push target",
+   "back",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "006_office_chair_charge.svg"
+ },
+ {
+  "n": 7,
+  "cat": "Attack",
+  "t": [
+   "PRINTER PUNCH",
+   "1",
+   "ATTACK",
+   "25 damage; bonus vs.",
+   "Shield",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "007_printer_punch.svg"
+ },
+ {
+  "n": 8,
+  "cat": "Attack",
+  "t": [
+   "DESK DIVE",
+   "2",
+   "ATTACK",
+   "35 damage to a random",
+   "enemy",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "008_desk_dive.svg"
+ },
+ {
+  "n": 9,
+  "cat": "Attack",
+  "t": [
+   "FILE CABINET DROP",
+   "3",
+   "ATTACK",
+   "65 damage",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "009_file_cabinet_drop.svg"
+ },
+ {
+  "n": 10,
+  "cat": "Attack",
+  "t": [
+   "ANGRY EMAIL",
+   "1",
+   "ATTACK",
+   "20 damage; reduce Attack",
+   "by 5",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "010_angry_email.svg"
+ },
+ {
+  "n": 11,
+  "cat": "Attack",
+  "t": [
+   "SPREADSHEET STRIKE",
+   "1",
+   "ATTACK",
+   "25 damage",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "011_spreadsheet_strike.svg"
+ },
+ {
+  "n": 12,
+  "cat": "Attack",
+  "t": [
+   "MOUSE CLICK COMBO",
+   "1",
+   "ATTACK",
+   "10 damage \u00d7 3 hits",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "012_mouse_click_combo.svg"
+ },
+ {
+  "n": 13,
+  "cat": "Attack",
+  "t": [
+   "OVERTIME ELBOW",
+   "2",
+   "ATTACK",
+   "45 damage; lose 10 HP",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "013_overtime_elbow.svg"
+ },
+ {
+  "n": 14,
+  "cat": "Attack",
+  "t": [
+   "MEETING ROOM BRAWL",
+   "2",
+   "ATTACK",
+   "25 damage to all enemies",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "014_meeting_room_brawl.svg"
+ },
+ {
+  "n": 15,
+  "cat": "Attack",
+  "t": [
+   "PROJECT DEADLINE",
+   "3",
+   "ATTACK",
+   "70 damage",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "015_project_deadline.svg"
+ },
+ {
+  "n": 16,
+  "cat": "Attack",
+  "t": [
+   "COFFEE MUG SWING",
+   "1",
+   "ATTACK",
+   "30 damage",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "016_coffee_mug_swing.svg"
+ },
+ {
+  "n": 17,
+  "cat": "Attack",
+  "t": [
+   "DOUBLE MONITOR SLAM",
+   "2",
+   "ATTACK",
+   "50 damage",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "017_double_monitor_slam.svg"
+ },
+ {
+  "n": 18,
+  "cat": "Attack",
+  "t": [
+   "LUNCH BREAK AMBUSH",
+   "1",
+   "ATTACK",
+   "25 damage; gain 10 Shield",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "018_lunch_break_ambush.svg"
+ },
+ {
+  "n": 19,
+  "cat": "Attack",
+  "t": [
+   "OFFICE SUPPLY FRENZY",
+   "2",
+   "ATTACK",
+   "20 damage \u00d7 2 hits",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "019_office_supply_frenzy.svg"
+ },
+ {
+  "n": 20,
+  "cat": "Attack",
+  "t": [
+   "REPORT SUBMISSION",
+   "1",
+   "ATTACK",
+   "25 damage; draw 1 card",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "020_report_submission.svg"
+ },
+ {
+  "n": 21,
+  "cat": "Attack",
+  "t": [
+   "BOSS'S DESK SLAM",
+   "3",
+   "ATTACK",
+   "60 damage; Stun if target",
+   "below 30% HP",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "021_boss_s_desk_slam.svg"
+ },
+ {
+  "n": 22,
+  "cat": "Attack",
+  "t": [
+   "RUBBER STAMP STRIKE",
+   "1",
+   "ATTACK",
+   "20 damage; apply Mark",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "022_rubber_stamp_strike.svg"
+ },
+ {
+  "n": 23,
+  "cat": "Attack",
+  "t": [
+   "CONTRACT CRUSHER",
+   "2",
+   "ATTACK",
+   "40 damage; remove 20",
+   "Shield",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "023_contract_crusher.svg"
+ },
+ {
+  "n": 24,
+  "cat": "Attack",
+  "t": [
+   "ANNUAL REVIEW BEATDOWN",
+   "2",
+   "ATTACK",
+   "50 damage; bonus vs.",
+   "debuffed targets",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "024_annual_review_beatdown.svg"
+ },
+ {
+  "n": 25,
+  "cat": "Attack",
+  "t": [
+   "CORPORATE CHAOS",
+   "3",
+   "ATTACK",
+   "30 damage to all enemies",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "025_corporate_chaos.svg"
+ },
+ {
+  "n": 26,
+  "cat": "Defense",
+  "t": [
+   "OFFICE CHAIR SHIELD",
+   "1",
+   "DEFENSE",
+   "Gain 35 Shield",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "026_office_chair_shield.svg"
+ },
+ {
+  "n": 27,
+  "cat": "Defense",
+  "t": [
+   "PAPER ARMOR",
+   "1",
+   "DEFENSE",
+   "Gain 25 Shield; draw 1",
+   "card",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "027_paper_armor.svg"
+ },
+ {
+  "n": 28,
+  "cat": "Defense",
+  "t": [
+   "LAPTOP BLOCK",
+   "1",
+   "DEFENSE",
+   "Gain 20 Shield; reduce",
+   "next hit by 10",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "028_laptop_block.svg"
+ },
+ {
+  "n": 29,
+  "cat": "Defense",
+  "t": [
+   "?",
+   "?",
+   "?",
+   "NOT MY PROBLEM",
+   "0",
+   "DEFENSE",
+   "Gain 10 Shield; remove 1",
+   "debuff",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "029_not_my_problem.svg"
+ },
+ {
+  "n": 30,
+  "cat": "Defense",
+  "t": [
+   "FILING CABINET COVER",
+   "2",
+   "DEFENSE",
+   "Gain 50 Shield",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "030_filing_cabinet_cover.svg"
+ },
+ {
+  "n": 31,
+  "cat": "Defense",
+  "t": [
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "CORPORATE INSURANCE",
+   "2",
+   "DEFENSE",
+   "Gain 30 Shield; prevent",
+   "next critical hit",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "031_corporate_insurance.svg"
+ },
+ {
+  "n": 32,
+  "cat": "Defense",
+  "t": [
+   "HR PROTECTION",
+   "1",
+   "DEFENSE",
+   "Gain 20 Shield; protect an",
+   "ally",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "032_hr_protection.svg"
+ },
+ {
+  "n": 33,
+  "cat": "Defense",
+  "t": [
+   "COFFEE IMMUNITY",
+   "1",
+   "DEFENSE",
+   "Reduce incoming damage by",
+   "30% this turn",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "033_coffee_immunity.svg"
+ },
+ {
+  "n": 34,
+  "cat": "Defense",
+  "t": [
+   "EMERGENCY SICK LEAVE",
+   "2",
+   "DEFENSE",
+   "Heal 35 HP",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "034_emergency_sick_leave.svg"
+ },
+ {
+  "n": 35,
+  "cat": "Defense",
+  "t": [
+   "WORK FROM HOME",
+   "1",
+   "DEFENSE",
+   "Gain 20 Shield; evade next",
+   "single-target attack",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "035_work_from_home.svg"
+ },
+ {
+  "n": 36,
+  "cat": "Defense",
+  "t": [
+   "DESK FORTIFICATION",
+   "2",
+   "DEFENSE",
+   "All allies gain 20 Shield",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "036_desk_fortification.svg"
+ },
+ {
+  "n": 37,
+  "cat": "Defense",
+  "t": [
+   "LEGAL DEPARTMENT",
+   "2",
+   "DEFENSE",
+   "Reflect 20% of damage",
+   "received this turn",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "037_legal_department.svg"
+ },
+ {
+  "n": 38,
+  "cat": "Defense",
+  "t": [
+   "EMPLOYEE BENEFITS",
+   "1",
+   "DEFENSE",
+   "Heal 15 HP; gain 15 Shield",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "038_employee_benefits.svg"
+ },
+ {
+  "n": 39,
+  "cat": "Defense",
+  "t": [
+   "STRESS BALL DEFENSE",
+   "1",
+   "DEFENSE",
+   "Gain 25 Shield; gain 1",
+   "Hype",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "039_stress_ball_defense.svg"
+ },
+ {
+  "n": 40,
+  "cat": "Defense",
+  "t": [
+   "UNION PROTECTION",
+   "2",
+   "DEFENSE",
+   "Reduce damage to all",
+   "allies by 25% this turn",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "040_union_protection.svg"
+ },
+ {
+  "n": 41,
+  "cat": "Defense",
+  "t": [
+   "SECURITY GUARD",
+   "1",
+   "DEFENSE",
+   "Intercept next attack",
+   "targeting an ally",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "041_security_guard.svg"
+ },
+ {
+  "n": 42,
+  "cat": "Defense",
+  "t": [
+   "Z",
+   "Z",
+   "z",
+   "SICK DAY RECOVERY",
+   "2",
+   "DEFENSE",
+   "Heal 25 HP; remove Burnout",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "042_sick_day_recovery.svg"
+ },
+ {
+  "n": 43,
+  "cat": "Defense",
+  "t": [
+   "EXECUTIVE PROTECTION",
+   "2",
+   "DEFENSE",
+   "Gain 40 Shield; Taunt",
+   "enemies",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "043_executive_protection.svg"
+ },
+ {
+  "n": 44,
+  "cat": "Defense",
+  "t": [
+   "EXIT",
+   "EMERGENCY EVACUATION",
+   "2",
+   "DEFENSE",
+   "Evade next attack; lose 10",
+   "Hype",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "044_emergency_evacuation.svg"
+ },
+ {
+  "n": 45,
+  "cat": "Defense",
+  "t": [
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "GOLDEN PARACHUTE",
+   "3",
+   "DEFENSE",
+   "Gain 60 Shield; heal 20 HP",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "045_golden_parachute.svg"
+ },
+ {
+  "n": 46,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "Z",
+   "Z",
+   "z",
+   "MANDATORY OVERTIME",
+   "2",
+   "DEBUFF & CONTROL",
+   "Enemy deals 20% less",
+   "damage next turn",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "046_mandatory_overtime.svg"
+ },
+ {
+  "n": 47,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "PERFORMANCE REVIEW",
+   "1",
+   "DEBUFF & CONTROL",
+   "Reduce Attack by 15 for 2",
+   "turns",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "047_performance_review.svg"
+ },
+ {
+  "n": 48,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "!",
+   "HR WARNING",
+   "1",
+   "DEBUFF & CONTROL",
+   "Silence next special",
+   "ability",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "048_hr_warning.svg"
+ },
+ {
+  "n": 49,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "MEETING THAT COULD BE AN EMAIL",
+   "2",
+   "DEBUFF & CONTROL",
+   "Stun 1 enemy for 1 action",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "049_meeting_that_could_be_an_email.svg"
+ },
+ {
+  "n": 50,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "PRINTER JAM",
+   "1",
+   "DEBUFF & CONTROL",
+   "Target loses 1 Energy next",
+   "turn",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "050_printer_jam.svg"
+ },
+ {
+  "n": 51,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "MICROMANAGEMENT",
+   "1",
+   "DEBUFF & CONTROL",
+   "Force target to attack",
+   "selected ally",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "051_micromanagement.svg"
+ },
+ {
+  "n": 52,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "SPREADSHEET CONFUSION",
+   "1",
+   "DEBUFF & CONTROL",
+   "Reduce Accuracy by 25% for",
+   "2 turns",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "052_spreadsheet_confusion.svg"
+ },
+ {
+  "n": 53,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "$",
+   "$",
+   "UNPAID LEAVE",
+   "2",
+   "DEBUFF & CONTROL",
+   "Prevent healing next turn",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "053_unpaid_leave.svg"
+ },
+ {
+  "n": 54,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "OFFICE GOSSIP",
+   "1",
+   "DEBUFF & CONTROL",
+   "Apply Mark; next attack",
+   "deals 20% more damage",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "054_office_gossip.svg"
+ },
+ {
+  "n": 55,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "BROKEN ELEVATOR",
+   "1",
+   "DEBUFF & CONTROL",
+   "Reduce Speed by 30%",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "055_broken_elevator.svg"
+ },
+ {
+  "n": 56,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "Z",
+   "Z",
+   "z",
+   "ENDLESS MEETING",
+   "2",
+   "DEBUFF & CONTROL",
+   "Stun all enemies for 1",
+   "action",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "056_endless_meeting.svg"
+ },
+ {
+  "n": 57,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "PASSWORD RESET",
+   "1",
+   "DEBUFF & CONTROL",
+   "Disable target's next card",
+   "costing 2+ Energy",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "057_password_reset.svg"
+ },
+ {
+  "n": 58,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "$",
+   "BUDGET CUT",
+   "2",
+   "DEBUFF & CONTROL",
+   "Remove 40 Shield from",
+   "target",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "058_budget_cut.svg"
+ },
+ {
+  "n": 59,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "!",
+   "EMPLOYEE WARNING",
+   "1",
+   "DEBUFF & CONTROL",
+   "Apply Burnout for 2 turns",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "059_employee_warning.svg"
+ },
+ {
+  "n": 60,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "INTERNAL INVESTIGATION",
+   "2",
+   "DEBUFF & CONTROL",
+   "Remove all buffs from",
+   "target",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "060_internal_investigation.svg"
+ },
+ {
+  "n": 61,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "OFFICE POLITICS",
+   "1",
+   "DEBUFF & CONTROL",
+   "Reduce Hype by 20",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "061_office_politics.svg"
+ },
+ {
+  "n": 62,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "CONFIDENTIAL REPORT",
+   "2",
+   "DEBUFF & CONTROL",
+   "Silence target for 1 turn",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "062_confidential_report.svg"
+ },
+ {
+  "n": 63,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "UNNECESSARY APPROVAL",
+   "1",
+   "DEBUFF & CONTROL",
+   "Delay target's next move",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "063_unnecessary_approval.svg"
+ },
+ {
+  "n": 64,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "CORPORATE RESTRUCTURING",
+   "3",
+   "DEBUFF & CONTROL",
+   "Reduce all enemies' Attack",
+   "by 20% for 2 turns",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "064_corporate_restructuring.svg"
+ },
+ {
+  "n": 65,
+  "cat": "Debuff &amp; Control",
+  "t": [
+   "TERMINATION NOTICE",
+   "3",
+   "DEBUFF & CONTROL",
+   "Deal 35 damage; execute",
+   "below 10% HP",
+   "RARE / EPIC",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "065_termination_notice.svg"
+ },
+ {
+  "n": 66,
+  "cat": "Support",
+  "t": [
+   "COFFEE BREAK",
+   "1",
+   "SUPPORT",
+   "Heal ally 25 HP",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "066_coffee_break.svg"
+ },
+ {
+  "n": 67,
+  "cat": "Support",
+  "t": [
+   "TEAM BUILDING",
+   "2",
+   "SUPPORT",
+   "All allies gain 20 Shield",
+   "and 10 Hype",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "067_team_building.svg"
+ },
+ {
+  "n": 68,
+  "cat": "Support",
+  "t": [
+   "WORK EFFICIENCY",
+   "1",
+   "SUPPORT",
+   "Gain 1 Energy next turn",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "068_work_efficiency.svg"
+ },
+ {
+  "n": 69,
+  "cat": "Support",
+  "t": [
+   "PROMOTION",
+   "2",
+   "SUPPORT",
+   "Increase ally Attack by",
+   "20% for 2 turns",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "069_promotion.svg"
+ },
+ {
+  "n": 70,
+  "cat": "Support",
+  "t": [
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "SALARY DAY FRENZY",
+   "2",
+   "SUPPORT",
+   "Heal self 20 HP; gain 20",
+   "Hype",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "070_salary_day_frenzy.svg"
+ },
+ {
+  "n": 71,
+  "cat": "Support",
+  "t": [
+   "GROUP CHAT",
+   "1",
+   "SUPPORT",
+   "Draw 2 cards",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "071_group_chat.svg"
+ },
+ {
+  "n": 72,
+  "cat": "Support",
+  "t": [
+   "SHARED SPREADSHEET",
+   "1",
+   "SUPPORT",
+   "Next ally attack gains 15",
+   "damage",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "072_shared_spreadsheet.svg"
+ },
+ {
+  "n": 73,
+  "cat": "Support",
+  "t": [
+   "OFFICE LUNCH",
+   "1",
+   "SUPPORT",
+   "Heal all allies 10 HP",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "073_office_lunch.svg"
+ },
+ {
+  "n": 74,
+  "cat": "Support",
+  "t": [
+   "EMPLOYEE OF THE MONTH",
+   "2",
+   "SUPPORT",
+   "Increase one ally's Attack",
+   "by 25% for 2 turns",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "074_employee_of_the_month.svg"
+ },
+ {
+  "n": 75,
+  "cat": "Support",
+  "t": [
+   "TEAM LEADER",
+   "2",
+   "SUPPORT",
+   "Give one ally an immediate",
+   "1-cost bonus action",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "075_team_leader.svg"
+ },
+ {
+  "n": 76,
+  "cat": "Support",
+  "t": [
+   "RECRUITMENT DRIVE",
+   "2",
+   "SUPPORT",
+   "Summon temporary Intern",
+   "with 50 HP",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "076_recruitment_drive.svg"
+ },
+ {
+  "n": 77,
+  "cat": "Support",
+  "t": [
+   "IT SUPPORT",
+   "1",
+   "SUPPORT",
+   "Remove Jam and Silence",
+   "from an ally",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "077_it_support.svg"
+ },
+ {
+  "n": 78,
+  "cat": "Support",
+  "t": [
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "PAYROLL BONUS",
+   "1",
+   "SUPPORT",
+   "Gain 2 Hype",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "078_payroll_bonus.svg"
+ },
+ {
+  "n": 79,
+  "cat": "Support",
+  "t": [
+   "CORPORATE MERGER",
+   "2",
+   "SUPPORT",
+   "Transfer 20 Shield from",
+   "one ally to another",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "079_corporate_merger.svg"
+ },
+ {
+  "n": 80,
+  "cat": "Support",
+  "t": [
+   "MOTIVATIONAL SPEECH",
+   "2",
+   "SUPPORT",
+   "All allies gain 15 Attack",
+   "for 1 turn",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "080_motivational_speech.svg"
+ },
+ {
+  "n": 81,
+  "cat": "Support",
+  "t": [
+   "NEW EMPLOYEE ORIENTATION",
+   "1",
+   "SUPPORT",
+   "Draw 1 card; gain 10",
+   "Shield",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "081_new_employee_orientation.svg"
+ },
+ {
+  "n": 82,
+  "cat": "Support",
+  "t": [
+   "STRATEGIC PLANNING",
+   "1",
+   "SUPPORT",
+   "Preview 3 cards; choose 1",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "082_strategic_planning.svg"
+ },
+ {
+  "n": 83,
+  "cat": "Support",
+  "t": [
+   "OFFICE RUMOR NETWORK",
+   "2",
+   "SUPPORT",
+   "Mark all enemies",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "083_office_rumor_network.svg"
+ },
+ {
+  "n": 84,
+  "cat": "Support",
+  "t": [
+   "WORK-LIFE BALANCE",
+   "2",
+   "SUPPORT",
+   "Heal 30 HP; remove 1",
+   "debuff",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "084_work_life_balance.svg"
+ },
+ {
+  "n": 85,
+  "cat": "Support",
+  "t": [
+   "COMPANY ANNIVERSARY",
+   "3",
+   "SUPPORT",
+   "All allies heal 25 HP and",
+   "gain 25 Shield",
+   "COMMON / RARE",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "085_company_anniversary.svg"
+ },
+ {
+  "n": 86,
+  "cat": "Ultimate",
+  "t": [
+   "CEO'S FINAL DECISION",
+   "3",
+   "ULTIMATE",
+   "Deal 100 damage to one",
+   "enemy",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "086_ceo_s_final_decision.svg"
+ },
+ {
+  "n": 87,
+  "cat": "Ultimate",
+  "t": [
+   "X_X",
+   "SYSTEM SHUTDOWN",
+   "3",
+   "ULTIMATE",
+   "Deal 70 damage to all",
+   "enemies; Silence 1 turn",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "087_system_shutdown.svg"
+ },
+ {
+  "n": 88,
+  "cat": "Ultimate",
+  "t": [
+   "AUDIT APOCALYPSE",
+   "3",
+   "ULTIMATE",
+   "Deal 60 damage; +20 damage",
+   "per enemy buff removed",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "088_audit_apocalypse.svg"
+ },
+ {
+  "n": 89,
+  "cat": "Ultimate",
+  "t": [
+   "PROCUREMENT POWERBOMB",
+   "3",
+   "ULTIMATE",
+   "Deal 80 damage; remove all",
+   "Shield",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "089_procurement_powerbomb.svg"
+ },
+ {
+  "n": 90,
+  "cat": "Ultimate",
+  "t": [
+   "HR TERMINATION",
+   "3",
+   "ULTIMATE",
+   "Deal 50 damage; execute",
+   "below 20% HP",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "090_hr_termination.svg"
+ },
+ {
+  "n": 91,
+  "cat": "Ultimate",
+  "t": [
+   "ALL-HANDS MEETING",
+   "3",
+   "ULTIMATE",
+   "Stun all enemies for 1",
+   "action; allies gain 30",
+   "Shield",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "091_all_hands_meeting.svg"
+ },
+ {
+  "n": 92,
+  "cat": "Ultimate",
+  "t": [
+   "PRINTER OF DOOM",
+   "3",
+   "ULTIMATE",
+   "Deal 50 damage to all",
+   "enemies; apply Jam",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "092_printer_of_doom.svg"
+ },
+ {
+  "n": 93,
+  "cat": "Ultimate",
+  "t": [
+   "PROMOTION TO GLORY",
+   "3",
+   "ULTIMATE",
+   "Deal 80 damage; gain 50",
+   "Hype",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "093_promotion_to_glory.svg"
+ },
+ {
+  "n": 94,
+  "cat": "Ultimate",
+  "t": [
+   "THE BOSS IS WATCHING",
+   "2",
+   "ULTIMATE",
+   "Deal 60 damage; Mark",
+   "target for 2 turns",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "094_the_boss_is_watching.svg"
+ },
+ {
+  "n": 95,
+  "cat": "Ultimate",
+  "t": [
+   "THE GREAT RESIGNATION",
+   "3",
+   "ULTIMATE",
+   "Deal 70 damage; heal self",
+   "30 HP",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "095_the_great_resignation.svg"
+ },
+ {
+  "n": 96,
+  "cat": "Ultimate",
+  "t": [
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "$",
+   "PAYROLL APOCALYPSE",
+   "3",
+   "ULTIMATE",
+   "Deal 40 damage to all",
+   "enemies; gain 2 Energy",
+   "next turn",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "096_payroll_apocalypse.svg"
+ },
+ {
+  "n": 97,
+  "cat": "Ultimate",
+  "t": [
+   "CORPORATE TAKEOVER",
+   "3",
+   "ULTIMATE",
+   "Deal 90 damage; steal 30",
+   "Shield",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "097_corporate_takeover.svg"
+ },
+ {
+  "n": 98,
+  "cat": "Ultimate",
+  "t": [
+   "MANDATORY TEAM MEETING",
+   "3",
+   "ULTIMATE",
+   "Deal 35 damage to all",
+   "enemies; reduce Attack by",
+   "25%",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "098_mandatory_team_meeting.svg"
+ },
+ {
+  "n": 99,
+  "cat": "Ultimate",
+  "t": [
+   "DESKBREAKER 3000",
+   "3",
+   "ULTIMATE",
+   "Deal 110 damage; lose 20",
+   "HP",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "099_deskbreaker_3000.svg"
+ },
+ {
+  "n": 100,
+  "cat": "Ultimate",
+  "t": [
+   "WORLD'S BEST EMPLOYEE",
+   "3",
+   "ULTIMATE",
+   "Deal 80 damage; allies",
+   "heal 20 HP; gain 30 Hype",
+   "EPIC / LEGENDARY",
+   "WORK HARD. FIGHT HARDER."
+  ],
+  "f": "100_world_s_best_employee.svg"
+ }
+]
