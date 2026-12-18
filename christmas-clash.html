@@ -2136,37 +2136,34 @@ requestAnimationFrame(loop);
   }
   function cardsView(box) {
     const search = H.el('input', 'wk-search'); search.placeholder = 'Search cards, effects or keywords…'; search.value = F.q; search.type = 'search';
-    const filt = H.el('div', 'cb-filters'), grid = H.el('div', 'cb-cards'), cnt = H.el('div', 'wk-count');
+    const pg = H.pager({ w: innerWidth < 520 ? 76 : 92, r: 1 / 0.7, gap: 8, items: [], count: 'cards' });
     const SORTS = { Number: (a, b) => a.id - b.id, Cost: (a, b) => a.cost - b.cost || a.id - b.id, Name: (a, b) => a.name.localeCompare(b.name), Rarity: (a, b) => ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'].indexOf(b.rarity) - ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'].indexOf(a.rarity) || a.id - b.id };
     let timer = 0;
     function draw() {
-      filt.innerHTML = ''; filt.append(seg('Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster'], draw), seg('Type', 'cat', CATS, draw), seg('Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'], draw), seg('Cost', 'cost', [0, 1, 2, 3], draw), seg('Sort', 'sort', [], draw));
-      const sortRow = filt.lastChild; sortRow.innerHTML = ''; sortRow.appendChild(H.el('span', 'fl', 'Sort')); Object.keys(SORTS).forEach(n => { const b = H.el('button', F.sort === n ? 'on' : '', n); b.onclick = () => { F.sort = n; draw(); }; sortRow.appendChild(b); });
       const q = F.q.trim().toLowerCase();
       const list = allCards().filter(c => (F.cls === 'All' || c.cls === F.cls) && (F.cat === 'All' || c.cat === F.cat) && (F.rar === 'All' || c.rarity === F.rar) && (F.cost === 'All' || c.cost === F.cost) && (!q || (c.name + ' ' + c.text + ' ' + c.cls + ' ' + c.cat + ' ' + c.rarity + ' ' + kwOf(c).map(k => k.n).join(' ')).toLowerCase().includes(q))).sort(SORTS[F.sort]);
-      cnt.textContent = list.length + ' of ' + allCards().length + ' cards';
-      grid.innerHTML = '';
-      list.forEach(c => { const t = H.el('div', 'wk-tile'), e = H.cardEl(c, undefined, ''); e.style.width = ''; t.appendChild(e); if (H.CBS.own(c.id)) t.appendChild(H.el('div', 'ok', '✓')); t.onclick = () => { H.sfx('ok'); openPage('card', c.id, list, false); }; t.style.cssText = 'width:clamp(84px,11vw,120px)'; grid.appendChild(t); });
-      if (!list.length) grid.appendChild(H.el('div', 'cb-note', 'No cards match. Try fewer filters.'));
+      pg.set(list.map(c => { const t = H.el('div', 'wk-tile'), e = H.cardEl(c, undefined, ''); t.appendChild(e); if (H.CBS.own(c.id)) t.appendChild(H.el('div', 'ok', '✓')); t.onclick = () => { H.sfx('ok'); openPage('card', c.id, list, false); }; return t; }));
     }
+    const filt = H.selBar([['Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster']], ['Type', 'cat', CATS], ['Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery']], ['Cost', 'cost', [0, 1, 2, 3]], ['Sort', 'sort', Object.keys(SORTS), true]], F, draw);
+    filt.insertBefore(search, filt.firstChild);
     search.oninput = () => { F.q = search.value; clearTimeout(timer); timer = setTimeout(draw, 120); };
-    box.append(search, cnt, filt, grid); draw();
+    box.append(filt, pg.el); draw();
   }
   function kwView(box) {
-    const g = H.el('div', 'wk-kws');
-    KW.forEach(k => { const n = allCards().filter(k.has).length, t = H.el('div', 'wk-kw', '<div class="ic">' + k.i + '</div><div><b>' + esc(k.n) + '</b><small>' + k.g + ' · ' + n + (n === 1 ? ' card' : ' cards') + '</small></div>'); t.style.setProperty('--c', k.col); t.onclick = () => { H.sfx('ok'); openPage('kw', k.id, null, false); }; g.appendChild(t); });
-    box.appendChild(H.el('div', 'cb-sub', KW.length + ' keywords · tap one to see every card that uses it')); box.appendChild(g);
+    const items = [];
+    KW.forEach(k => { const n = allCards().filter(k.has).length, t = H.el('div', 'wk-kw', '<div class="ic">' + k.i + '</div><div><b>' + esc(k.n) + '</b><small>' + k.g + ' · ' + n + (n === 1 ? ' card' : ' cards') + '</small></div>'); t.style.setProperty('--c', k.col); t.onclick = () => { H.sfx('ok'); openPage('kw', k.id, null, false); }; items.push(t); });
+    box.appendChild(H.pager({ flow: true, cls: 'wk-kws', items, gap: 8 }).el);
   }
   function classView(box) {
-    const g = H.el('div', 'wk-cls'), all = allCards().filter(c => c.only === undefined);
+    const items = [], all = allCards().filter(c => c.only === undefined);
     ['Rusher', 'Brawler', 'Tank', 'Caster', 'Angel'].forEach(k => {
       const cs = all.filter(c => c.cls === k), d = H.el('div', 'wk-cl'); d.style.setProperty('--c', CLS[k]);
       let h = '<h4>' + k + '</h4><div class="role">' + CLASSINFO[k][0] + '</div><p>' + CLASSINFO[k][1] + '</p>';
       if (cs.length) { h += '<div class="bars">' + CATS.map(ct => { const n = cs.filter(c => c.cat === ct).length; return `<div class="wk-bar"><span>${ct === 'Debuff & Control' ? 'Debuff' : ct}</span><div class="t"><i style="width:${n / 8 * 100}%"></i></div><em>${n}</em></div>`; }).join('') + '</div>'; }
       d.innerHTML = h; if (cs.length) { const b = H.el('button', 'cb-ghost', 'See ' + cs.length + ' ' + k + ' cards'); b.style.marginTop = '10px'; b.onclick = () => { F = { q: '', cls: k, cat: 'All', rar: 'All', cost: 'All', sort: 'Number' }; sec = 'cards'; H.sfx('ok'); H.redraw(); }; d.appendChild(b); }
-      g.appendChild(d);
+      items.push(d);
     });
-    box.appendChild(H.el('div', 'cb-sub', 'Play a card on a fighter of the same class for +10% damage, Shield and healing')); box.appendChild(g);
+    box.appendChild(H.pager({ flow: true, cls: 'wk-cls', items }).el);
   }
   function rulesView(box) {
     const R = [
@@ -2181,25 +2178,22 @@ requestAnimationFrame(loop);
       ['Overtime', 'From round 14, everyone loses HP at the end of each round, and the loss grows every round, so no fight can stall. At round 30 the team with more total HP wins.'],
       ['Targeting order', 'Forced Target first, then Taunt, then Evade, then Intercept decides who actually takes an attack.'],
       ['Coins and packs', 'Win battles to earn coins, then open packs for new cards. Mastered legendary skins unlock their own Ultimate card.'] ];
-    const w = H.el('div', 'wk-rules'); R.forEach(([t, d], i) => w.appendChild(H.el('div', 'wk-rule', '<div class="n">' + (i + 1) + '</div><div><b>' + t + '</b><p>' + d + '</p></div>'))); box.appendChild(w);
+    box.appendChild(H.pager({ flow: true, cls: 'wk-rules', items: R.map(([t, d], i) => H.el('div', 'wk-rule', '<div class="n">' + (i + 1) + '</div><div><b>' + t + '</b><p>' + d + '</p></div>')) }).el);
   }
   function rarityView(box) {
-    const all = allCards(), g = H.el('div', 'wk-rar'), odds = { Common: '60%', Rare: '28%', Epic: '10%', Legendary: '2%', Mastery: '—' };
-    ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'].forEach(r => { const cs = all.filter(c => c.rarity === r), own = cs.filter(c => H.CBS.own(c.id) > 0).length, t = H.el('div', 'wk-ra', '<b>' + r + '</b><div class="big">' + own + '/' + cs.length + '</div><small>' + (r === 'Mastery' ? 'Not in packs. Unlocked by mastering a legendary skin (300 XP).' : 'Pack chance per card: ' + odds[r] + (r === 'Common' ? '. You start with 2 of each.' : '')) + '</small>'); t.style.setProperty('--c', RAR[r]); t.style.cursor = 'pointer'; t.onclick = () => { F = { q: '', cls: 'All', cat: 'All', rar: r, cost: 'All', sort: 'Number' }; sec = 'cards'; H.sfx('ok'); H.redraw(); }; g.appendChild(t); });
-    box.appendChild(H.el('div', 'cb-sub', 'Tap a rarity to browse its cards')); box.appendChild(g);
-    const types = H.el('div', 'wk-rules'); types.style.marginTop = '6px';
-    CATS.forEach(ct => { const cs = all.filter(c => c.cat === ct && c.only === undefined); const costs = cs.map(c => c.cost); types.appendChild(H.el('div', 'wk-rule', '<div class="n" style="background:none;font-size:22px">' + CATICON[ct] + '</div><div><b>' + ct + ' · ' + cs.length + ' cards · cost ' + Math.min(...costs) + '-' + Math.max(...costs) + '</b><p>' + CATDESC[ct] + '</p></div>')); });
-    box.appendChild(H.el('div', 'cb-sub', 'Card types')); box.appendChild(types);
+    const all = allCards(), items = [], odds = { Common: '60%', Rare: '28%', Epic: '10%', Legendary: '2%', Mastery: '—' };
+    ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'].forEach(r => { const cs = all.filter(c => c.rarity === r), own = cs.filter(c => H.CBS.own(c.id) > 0).length, t = H.el('div', 'wk-ra', '<b>' + r + '</b><div class="big">' + own + '/' + cs.length + '</div><small>' + (r === 'Mastery' ? 'Not in packs. Unlocked by mastering a legendary skin (300 XP).' : 'Pack chance per card: ' + odds[r] + (r === 'Common' ? '. You start with 2 of each.' : '')) + '</small>'); t.style.setProperty('--c', RAR[r]); t.style.cursor = 'pointer'; t.onclick = () => { F = { q: '', cls: 'All', cat: 'All', rar: r, cost: 'All', sort: 'Number' }; sec = 'cards'; H.sfx('ok'); H.redraw(); }; items.push(t); });
+    CATS.forEach(ct => { const cs = all.filter(c => c.cat === ct && c.only === undefined); const costs = cs.map(c => c.cost); items.push(H.el('div', 'wk-rule', '<div class="n" style="background:none;font-size:18px;font-weight:900">' + ct.charAt(0) + '</div><div><b>' + ct + ' · ' + cs.length + ' cards · cost ' + Math.min(...costs) + '-' + Math.max(...costs) + '</b><p>' + CATDESC[ct] + '</p></div>')); });
+    box.appendChild(H.pager({ flow: true, cls: 'wk-mix', items }).el);
   }
 
   function render(box) {
     if (!built) { const s = document.createElement('style'); s.id = 'cbw'; s.textContent = CSS; document.head.appendChild(s); built = true; }
     H.redraw = () => { box.innerHTML = ''; render(box); };
-    box.appendChild(H.hdr('Wiki', 'Every card, keyword and rule in the game.'));
     const sub = H.el('div', 'wk-sub');
     [['cards', 'Cards'], ['kw', 'Keywords'], ['cls', 'Classes'], ['rules', 'Rules'], ['rar', 'Rarity']].forEach(([k, n]) => { const b = H.el('button', k === sec ? 'on' : '', n); b.onclick = () => { if (sec === k) return; sec = k; H.sfx('ok'); H.redraw(); }; sub.appendChild(b); });
-    box.appendChild(sub);
-    ({ cards: cardsView, kw: kwView, cls: classView, rules: rulesView, rar: rarityView })[sec](box);
+    const pane = H.el('div', 'cb-subc'); box.append(sub, pane);
+    ({ cards: cardsView, kw: kwView, cls: classView, rules: rulesView, rar: rarityView })[sec](pane);
   }
   function init(h) { H = Object.assign(H || {}, h); }
   function openCard(id) { if (H) { H.sfx('ok'); openPage('card', id, null, false); } }
@@ -2685,6 +2679,74 @@ requestAnimationFrame(loop);
 .fm.run .fm-sk.f{animation:fmin .8s ease-in forwards}.fm.run .fm-core .r1{animation-duration:.5s}.fm.run .fm-core .gem{animation:fmcharge 1s ease-in forwards}.fm.run .fm-flash{animation:fmfl 1s ease-in forwards}
 @keyframes fmin{to{transform:translate(95px,0) scale(.15);opacity:0}}@keyframes fmcharge{to{transform:scale(2);box-shadow:0 0 60px var(--t)}}@keyframes fmfl{0%,70%{opacity:0}100%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){.fm *{animation:none!important}}
+
+/* FIT: every tab fits one screen, long lists use pages */
+#cbx .cb-setup{overflow:hidden!important;padding:8px 10px!important;gap:8px!important;align-items:stretch!important}
+#cbx .cb-setup>.cb-h{display:none}
+#cbx .cb-setup>.cb-note{flex:0 0 auto;align-self:center;padding:3px 12px;font-size:11px}
+#cbx .pg{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:1100px;margin:0 auto}
+#cbx .pg-v{flex:1 1 auto;min-height:0;display:grid;justify-content:center;align-content:center;overflow:hidden;position:relative}
+#cbx .pg-v.flow{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center;align-items:stretch}
+#cbx .pg-v.wk-kws{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));align-content:start;width:100%}
+#cbx .pg-v.wk-cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-content:start;width:100%}
+#cbx .pg-v.wk-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-content:start;width:100%}
+#cbx .pg-v.wk-mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-content:start;width:100%}
+#cbx .pg-v>.cb-card,#cbx .pg-v>.wk-tile{width:var(--cw)!important;height:var(--ch)!important;aspect-ratio:auto!important;min-width:0}
+#cbx .pg-v>.wk-tile .cb-card{width:100%!important;height:100%!important;aspect-ratio:auto!important}
+#cbx .pg-v>.cb-g{width:var(--cw);height:var(--ch)}
+#cbx .pg-v.rows>*{height:var(--ch);min-height:0;overflow:hidden}
+#cbx .pg-b{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:14px;height:30px}
+#cbx .pg-b button{width:46px;height:28px;padding:0;border-radius:8px;border:2px solid #7a5cff99;background:#1a0e3acc;color:#fff;font:900 18px/1 system-ui;cursor:pointer}
+#cbx .pg-b button:disabled{opacity:.3;cursor:default}
+#cbx .pg-b span{font:900 12px system-ui;letter-spacing:1px;color:#c9b8f0;min-width:80px;text-align:center}
+#cbx .cb-subt{flex:0 0 auto;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#cbx .cb-subt button{padding:6px 16px;border-radius:9px;border:2px solid #ffffff22;background:#0007;color:#c9b8f0;font:900 12px system-ui;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+#cbx .cb-subt button.on{border-color:#ffd24a;color:#ffd24a;box-shadow:0 0 10px #ffd24a55}
+#cbx .cb-subc{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;width:100%;max-width:1100px;margin:0 auto;align-items:stretch}
+#cbx .cb-filters.cmp{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;flex:0 0 auto;align-items:center;margin:0}
+#cbx .cb-sel{display:flex;align-items:center;gap:5px;font:800 10px system-ui;letter-spacing:1px;color:#b9a8ee;text-transform:uppercase}
+#cbx .cb-sel select{background:#150a2e;color:#fff;border:1.5px solid #7a5cff88;border-radius:8px;padding:5px 6px;font:700 12px system-ui;max-width:110px}
+#cbx .cb-filters.cmp .wk-search{width:200px;padding:6px 10px 6px 34px;background-position:10px center;background-size:16px;font-size:12px;border-radius:16px}
+#cbx .cb-col.cmp{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+#cbx .cb-col.cmp .cb-sub{margin:0;font:800 12px system-ui}#cbx .cb-col.cmp .cb-rch{margin:0}
+#cbx .cb-modal.cb-deck{overflow:hidden;padding:8px 10px;gap:6px;justify-content:flex-start}
+#cbx .cb-deck .dk-top{flex:0 0 auto}#cbx .cb-deck .cb-slots .cb-card{width:clamp(60px,9vw,96px)}
+/* battle: squad left, roster right on wide screens */
+#cbx .cb-setup.bt{display:flex!important;flex-direction:column}
+#cbx .cb-setup.bt .cb-pan{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;padding:8px;gap:6px}
+#cbx .cb-setup.bt .cb-pan h3{margin:0;font-size:12px}#cbx .cb-setup.bt .cb-flt{margin:0;flex:0 0 auto}
+#cbx .cb-setup.bt .cb-team{flex:0 0 auto}
+#cbx .cb-setup.bt .cb-act,#cbx .cb-setup .cb-act{position:static;width:100%;margin:0;padding:0;background:none;flex:0 0 auto}
+@media (min-width:700px) and (orientation:landscape){#cbx .cb-setup.bt{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"team roster" "act roster";gap:10px 14px}
+ #cbx .cb-setup.bt .cb-team{grid-area:team;align-self:center}#cbx .cb-setup.bt .cb-pan{grid-area:roster}#cbx .cb-setup.bt .cb-act{grid-area:act}#cbx .cb-setup.bt>.cb-note{grid-column:1/-1}}
+/* packs */
+#cbx .pkrow{flex:1 1 auto;min-height:0;display:flex;gap:12px;justify-content:center;align-items:stretch}
+#cbx .pkc{flex:1 1 0;min-width:0;max-width:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;border:2px solid #ffd24a55;border-radius:14px;background:linear-gradient(160deg,#2a1356cc,#0f0826ee);box-shadow:0 0 18px #ffd24a22}
+#cbx .pkc.party{border-color:#ff7ad999;box-shadow:0 0 18px #ff7ad933}
+#cbx .pkc .cb-pack{width:min(24vh,120px);flex:0 0 auto;animation:none}
+#cbx .pkc .cb-pack.party{background:linear-gradient(145deg,#a040ff,#22e0d0)}
+#cbx .pkt{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:0}#cbx .pkt b{font:900 15px system-ui;letter-spacing:2px;color:#ffd24a}#cbx .pkt small{font:700 11px system-ui;color:#c9b8f0}
+#cbx .pkt .cc-o{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}#cbx .pkt .cc-o span{font:800 10px system-ui;padding:2px 7px;border-radius:10px;border:1px solid var(--c);color:var(--c)}
+#cbx .pkt button.cb-cta{padding:10px 16px;font-size:14px;white-space:nowrap}
+#cbx .earn1{flex:0 0 auto;text-align:center;font:700 11px system-ui;color:#b9a8ee}
+#cbx .cb-forge.fm{margin:0 auto;width:min(100%,520px)}
+/* adventure */
+#cbx .pg-v.rows>.cb-stg{padding:4px 10px 4px 6px;gap:8px}
+#cbx .cb-subc .cb-prog{flex:0 0 auto;margin:0}
+#cbx .dg{margin:0 auto}
+/* wiki */
+#cbx .wk-sub{flex:0 0 auto}
+/* short screens (phone landscape) */
+@media (max-height:520px){#cbx .pkc .cb-pack{width:70px}#cbx .pkt small{display:none}#cbx .pkt b{font-size:12px}#cbx .pkc{gap:4px;padding:6px}#cbx .pkt button.cb-cta{padding:6px 12px;font-size:12px}
+ #cbx .cb-forge.fm{padding:8px;gap:6px}#cbx .fm .fm-t small{display:none}#cbx .fm-m{min-height:96px;margin:0}#cbx .fm-sk{width:40px;height:40px}#cbx .fm-in{max-width:100px;gap:5px}#cbx .fm-core{width:76px;height:76px}#cbx .fm-core .gem{inset:16px}#cbx .fm-out{width:50px}#cbx .fm-m{grid-template-columns:1fr 80px 1fr}#cbx .fm-go{padding:6px;font-size:13px}#cbx .fm-tab{padding:4px 2px}#cbx .fm-pool button{padding:4px}
+ #cbx .dg .dsub{display:none}#cbx .cb-subt button{padding:4px 12px}#cbx .cb-setup{padding:4px 8px!important;gap:5px!important}}
+
+@media (max-width:700px){#cbx .pkrow{flex-direction:column}#cbx .pkc{flex-direction:row;max-width:none;gap:12px;justify-content:flex-start}#cbx .pkc .cb-pack{width:min(20vw,84px)}#cbx .pkt{align-items:flex-start;text-align:left;flex:1;min-width:0}#cbx .pkt button.cb-cta{max-width:100%;white-space:normal;font-size:12px;padding:8px 10px}#cbx .pkt .cc-o{justify-content:flex-start}}
+@media (max-height:520px){#cbx .pkrow{flex-direction:row}#cbx .pkc{flex-direction:row;justify-content:flex-start;gap:8px}#cbx .pkc .cb-pack{width:54px;height:auto;aspect-ratio:.7;flex:0 0 auto}#cbx .pkc .cb-pack .pk b{font-size:22px}#cbx .pkc .cb-pack .pk small{display:none}#cbx .pkt{align-items:flex-start;text-align:left}#cbx .pkt .cc-o{justify-content:flex-start}
+ #cbx .rkp>.rk{margin:0 auto;zoom:.62}#cbx .rkp>div:not(.rk):not(.cb-team):not(.cb-act){display:none}#cbx .rkp>.cb-team .sq{padding:6px 4px 4px}#cbx .rkp>.cb-team .sq .mini{display:none}#cbx .rkp>.cb-team .sq .spr{max-height:64px}}
+
+@media (max-height:520px) and (orientation:landscape){#cbx .cb-modal.cb-deck{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto minmax(0,1fr);gap:6px 12px;align-items:stretch}
+ #cbx .cb-deck .dk-top{grid-row:1/3;grid-column:1;align-self:center}#cbx .cb-deck>.cb-filters{grid-column:2;grid-row:1}#cbx .cb-deck>.pg{grid-column:2;grid-row:2}#cbx .cb-deck .dk-top{padding:0;min-width:0}#cbx .cb-deck .dk-top .cb-slots{gap:4px}#cbx .cb-deck .cb-slots .cb-card{width:clamp(40px,5.6vw,58px)}#cbx .cb-deck .cb-modal,#cbx .cb-modal.cb-deck{padding:8px 10px}}
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -2736,6 +2798,38 @@ requestAnimationFrame(loop);
     return n;
   }
   const hdr = (t, s) => el('div', 'cb-h', '<h1>' + t + '</h1><p>' + s + '</p>');
+  // ---- fit-to-screen helpers: pages instead of scrolling ---------------------------------------------------------
+  function pager(o) {
+    const w = el('div', 'pg'), v = el('div', 'pg-v ' + (o.flow ? 'flow ' : '') + (o.cls || '')), bar = el('div', 'pg-b'), pv = el('button', '', '\u2039'), nx = el('button', '', '\u203A'), lb = el('span', '');
+    bar.append(pv, lb, nx); w.append(v, bar);
+    let items = o.items || [], page = 0, pages = 1, brk = [0], first = true;
+    const show = () => { v.innerHTML = ''; const a = brk[page], b = brk[page + 1] === undefined ? items.length : brk[page + 1]; items.slice(a, b).forEach(i => v.appendChild(i));
+      lb.textContent = pages > 1 ? (page + 1) + ' / ' + pages : (o.count ? items.length + ' ' + o.count : ''); pv.disabled = page <= 0; nx.disabled = page >= pages - 1; bar.style.visibility = pages > 1 || o.count ? '' : 'hidden'; };
+    const layout = () => { const W = v.clientWidth, H = v.clientHeight; if (W < 30 || H < 30) return;
+      if (o.flow) { brk = [0]; v.innerHTML = ''; let n = 0; for (let i = 0; i < items.length; i++) { v.appendChild(items[i]); if (n > 0 && v.scrollHeight > v.clientHeight + 1) { brk.push(i); v.innerHTML = ''; v.appendChild(items[i]); n = 1; } else n++; } }
+      else { const g = o.gap == null ? 8 : o.gap; let cols = o.cols || Math.max(1, Math.floor((W + g) / (o.w + g))), cw = (W - (cols - 1) * g) / cols, ch = o.rowH || cw * o.r;
+        if (ch > H) { ch = H; if (!o.rowH) { cw = ch / o.r; cols = Math.max(1, Math.floor((W + g) / (cw + g))); cw = Math.min(cw, (W - (cols - 1) * g) / cols); ch = cw * o.r; } }
+        const rows = Math.max(1, Math.floor((H + g) / (ch + g))), cap = rows * cols;
+        v.style.setProperty('--cw', cw + 'px'); v.style.setProperty('--ch', ch + 'px'); v.style.gridTemplateColumns = 'repeat(' + cols + ',' + (o.cols ? '1fr' : cw + 'px') + ')'; v.style.gridAutoRows = ch + 'px'; v.style.gap = g + 'px';
+        brk = []; for (let i = 0; i < items.length; i += cap) brk.push(i); if (!brk.length) brk = [0]; }
+      pages = brk.length; if (first && o.focus != null) { first = false; page = 0; brk.forEach((b, k) => { if (b <= o.focus) page = k; }); } first = false; page = Math.min(page, pages - 1); show(); };
+    pv.onclick = () => { if (page > 0) { page--; show(); sfx('ok'); } }; nx.onclick = () => { if (page < pages - 1) { page++; show(); sfx('ok'); } };
+    let x0 = null; v.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true }); v.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (dx < -50) nx.onclick(); else if (dx > 50) pv.onclick(); });
+    if (window.ResizeObserver) new ResizeObserver(layout).observe(v); requestAnimationFrame(layout);
+    return { el: w, set(n) { items = n; page = 0; layout(); }, relayout: layout };
+  }
+  const SUBT = {};
+  function subTabs(box, key, defs) {
+    const bar = el('div', 'cb-subt'), pane = el('div', 'cb-subc'); let cur = SUBT[key]; if (!defs.find(d => d[0] === cur)) cur = defs[0][0]; SUBT[key] = cur;
+    defs.forEach(([id, l]) => { const b = el('button', id === cur ? 'on' : '', l); b.onclick = () => { if (id === SUBT[key]) return; sfx('ok'); SUBT[key] = id; bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); pane.innerHTML = ''; defs.find(d => d[0] === id)[2](pane); }; bar.appendChild(b); });
+    box.append(bar, pane); defs.find(d => d[0] === cur)[2](pane);
+  }
+  function selBar(defs, st, redraw) {
+    const bar = el('div', 'cb-filters cmp');
+    defs.forEach(([lb, key, vals, noAll]) => { const w = el('label', 'cb-sel', '<span>' + lb + '</span>'), s = el('select'); (noAll ? vals : ['All'].concat(vals)).forEach(v => { const o = el('option', '', v === 'Debuff & Control' ? 'Debuff' : String(v)); o.value = String(v); s.appendChild(o); });
+      s.value = String(st[key] == null ? (noAll ? vals[0] : 'All') : st[key]); s.onchange = () => { st[key] = s.value !== 'All' && vals.some(x => typeof x === 'number') ? +s.value : s.value; redraw(); }; w.appendChild(s); bar.appendChild(w); });
+    return bar;
+  }
   function setup() {
     clearTimer(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; PVE = null; ME = 0; B = null;
     window.CBFX && CBFX.detach(); root.innerHTML = ''; root.appendChild(el('div', 'cb-snow')); root.appendChild(topbar()); root.appendChild(navbar());
@@ -2743,52 +2837,50 @@ requestAnimationFrame(loop);
     const n = CBS.notice(); if (n) box.appendChild(el('div', 'cb-note', n));
     (tab === 'wiki' ? wikiTab : tab === 'collection' ? collection : tab === 'packs' ? packs : tab === 'ranked' ? rankedTab : tab === 'adventure' ? advTab : battleTab)(box);
   }
-  function wikiInit() { if (window.CBWIKI) CBWIKI.init({ el, hdr, cardEl, sfx, sprite, CBS, ALLC }); }
+  function wikiInit() { if (window.CBWIKI) CBWIKI.init({ el, hdr, cardEl, sfx, sprite, CBS, ALLC, pager, selBar }); }
   function wikiTab(box) { wikiInit(); CBWIKI.render(box); }
   function battleTab(box) {
     const sel = G && G.sel ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3), level = G && G.level || 'normal';
-    box.appendChild(hdr('Choose your squad', 'Pick 3 fighters, then tap one to build its hand of 4 cards.'));
-    const team = el('div', 'cb-team'), grid = el('div', 'cb-grid'), lvl = el('div', 'cb-lvs'), go = el('button', 'cb-cta pulse', 'Start battle'), rnd = el('button', 'cb-ghost', '🎲 Random squad'), flt = el('div', 'cb-flt');
+    box.classList.add('bt');
+    const team = el('div', 'cb-team'), tiles = [], lvl = el('div', 'cb-lvs'), go = el('button', 'cb-cta pulse', 'Start battle'), rnd = el('button', 'cb-ghost', '🎲 Random squad'), flt = el('div', 'cb-flt');
     function paint() {
       team.innerHTML = ''; const t = myTeam(sel);
       t.forEach((f, k) => { const d = el('div', 'sq'); d.style.setProperty('--c', CLS[f.cls]); d.innerHTML = `<span class="sn">${k + 1}</span><img class="spr" src="${sprite(f.id)}" alt=""><div class="cl">${f.cls.toUpperCase()}</div>`; const m = el('div', 'mini'); f.cards.concat(CB.SIG_BY[f.id] ? [CB.SIG_BY[f.id].id] : []).forEach(c => { const i = el('img'); i.src = 'cards/' + String(c).padStart(3, '0') + '.webp'; i.onerror = () => i.remove(); i.title = BY[c].name; m.appendChild(i); }); d.appendChild(m); d.appendChild(el('div', 'ed', '✎ EDIT HAND')); d.onclick = () => deckEditor(f.id, sel, paint); team.appendChild(d); });
       for (let k = sel.length; k < 3; k++) team.appendChild(el('div', 'sq empty', '<span class="sn" style="color:#fff6">' + (k + 1) + '</span><div class="pl">+</div><div class="ed">PICK A FIGHTER</div>'));
-      grid.querySelectorAll('.cb-g').forEach(g => { const i = sel.indexOf(+g.dataset.id); g.classList.toggle('on', i >= 0); g.querySelector('b').textContent = i >= 0 ? i + 1 : ''; }); go.disabled = sel.length !== 3;
+      tiles.forEach(g => { const i = sel.indexOf(+g.dataset.id); g.classList.toggle('on', i >= 0); g.querySelector('b').textContent = i >= 0 ? i + 1 : ''; }); go.disabled = sel.length !== 3;
     }
-    FI.forEach(f => { const g = el('div', 'cb-g', `<img src="${sprite(f.id)}" alt=""><i style="background:${CLS[f.cls]}"></i><b></b>`); g.dataset.id = f.id; g.dataset.cls = f.cls; g.onclick = () => { sfx('ok'); const k = sel.indexOf(f.id); if (k >= 0) sel.splice(k, 1); else { if (sel.length >= 3) sel.shift(); sel.push(f.id); } G = Object.assign(G || {}, { sel: sel.slice() }); paint(); }; grid.appendChild(g); });
-    ['All', 'Rusher', 'Brawler', 'Tank', 'Caster', 'Angel'].forEach(c => { const b = el('button', c === 'All' ? 'on' : '', c); if (CLS[c]) b.style.setProperty('--c', CLS[c]); b.onclick = () => { flt.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); grid.querySelectorAll('.cb-g').forEach(g => { g.style.display = c === 'All' || g.dataset.cls === c ? '' : 'none'; }); }; flt.appendChild(b); });
+    FI.forEach(f => { const g = el('div', 'cb-g', `<img src="${sprite(f.id)}" alt=""><i style="background:${CLS[f.cls]}"></i><b></b>`); g.dataset.id = f.id; g.dataset.cls = f.cls; g.onclick = () => { sfx('ok'); const k = sel.indexOf(f.id); if (k >= 0) sel.splice(k, 1); else { if (sel.length >= 3) sel.shift(); sel.push(f.id); } G = Object.assign(G || {}, { sel: sel.slice() }); paint(); }; tiles.push(g); });
+    ['All', 'Rusher', 'Brawler', 'Tank', 'Caster', 'Angel'].forEach(c => { const b = el('button', c === 'All' ? 'on' : '', c); if (CLS[c]) b.style.setProperty('--c', CLS[c]); b.onclick = () => { flt.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); rp.set(tiles.filter(g => c === 'All' || g.dataset.cls === c)); }; flt.appendChild(b); });
     [['easy', 'EASY', '+8'], ['normal', 'NORMAL', '+15'], ['hard', 'HARD', '+25']].forEach(([k, n, r]) => { const b = el('button', k + (k === level ? ' on' : ''), `${n}<small>${r} 🪙</small>`); b.onclick = () => { sfx('ok'); G = Object.assign(G || {}, { level: k }); lvl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; lvl.appendChild(b); });
     rnd.onclick = () => { sfx('ok'); sel.splice(0, 3, ...randomIds((Date.now() ^ (Math.random() * 1e9)) >>> 0, 3)); G = Object.assign(G || {}, { sel: sel.slice() }); paint(); };
     go.onclick = () => { sfx('ok'); G = Object.assign(G || {}, { sel: sel.slice() }); start(sel.slice(), (G && G.level) || level); };
-    const roster = el('div', 'cb-pan'); roster.appendChild(el('h3', '', 'Roster · 49 fighters')); roster.append(flt, grid);
+    const rp = pager({ w: 58, r: 1.18, gap: 6, items: [] }); setTimeout(() => rp.set(tiles), 0);
+    const roster = el('div', 'cb-pan'); roster.appendChild(el('h3', '', 'Roster · ' + FI.length + ' fighters')); roster.append(flt, rp.el);
     const act = el('div', 'cb-act'), row = el('div', 'r'); row.append(rnd, go); act.append(lvl, row);
     box.append(team, roster, act); paint();
   }
   function modal(html) { const m = el('div', 'cb-ov cb-modal'); m.innerHTML = html; root.appendChild(m); return m; }
-  function filterBar(state, redraw, owned) {
-    const bar = el('div', 'cb-filters'), mk = (label, key, vals) => { const w = el('div', 'cb-seg'); w.appendChild(el('span', 'fl', label)); ['All', ...vals].forEach(v => { const b = el('button', (state[key] || 'All') === v ? 'on' : '', v === 'Debuff & Control' ? 'Debuff' : v); b.onclick = () => { state[key] = v; redraw(); }; w.appendChild(b); }); bar.appendChild(w); };
-    mk('Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster']); mk('Type', 'cat', CATS); mk('Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery']); return bar;
-  }
+  function filterBar(state, redraw) { return selBar([['Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster']], ['Type', 'cat', CATS], ['Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery']]], state, redraw); }
   const passes = (c, f) => (!f.cls || f.cls === 'All' || c.cls === f.cls) && (!f.cat || f.cat === 'All' || c.cat === f.cat) && (!f.rar || f.rar === 'All' || c.rarity === f.rar);
   function collection(box) {
-    const f = {}, grid = el('div', 'cb-cards'), have = CB.CARDS.filter(c => CBS.own(c.id) > 0).length;
-    box.appendChild(hdr('Collection', 'Every card you own. Tap a card to see it big.'));
+    const f = {}, have = CB.CARDS.filter(c => CBS.own(c.id) > 0).length;
     const rc = ['Common', 'Rare', 'Epic', 'Legendary'].map(r => { const all = CB.CARDS.filter(c => c.rarity === r); return `<div style="--c:${RAR[r]}"><b>${all.filter(c => CBS.own(c.id) > 0).length}/${all.length}</b><small>${r}</small></div>`; }).join('') + `<div style="--c:${RAR.Mastery}"><b>${CB.SKIN_CARDS.filter(c => CBS.own(c.id) > 0).length}/${CB.SKIN_CARDS.length}</b><small>Mastery</small></div>`;
-    const head = el('div', 'cb-col', `<div class="cb-sub">${have} / 100 cards collected</div><div class="cb-ov-bar"><i style="width:${have}%"></i></div><div class="cb-rch">${rc}</div>`);
-    const draw = () => { grid.innerHTML = ''; ALLC().filter(c => !c.sig && passes(c, f)).forEach(c => { const n = CBS.own(c.id), e = cardEl(c, undefined, n ? '' : 'na'); e.style.width = ''; if (n > 1) e.appendChild(el('div', 'qn', '×' + n)); e.onclick = () => { const m = modal(''); m.appendChild(cardEl(c, undefined, 'big')); m.appendChild(el('div', '', c.only !== undefined ? (n ? 'Unlocked: ' + c.skin + ' (only this fighter can carry it)' : 'Master ' + c.skin + ' in the main game (300 mastery XP) to unlock this card') : n ? 'You own ' + n : 'Not collected yet')); const w = el('button', 'go', '📖 Open in Wiki'); w.onclick = () => { m.remove(); window.CBWIKI && CBWIKI.openCard(c.id); }; m.appendChild(w); const x = el('button', '', 'Close'); x.onclick = () => m.remove(); m.appendChild(x); }; grid.appendChild(e); }); };
-    box.append(head, filterBar(f, draw), grid); draw();
+    const head = el('div', 'cb-col cmp', `<div class="cb-sub"><b>${have}</b> / 100 cards</div><div class="cb-rch">${rc}</div>`);
+    const pg = pager({ w: innerWidth < 520 ? 76 : 92, r: 1 / 0.7, gap: 8, items: [], count: 'cards' });
+    const draw = () => { pg.set(ALLC().filter(c => !c.sig && passes(c, f)).map(c => { const n = CBS.own(c.id), e = cardEl(c, undefined, n ? '' : 'na'); if (n > 1) e.appendChild(el('div', 'qn', '×' + n)); e.onclick = () => { const m = modal(''); m.appendChild(cardEl(c, undefined, 'big')); m.appendChild(el('div', '', c.only !== undefined ? (n ? 'Unlocked: ' + c.skin + ' (only this fighter can carry it)' : 'Master ' + c.skin + ' in the main game (300 mastery XP) to unlock this card') : n ? 'You own ' + n : 'Not collected yet')); const w = el('button', 'go', 'Open in Wiki'); w.onclick = () => { m.remove(); window.CBWIKI && CBWIKI.openCard(c.id); }; m.appendChild(w); const x = el('button', '', 'Close'); x.onclick = () => m.remove(); m.appendChild(x); }; return e; })); };
+    box.append(head, filterBar(f, draw), pg.el); draw();
   }
   function deckEditor(fid, sel, done) {
     const fi = FI.find(x => x.id === fid), cur = CBS.deckFor(fid), others = sel.filter(x => x !== fid).map(x => CBS.deckFor(x)), use = {}; others.flat().forEach(c => use[c] = (use[c] || 0) + 1);
     const m = modal(''); m.classList.add('cb-deck'); const f = { cls: 'All' };
-    const slots = el('div', 'cb-slots'), pool = el('div', 'cb-cards'), msg = el('div', 'cb-note', '');
+    const slots = el('div', 'cb-slots'), pg = pager({ w: innerWidth < 520 || innerHeight < 520 ? 66 : 92, r: 1 / 0.7, gap: 8, items: [], count: 'cards' }), msg = el('div', 'cb-note', '');
     const top = el('div', 'dk-top'); top.innerHTML = '<div class="dk-h"><img src="' + sprite(fid) + '" alt=""><div><small>BUILD THE HAND · 4 + SIGNATURE</small><b style="color:' + CLS[fi.cls] + '">' + fi.cls.toUpperCase() + ' FIGHTER</b></div></div>'; top.append(slots); m.appendChild(top);
-    const bar = filterBar(f, drawPool); m.appendChild(bar); m.appendChild(pool);
+    const bar = filterBar(f, drawPool); m.appendChild(bar); m.appendChild(pg.el);
     const save = el('button', 'go', 'Save hand'), cancel = el('button', 'x', 'Cancel'), row = el('div', 'cb-bar2'); row.append(cancel, save); top.append(row, msg);
     cancel.onclick = () => m.remove();
     save.onclick = async () => { if (cur.length !== 4) return; save.disabled = true; const ok = await CBS.saveDeck(fid, cur); if (!ok) { msg.textContent = 'Could not save this hand.'; save.disabled = false; return; } sfx('ok'); m.remove(); done(); };
     function drawSlots() { slots.innerHTML = ''; const sg = CB.SIG_BY && CB.SIG_BY[fid]; for (let k = 0; k < 4; k++) { const c = cur[k]; const d = c ? cardEl(BY[c], undefined, '') : el('div', 'cb-card na', '<div class="cn" style="margin:auto">empty</div>'); if (c) d.onclick = () => { cur.splice(k, 1); drawSlots(); drawPool(); }; slots.appendChild(d); } if (sg) { const d = cardEl(sg, undefined, 'locked'); d.appendChild(el('div', 'lk', 'LOCKED · AUTOMATIC')); d.onclick = () => { msg.textContent = 'Signature card: always in this fighter’s deck, and no one else can use it.'; }; slots.appendChild(d); } save.disabled = cur.length !== 4; }
-    function drawPool() { pool.innerHTML = ''; ALLC().filter(c => !c.sig && (c.only === undefined ? CBS.own(c.id) > 0 : c.only === fid) && passes(c, f)).forEach(c => { const used = cur.includes(c.id), cap = Math.min(2, CBS.own(c.id)) - (use[c.id] || 0), e = cardEl(c, undefined, used ? 'q' : (cap < 1 ? 'na' : '')); if (CBS.own(c.id) > 1) e.appendChild(el('div', 'qn', '×' + CBS.own(c.id))); e.onclick = () => { msg.textContent = ''; if (used) return; if (cap < 1) { msg.textContent = c.only !== undefined ? 'Master ' + c.skin + ' in the main game (300 mastery XP) to unlock this card.' : 'Your other fighters already use all copies of that card.'; return; } if (cur.length >= 4) { msg.textContent = 'Tap a card in the hand above to remove it first.'; return; } cur.push(c.id); sfx('ok'); drawSlots(); drawPool(); }; pool.appendChild(e); }); }
+    function drawPool() { pg.set(ALLC().filter(c => !c.sig && (c.only === undefined ? CBS.own(c.id) > 0 : c.only === fid) && passes(c, f)).map(c => { const used = cur.includes(c.id), cap = Math.min(2, CBS.own(c.id)) - (use[c.id] || 0), e = cardEl(c, undefined, used ? 'q' : (cap < 1 ? 'na' : '')); if (CBS.own(c.id) > 1) e.appendChild(el('div', 'qn', '×' + CBS.own(c.id))); e.onclick = () => { msg.textContent = ''; if (used) return; if (cap < 1) { msg.textContent = c.only !== undefined ? 'Master ' + c.skin + ' in the main game (300 mastery XP) to unlock this card.' : 'Your other fighters already use all copies of that card.'; return; } if (cur.length >= 4) { msg.textContent = 'Tap a card in the hand above to remove it first.'; return; } cur.push(c.id); sfx('ok'); drawSlots(); drawPool(); }; return e; })); }
     drawSlots(); drawPool();
   }
   const RARCOL = { Common: '#9aa4c4', Rare: '#4a9bff', Epic: '#c05bff', Legendary: '#ffd24a' };
@@ -2810,21 +2902,21 @@ requestAnimationFrame(loop);
     fg.querySelectorAll('.fm-tab').forEach(b => b.onclick = () => { FG.tier = b.dataset.r; drawForge(fg, box); });
     fg.querySelectorAll('.fm-pool button').forEach(b => b.onclick = () => { FG.pool = b.dataset.p; drawForge(fg, box); });
     go.onclick = async () => { go.disabled = true; fg.classList.add('run'); try { thud(0.35); } catch (e) {} await new Promise(r => setTimeout(r, 1000));
-      const r = await CBS.forge(x.rar, FG.pool); if (!r.ok) { fg.classList.remove('run'); box.appendChild(el('div', 'cb-note', 'Could not forge (' + r.error + ').')); return; } sfx('ok'); box.innerHTML = ''; packs(box); reveal(r); };
+      const r = await CBS.forge(x.rar, FG.pool); if (!r.ok) { fg.classList.remove('run'); fg.appendChild(el('div', 'cb-note', 'Could not forge (' + r.error + ').')); return; } sfx('ok'); box.innerHTML = ''; packs(box); reveal(r); };
   }
   function packs(box) {
     const s = CBS.state();
-    box.appendChild(hdr('Card packs', '5 cards in every pack, and at least one Rare or better.'));
-    const stage = el('div', 'pk-stage', '<div class="pk-rays"><i></i></div><div class="cb-pack"><div class="pk"><b>5</b><small>CARDS</small></div></div>');
-    const odds = el('div', 'odds', [['Common', '60%'], ['Rare', '28%'], ['Epic', '10%'], ['Legendary', '2%']].map(([n, p]) => `<div style="--c:${RAR[n]}"><b>${p}</b><small>${n}</small></div>`).join(''));
-    const btn = el('button', 'cb-cta y pulse', 'Open pack · ' + CBS.PACK + ' 🪙'); btn.disabled = s.coins < CBS.PACK;
-    const cs = el('div', 'cb-chaos', `<div class="cc-t"><b>OFFICE PARTY PACK</b><small>50 new cards · Retaliate &amp; Anger · 5 per pack, at least 1 Rare+</small></div><div class="cc-o"><span style="--c:${RAR.Common}">Common 50%</span><span style="--c:${RAR.Rare}">Rare 33%</span><span style="--c:${RAR.Epic}">Epic 14%</span><span style="--c:${RAR.Legendary}">Legend 3%</span></div>`);
-    const cbtn = el('button', 'cb-cta g', 'Open Party pack · ' + CBS.CHAOS_PACK + ' 🪙'); cbtn.disabled = s.coins < CBS.CHAOS_PACK; cs.appendChild(cbtn);
-    cbtn.onclick = async () => { cbtn.disabled = true; const r = await CBS.openChaos(); if (!r.ok) { box.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
-    const fg = el('div', 'cb-forge fm'); drawForge(fg, box);
-    const earn = el('div', 'earn', '<div><b>Easy</b>+8 🪙</div><div><b>Normal</b>+15 🪙</div><div><b>Hard</b>+25 🪙</div><div><b>First win each day</b>+30 🪙</div>');
-    box.append(stage, el('div', 'cb-bal', `You have <b>${s.coins}</b> 🪙 · packs opened: ${s.packs}`), btn, el('div', 'cb-sub', 'Chance per card'), odds, cs, fg, el('div', 'cb-sub', 'Earn coins by winning battles'), earn);
-    btn.onclick = async () => { btn.disabled = true; const r = await CBS.openPack(); if (!r.ok) { box.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
+    subTabs(box, 'packs', [['open', 'Open packs', pane => {
+      const row = el('div', 'pkrow');
+      const odds = ([['Common', '60%'], ['Rare', '28%'], ['Epic', '10%'], ['Legendary', '2%']]).map(([n, p]) => `<span style="--c:${RAR[n]}">${n} ${p}</span>`).join('');
+      const c1 = el('div', 'pkc', `<div class="cb-pack"><div class="pk"><b>5</b><small>CARDS</small></div></div><div class="pkt"><b>OFFICE MAYHEM PACK</b><small>100 base cards · 5 per pack, at least 1 Rare+</small><div class="cc-o">${odds}</div></div>`);
+      const btn = el('button', 'cb-cta y pulse', 'Open pack · ' + CBS.PACK + ' 🪙'); btn.disabled = s.coins < CBS.PACK; c1.querySelector('.pkt').appendChild(btn);
+      btn.onclick = async () => { btn.disabled = true; const r = await CBS.openPack(); if (!r.ok) { c1.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
+      const c2 = el('div', 'pkc party', `<div class="cb-pack party"><div class="pk"><b>5</b><small>PARTY</small></div></div><div class="pkt"><b>OFFICE PARTY PACK</b><small>50 new cards · Retaliate &amp; Anger · at least 1 Rare+</small><div class="cc-o"><span style="--c:${RAR.Common}">Common 50%</span><span style="--c:${RAR.Rare}">Rare 33%</span><span style="--c:${RAR.Epic}">Epic 14%</span><span style="--c:${RAR.Legendary}">Legend 3%</span></div></div>`);
+      const cbtn = el('button', 'cb-cta g', 'Open Party pack · ' + CBS.CHAOS_PACK + ' 🪙'); cbtn.disabled = s.coins < CBS.CHAOS_PACK; c2.querySelector('.pkt').appendChild(cbtn);
+      cbtn.onclick = async () => { cbtn.disabled = true; const r = await CBS.openChaos(); if (!r.ok) { c2.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
+      row.append(c1, c2); pane.append(row, el('div', 'earn1', `Earn coins by winning: Easy +8 · Normal +15 · Hard +25 · first win each day +30 🪙 &nbsp;|&nbsp; packs opened: ${s.packs}`));
+    }], ['forge', 'Forge', pane => { const fg = el('div', 'cb-forge fm'); drawForge(fg, box); pane.appendChild(fg); }]]);
   }
   // ---- pack opening ceremony -----------------------------------------------------------------------------------------
   let AC = null;
@@ -2905,18 +2997,20 @@ requestAnimationFrame(loop);
   function advTab(box) {
     const sel = G && G.sel && G.sel.length === 3 ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3); G = Object.assign(G || {}, { sel });
     const s = CBS.state(), P = CBPVE, NS = P.STAGES.length, done = Math.min(NS, s.adv | 0);
-    box.appendChild(hdr('Adventure', 'Climb the Office Tower with the squad from the Battle tab.'));
-    box.appendChild(el('div', 'cb-prog', `<span>FLOOR ${Math.min(done + 1, NS)} / ${NS}</span><div class="bar"><i style="width:${done / NS * 100}%"></i></div><span>${done} CLEARED</span>`));
-    const daily = el('div', 'dg');
-    const d = s.daily && s.daily.day === CBS.today() ? s.daily : null, left = d ? d.wins : 0;
-    daily.innerHTML = `<div class="dh"><b>🔥 DAILY GAUNTLET</b><span>${d && d.done ? 'Finished: +' + d.reward + ' 🪙' : left + ' / 5 wins'}</span></div><div class="dsub">5 battles in a row, one run a day, the same enemies for everyone. A loss ends the run, and you keep what you earned.</div>`;
-    const dr = el('div', 'chain'); for (let i = 0; i < 5; i++) { const e = P.dailyTeam(CBS.today(), i), c = el('div', 'dn' + (d && i < d.wins ? ' ok' : ''), `<div class="no">${i + 1}</div>`), sp = el('div', 'sp'); e.team.forEach(f => { const im = el('img'); im.src = sprite(f.id); sp.appendChild(im); }); c.appendChild(sp); c.appendChild(el('div', 'lv', e.lv.toUpperCase())); c.appendChild(el('div', 'rw', '+' + P.DAILY[i + 1])); dr.appendChild(c); } daily.appendChild(dr);
-    const db = el('button', 'cb-cta y pulse', d ? (left ? 'Resume run · battle ' + (left + 1) : 'Start run') : 'Start run'); if (d && d.done) { db.disabled = true; db.textContent = 'Come back tomorrow'; }
-    db.onclick = async () => { db.disabled = true; sfx('ok'); const r = await CBS.dailyStart(); if (!r) { db.textContent = 'Could not start (sign in / update database)'; return; } if (r.done) return setup(); startDaily(sel, r.wins); }; const ac = el('div', 'act'); ac.appendChild(db); daily.appendChild(ac); box.appendChild(daily);
-    box.appendChild(el('div', 'cb-sub', 'The Office Tower'));
-    const list = el('div', 'cb-stages'); list.style.setProperty('--prog', Math.min(1, done / Math.max(1, NS - 1)).toFixed(3)); P.STAGES.forEach((st, k) => { const n = k + 1, cleared = s.adv >= n, open = s.adv >= n - 1, cur = open && !cleared, foe = P.stageTeam(n);
-      const row = el('div', 'cb-stg' + (cleared ? ' ok' : cur ? ' cur' : ' lock') + (st.boss ? ' boss' : ''), `<div class="nd">${cleared ? '★' : open ? (st.boss ? '☠' : n) : '🔒'}</div><div class="si"><b>${st.name.replace('BOSS: ', '')}</b><small><em class="${st.lv}">${st.lv.toUpperCase()}</em>${st.boss ? '<em class="bs">BOSS</em>' : ''}<span>${cleared ? 'cleared' : 'first clear +' + P.PAY[k] + ' 🪙'}</span></small></div>`);
-      row.appendChild(enemyRow(foe)); if (cur) row.appendChild(el('span', 'go', 'GO ▶')); if (open) row.onclick = () => { sfx('ok'); startStage(sel, n); }; list.appendChild(row); }); box.appendChild(list);
+    subTabs(box, 'adv', [['tower', 'The Office Tower', pane => {
+      pane.appendChild(el('div', 'cb-prog', `<span>FLOOR ${Math.min(done + 1, NS)} / ${NS}</span><div class="bar"><i style="width:${done / NS * 100}%"></i></div><span>${done} CLEARED</span>`));
+      const rows = P.STAGES.map((st, k) => { const n = k + 1, cleared = s.adv >= n, open = s.adv >= n - 1, cur = open && !cleared, foe = P.stageTeam(n);
+        const row = el('div', 'cb-stg' + (cleared ? ' ok' : cur ? ' cur' : ' lock') + (st.boss ? ' boss' : ''), `<div class="nd">${cleared ? '★' : open ? (st.boss ? '☠' : n) : '🔒'}</div><div class="si"><b>${st.name.replace('BOSS: ', '')}</b><small><em class="${st.lv}">${st.lv.toUpperCase()}</em>${st.boss ? '<em class="bs">BOSS</em>' : ''}<span>${cleared ? 'cleared' : 'first clear +' + P.PAY[k] + ' 🪙'}</span></small></div>`);
+        row.appendChild(enemyRow(foe)); if (cur) row.appendChild(el('span', 'go', 'GO ▶')); if (open) row.onclick = () => { sfx('ok'); startStage(sel, n); }; return row; });
+      const pg = pager({ cols: 1, rowH: 58, gap: 6, items: rows, focus: Math.min(done, NS - 1), cls: 'rows' }); pane.appendChild(pg.el);
+    }], ['daily', 'Daily Gauntlet', pane => {
+      const daily = el('div', 'dg');
+      const d = s.daily && s.daily.day === CBS.today() ? s.daily : null, left = d ? d.wins : 0;
+      daily.innerHTML = `<div class="dh"><b>DAILY GAUNTLET</b><span>${d && d.done ? 'Finished: +' + d.reward + ' 🪙' : left + ' / 5 wins'}</span></div><div class="dsub">5 battles in a row, one run a day, the same enemies for everyone. A loss ends the run, and you keep what you earned.</div>`;
+      const dr = el('div', 'chain'); for (let i = 0; i < 5; i++) { const e = P.dailyTeam(CBS.today(), i), c = el('div', 'dn' + (d && i < d.wins ? ' ok' : ''), `<div class="no">${i + 1}</div>`), sp = el('div', 'sp'); e.team.forEach(f => { const im = el('img'); im.src = sprite(f.id); sp.appendChild(im); }); c.appendChild(sp); c.appendChild(el('div', 'lv', e.lv.toUpperCase())); c.appendChild(el('div', 'rw', '+' + P.DAILY[i + 1])); dr.appendChild(c); } daily.appendChild(dr);
+      const db = el('button', 'cb-cta y pulse', d ? (left ? 'Resume run · battle ' + (left + 1) : 'Start run') : 'Start run'); if (d && d.done) { db.disabled = true; db.textContent = 'Come back tomorrow'; }
+      db.onclick = async () => { db.disabled = true; sfx('ok'); const r = await CBS.dailyStart(); if (!r) { db.textContent = 'Could not start (sign in / update database)'; return; } if (r.done) return setup(); startDaily(sel, r.wins); }; const ac = el('div', 'act'); ac.appendChild(db); daily.appendChild(ac); pane.appendChild(daily);
+    }]]);
   }
   function startStage(ids, n) { const st = CBPVE.STAGES[n - 1]; start(ids, st.lv, { kind: 'adv', stage: n, label: st.name, foe: CBPVE.stageTeam(n) }); }
   function startDaily(ids, wins) { const e = CBPVE.dailyTeam(CBS.today(), wins); start(ids, e.lv, { kind: 'daily', i: wins, ids, label: 'Gauntlet ' + (wins + 1) + '/5', foe: e.team }); }
@@ -2946,7 +3040,6 @@ requestAnimationFrame(loop);
   function tierOf(r) { let i = 0; TIERS.forEach((t, k) => { if (r >= t[0]) i = k; }); const t = TIERS[i], n = TIERS[i + 1]; return { name: t[1], c: t[2], next: n ? n[1] : null, pct: n ? Math.max(4, Math.round(100 * (r - t[0]) / (n[0] - t[0]))) : 100, need: n ? n[0] - r : 0 }; }
   function rankedTab(box) {
     const sel = G && G.sel && G.sel.length === 3 ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3); G = Object.assign(G || {}, { sel });
-    box.appendChild(hdr('Ranked', 'Fight real players. Win to climb the ladder and earn coins.'));
     const head = el('div', 'rk'); head.style.setProperty('--c', '#9aa4c4');
     head.innerHTML = '<div class="em"><svg viewBox="0 0 100 116" fill="none"><path d="M50 4 94 20v40c0 28-20 46-44 54C26 106 6 88 6 60V20z" fill="#150a2e" stroke="currentColor" stroke-width="5"/><path d="M50 18 80 29v30c0 19-13 32-30 38C33 91 20 78 20 59V29z" fill="currentColor" opacity=".25"/></svg><div class="tn" id="cbrt">UNRANKED</div></div><div class="inf"><div class="tier" id="cbrx">YOUR RATING</div><div class="big" id="cbrr">…<small>RATING</small></div><div class="wl" id="cbrs"></div><div class="pb"><i id="cbrp"></i></div><div class="nx" id="cbrn"></div></div>';
     const team = el('div', 'cb-team'), status = el('div', 'cb-note', ''), go = el('button', 'cb-cta pulse', 'Find match'), stop = el('button', 'x', 'Cancel');
@@ -2954,12 +3047,12 @@ requestAnimationFrame(loop);
     const t = myTeam(sel); t.forEach((f, k) => { const d = el('div', 'sq sm'); d.style.setProperty('--c', CLS[f.cls]); d.innerHTML = `<span class="sn">${k + 1}</span><img class="spr" src="${sprite(f.id)}" alt=""><div class="cl">${f.cls.toUpperCase()}</div>`; const m = el('div', 'mini'); f.cards.concat(CB.SIG_BY[f.id] ? [CB.SIG_BY[f.id].id] : []).forEach(c => { const i = el('img'); i.src = 'cards/' + String(c).padStart(3, '0') + '.webp'; i.onerror = () => i.remove(); m.appendChild(i); }); d.appendChild(m); team.appendChild(d); });
     const tip = el('div', '', 'Your ranked squad is the one picked on the Battle tab, with your saved hands. Win +40 🪙, lose +10 🪙.');
     tip.style.cssText = 'font-size:12px;opacity:.75;max-width:560px;text-align:center';
-    const lbBox = el('div', 'cb-lb', '<b>Top players</b>'), hist = el('div', 'cb-lb', '<b>Your recent matches</b>');
     const act = el('div', 'cb-act'), bar = el('div', 'r'); bar.append(go, stop); act.append(status, bar);
-    box.append(head, team, tip, lbBox, hist, act);
+    const lbList = (pane, getter, fmt, empty) => { const pg = pager({ cols: 1, rowH: 34, gap: 5, items: [], cls: 'rows lbr' }); pane.appendChild(pg.el); getter().then(l => { const rows = (Array.isArray(l) ? l : []).map(fmt); pg.set(rows.length ? rows : [el('div', 'row', empty)]); }); };
+    subTabs(box, 'rank', [['play', 'Play', pane => { pane.classList.add('rkp'); pane.append(head, team, tip, act); }],
+      ['top', 'Top players', pane => lbList(pane, () => CBNET.board(), (x, k) => el('div', 'row' + (k < 3 ? ' top' + (k + 1) : ''), `<span><span class="rkn">${k + 1}</span><b>${x.name}</b></span><span><b>${x.rating}</b> <small>${x.wins}W ${x.losses}L</small></span>`), 'No ranked matches yet. Be the first!')],
+      ['hist', 'My matches', pane => lbList(pane, () => CBNET.history(), x => el('div', 'row ' + (x.won ? 'w' : 'l'), `<span>${x.won ? 'Victory' : 'Defeat'} vs <b>${x.opponent}</b></span><span style="color:${x.delta >= 0 ? '#6bff7a' : '#ff5a64'}"><b>${x.delta >= 0 ? '+' : ''}${x.delta}</b></span>`), 'Nothing yet.')]]);
     CBNET.rating().then(r => { const a = document.getElementById('cbrr'); if (!a) return; if (!r) { a.innerHTML = '<span style="font-size:20px">' + (CBNET.live() ? 'Needs update' : 'Sign in to play') + '</span>'; return; } const ti = tierOf(r.rating); head.style.setProperty('--c', ti.c); a.innerHTML = r.rating + '<small>RATING</small>'; document.getElementById('cbrt').textContent = ti.name; document.getElementById('cbrx').textContent = ti.name + ' TIER'; document.getElementById('cbrs').textContent = `${r.wins}W – ${r.losses}L` + (r.rank ? ` · rank #${r.rank}` : ' · unranked'); setTimeout(() => { const p = document.getElementById('cbrp'); if (p) p.style.width = ti.pct + '%'; }, 60); document.getElementById('cbrn').textContent = ti.next ? ti.need + ' more to ' + ti.next : 'Top tier reached'; });
-    CBNET.board().then(l => { (Array.isArray(l) ? l : []).forEach((x, k) => lbBox.appendChild(el('div', 'row' + (k < 3 ? ' top' + (k + 1) : ''), `<span><span class="rkn">${k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</span><b>${x.name}</b></span><span><b>${x.rating}</b> <small>${x.wins}W ${x.losses}L</small></span>`))); if (!Array.isArray(l) || !l.length) lbBox.appendChild(el('div', 'row', 'No ranked matches yet. Be the first!')); });
-    CBNET.history().then(l => { (Array.isArray(l) ? l : []).forEach(x => hist.appendChild(el('div', 'row ' + (x.won ? 'w' : 'l'), `<span>${x.won ? '🏆 Victory' : '💀 Defeat'} vs <b>${x.opponent}</b></span><span style="color:${x.delta >= 0 ? '#6bff7a' : '#ff5a64'}"><b>${x.delta >= 0 ? '+' : ''}${x.delta}</b></span>`))); if (!Array.isArray(l) || !l.length) hist.appendChild(el('div', 'row', 'Nothing yet.')); });
     go.onclick = () => {
       sfx('ok'); go.style.display = 'none'; stop.style.display = status.style.display = ''; status.textContent = 'Connecting…';
       const mine = myTeam(sel);

@@ -236,37 +236,34 @@
   }
   function cardsView(box) {
     const search = H.el('input', 'wk-search'); search.placeholder = 'Search cards, effects or keywords…'; search.value = F.q; search.type = 'search';
-    const filt = H.el('div', 'cb-filters'), grid = H.el('div', 'cb-cards'), cnt = H.el('div', 'wk-count');
+    const pg = H.pager({ w: innerWidth < 520 ? 76 : 92, r: 1 / 0.7, gap: 8, items: [], count: 'cards' });
     const SORTS = { Number: (a, b) => a.id - b.id, Cost: (a, b) => a.cost - b.cost || a.id - b.id, Name: (a, b) => a.name.localeCompare(b.name), Rarity: (a, b) => ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'].indexOf(b.rarity) - ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'].indexOf(a.rarity) || a.id - b.id };
     let timer = 0;
     function draw() {
-      filt.innerHTML = ''; filt.append(seg('Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster'], draw), seg('Type', 'cat', CATS, draw), seg('Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'], draw), seg('Cost', 'cost', [0, 1, 2, 3], draw), seg('Sort', 'sort', [], draw));
-      const sortRow = filt.lastChild; sortRow.innerHTML = ''; sortRow.appendChild(H.el('span', 'fl', 'Sort')); Object.keys(SORTS).forEach(n => { const b = H.el('button', F.sort === n ? 'on' : '', n); b.onclick = () => { F.sort = n; draw(); }; sortRow.appendChild(b); });
       const q = F.q.trim().toLowerCase();
       const list = allCards().filter(c => (F.cls === 'All' || c.cls === F.cls) && (F.cat === 'All' || c.cat === F.cat) && (F.rar === 'All' || c.rarity === F.rar) && (F.cost === 'All' || c.cost === F.cost) && (!q || (c.name + ' ' + c.text + ' ' + c.cls + ' ' + c.cat + ' ' + c.rarity + ' ' + kwOf(c).map(k => k.n).join(' ')).toLowerCase().includes(q))).sort(SORTS[F.sort]);
-      cnt.textContent = list.length + ' of ' + allCards().length + ' cards';
-      grid.innerHTML = '';
-      list.forEach(c => { const t = H.el('div', 'wk-tile'), e = H.cardEl(c, undefined, ''); e.style.width = ''; t.appendChild(e); if (H.CBS.own(c.id)) t.appendChild(H.el('div', 'ok', '✓')); t.onclick = () => { H.sfx('ok'); openPage('card', c.id, list, false); }; t.style.cssText = 'width:clamp(84px,11vw,120px)'; grid.appendChild(t); });
-      if (!list.length) grid.appendChild(H.el('div', 'cb-note', 'No cards match. Try fewer filters.'));
+      pg.set(list.map(c => { const t = H.el('div', 'wk-tile'), e = H.cardEl(c, undefined, ''); t.appendChild(e); if (H.CBS.own(c.id)) t.appendChild(H.el('div', 'ok', '✓')); t.onclick = () => { H.sfx('ok'); openPage('card', c.id, list, false); }; return t; }));
     }
+    const filt = H.selBar([['Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster']], ['Type', 'cat', CATS], ['Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery']], ['Cost', 'cost', [0, 1, 2, 3]], ['Sort', 'sort', Object.keys(SORTS), true]], F, draw);
+    filt.insertBefore(search, filt.firstChild);
     search.oninput = () => { F.q = search.value; clearTimeout(timer); timer = setTimeout(draw, 120); };
-    box.append(search, cnt, filt, grid); draw();
+    box.append(filt, pg.el); draw();
   }
   function kwView(box) {
-    const g = H.el('div', 'wk-kws');
-    KW.forEach(k => { const n = allCards().filter(k.has).length, t = H.el('div', 'wk-kw', '<div class="ic">' + k.i + '</div><div><b>' + esc(k.n) + '</b><small>' + k.g + ' · ' + n + (n === 1 ? ' card' : ' cards') + '</small></div>'); t.style.setProperty('--c', k.col); t.onclick = () => { H.sfx('ok'); openPage('kw', k.id, null, false); }; g.appendChild(t); });
-    box.appendChild(H.el('div', 'cb-sub', KW.length + ' keywords · tap one to see every card that uses it')); box.appendChild(g);
+    const items = [];
+    KW.forEach(k => { const n = allCards().filter(k.has).length, t = H.el('div', 'wk-kw', '<div class="ic">' + k.i + '</div><div><b>' + esc(k.n) + '</b><small>' + k.g + ' · ' + n + (n === 1 ? ' card' : ' cards') + '</small></div>'); t.style.setProperty('--c', k.col); t.onclick = () => { H.sfx('ok'); openPage('kw', k.id, null, false); }; items.push(t); });
+    box.appendChild(H.pager({ flow: true, cls: 'wk-kws', items, gap: 8 }).el);
   }
   function classView(box) {
-    const g = H.el('div', 'wk-cls'), all = allCards().filter(c => c.only === undefined);
+    const items = [], all = allCards().filter(c => c.only === undefined);
     ['Rusher', 'Brawler', 'Tank', 'Caster', 'Angel'].forEach(k => {
       const cs = all.filter(c => c.cls === k), d = H.el('div', 'wk-cl'); d.style.setProperty('--c', CLS[k]);
       let h = '<h4>' + k + '</h4><div class="role">' + CLASSINFO[k][0] + '</div><p>' + CLASSINFO[k][1] + '</p>';
       if (cs.length) { h += '<div class="bars">' + CATS.map(ct => { const n = cs.filter(c => c.cat === ct).length; return `<div class="wk-bar"><span>${ct === 'Debuff & Control' ? 'Debuff' : ct}</span><div class="t"><i style="width:${n / 8 * 100}%"></i></div><em>${n}</em></div>`; }).join('') + '</div>'; }
       d.innerHTML = h; if (cs.length) { const b = H.el('button', 'cb-ghost', 'See ' + cs.length + ' ' + k + ' cards'); b.style.marginTop = '10px'; b.onclick = () => { F = { q: '', cls: k, cat: 'All', rar: 'All', cost: 'All', sort: 'Number' }; sec = 'cards'; H.sfx('ok'); H.redraw(); }; d.appendChild(b); }
-      g.appendChild(d);
+      items.push(d);
     });
-    box.appendChild(H.el('div', 'cb-sub', 'Play a card on a fighter of the same class for +10% damage, Shield and healing')); box.appendChild(g);
+    box.appendChild(H.pager({ flow: true, cls: 'wk-cls', items }).el);
   }
   function rulesView(box) {
     const R = [
@@ -281,25 +278,22 @@
       ['Overtime', 'From round 14, everyone loses HP at the end of each round, and the loss grows every round, so no fight can stall. At round 30 the team with more total HP wins.'],
       ['Targeting order', 'Forced Target first, then Taunt, then Evade, then Intercept decides who actually takes an attack.'],
       ['Coins and packs', 'Win battles to earn coins, then open packs for new cards. Mastered legendary skins unlock their own Ultimate card.'] ];
-    const w = H.el('div', 'wk-rules'); R.forEach(([t, d], i) => w.appendChild(H.el('div', 'wk-rule', '<div class="n">' + (i + 1) + '</div><div><b>' + t + '</b><p>' + d + '</p></div>'))); box.appendChild(w);
+    box.appendChild(H.pager({ flow: true, cls: 'wk-rules', items: R.map(([t, d], i) => H.el('div', 'wk-rule', '<div class="n">' + (i + 1) + '</div><div><b>' + t + '</b><p>' + d + '</p></div>')) }).el);
   }
   function rarityView(box) {
-    const all = allCards(), g = H.el('div', 'wk-rar'), odds = { Common: '60%', Rare: '28%', Epic: '10%', Legendary: '2%', Mastery: '—' };
-    ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'].forEach(r => { const cs = all.filter(c => c.rarity === r), own = cs.filter(c => H.CBS.own(c.id) > 0).length, t = H.el('div', 'wk-ra', '<b>' + r + '</b><div class="big">' + own + '/' + cs.length + '</div><small>' + (r === 'Mastery' ? 'Not in packs. Unlocked by mastering a legendary skin (300 XP).' : 'Pack chance per card: ' + odds[r] + (r === 'Common' ? '. You start with 2 of each.' : '')) + '</small>'); t.style.setProperty('--c', RAR[r]); t.style.cursor = 'pointer'; t.onclick = () => { F = { q: '', cls: 'All', cat: 'All', rar: r, cost: 'All', sort: 'Number' }; sec = 'cards'; H.sfx('ok'); H.redraw(); }; g.appendChild(t); });
-    box.appendChild(H.el('div', 'cb-sub', 'Tap a rarity to browse its cards')); box.appendChild(g);
-    const types = H.el('div', 'wk-rules'); types.style.marginTop = '6px';
-    CATS.forEach(ct => { const cs = all.filter(c => c.cat === ct && c.only === undefined); const costs = cs.map(c => c.cost); types.appendChild(H.el('div', 'wk-rule', '<div class="n" style="background:none;font-size:22px">' + CATICON[ct] + '</div><div><b>' + ct + ' · ' + cs.length + ' cards · cost ' + Math.min(...costs) + '-' + Math.max(...costs) + '</b><p>' + CATDESC[ct] + '</p></div>')); });
-    box.appendChild(H.el('div', 'cb-sub', 'Card types')); box.appendChild(types);
+    const all = allCards(), items = [], odds = { Common: '60%', Rare: '28%', Epic: '10%', Legendary: '2%', Mastery: '—' };
+    ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery'].forEach(r => { const cs = all.filter(c => c.rarity === r), own = cs.filter(c => H.CBS.own(c.id) > 0).length, t = H.el('div', 'wk-ra', '<b>' + r + '</b><div class="big">' + own + '/' + cs.length + '</div><small>' + (r === 'Mastery' ? 'Not in packs. Unlocked by mastering a legendary skin (300 XP).' : 'Pack chance per card: ' + odds[r] + (r === 'Common' ? '. You start with 2 of each.' : '')) + '</small>'); t.style.setProperty('--c', RAR[r]); t.style.cursor = 'pointer'; t.onclick = () => { F = { q: '', cls: 'All', cat: 'All', rar: r, cost: 'All', sort: 'Number' }; sec = 'cards'; H.sfx('ok'); H.redraw(); }; items.push(t); });
+    CATS.forEach(ct => { const cs = all.filter(c => c.cat === ct && c.only === undefined); const costs = cs.map(c => c.cost); items.push(H.el('div', 'wk-rule', '<div class="n" style="background:none;font-size:18px;font-weight:900">' + ct.charAt(0) + '</div><div><b>' + ct + ' · ' + cs.length + ' cards · cost ' + Math.min(...costs) + '-' + Math.max(...costs) + '</b><p>' + CATDESC[ct] + '</p></div>')); });
+    box.appendChild(H.pager({ flow: true, cls: 'wk-mix', items }).el);
   }
 
   function render(box) {
     if (!built) { const s = document.createElement('style'); s.id = 'cbw'; s.textContent = CSS; document.head.appendChild(s); built = true; }
     H.redraw = () => { box.innerHTML = ''; render(box); };
-    box.appendChild(H.hdr('Wiki', 'Every card, keyword and rule in the game.'));
     const sub = H.el('div', 'wk-sub');
     [['cards', 'Cards'], ['kw', 'Keywords'], ['cls', 'Classes'], ['rules', 'Rules'], ['rar', 'Rarity']].forEach(([k, n]) => { const b = H.el('button', k === sec ? 'on' : '', n); b.onclick = () => { if (sec === k) return; sec = k; H.sfx('ok'); H.redraw(); }; sub.appendChild(b); });
-    box.appendChild(sub);
-    ({ cards: cardsView, kw: kwView, cls: classView, rules: rulesView, rar: rarityView })[sec](box);
+    const pane = H.el('div', 'cb-subc'); box.append(sub, pane);
+    ({ cards: cardsView, kw: kwView, cls: classView, rules: rulesView, rar: rarityView })[sec](pane);
   }
   function init(h) { H = Object.assign(H || {}, h); }
   function openCard(id) { if (H) { H.sfx('ok'); openPage('card', id, null, false); } }
