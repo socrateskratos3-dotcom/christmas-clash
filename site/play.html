@@ -2537,6 +2537,55 @@ requestAnimationFrame(loop);
 #cbx .dk-top .cb-bar2 button{padding:9px 28px;font:900 14px system-ui;letter-spacing:2px;border-radius:10px}
 .cb-note:empty{display:none}
 
+/* ---- UI v4: turn order, energy, hand, packs, adventure ---- */
+#cbx #cbto{gap:4px;padding:6px 12px;background:linear-gradient(#150a33ee,#0b0620ee);border-bottom:2px solid #4af2ff44;box-shadow:0 4px 14px #0008;scrollbar-width:none}
+#cbx #cbto::-webkit-scrollbar{display:none}#cbx #cbto{flex:1 1 0;min-width:0}
+#cbx .to-h{font-size:9px;color:#0b0620;background:linear-gradient(#7af7ff,#1ec8ea);padding:3px 8px;border-radius:6px;letter-spacing:2px;box-shadow:0 0 10px #4af2ff88}
+#cbx .to-i{padding:3px 10px 3px 4px;border-radius:10px;border:2px solid #5a4cc8;background:linear-gradient(#2a1660,#150a33);box-shadow:0 3px 8px #0007;margin-right:14px}
+#cbx .to-i::after{content:'\\203A';position:absolute;right:-13px;top:50%;transform:translateY(-52%);font:900 18px system-ui;color:#ffffff55}
+#cbx .to-i:last-of-type::after{display:none}
+#cbx .to-i.foe{border-color:#ff5a8a;background:linear-gradient(#4a1236,#1f0a22)}
+#cbx .to-i b{display:flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;border-radius:50%;background:linear-gradient(#ffe27a,#ff9f1a);color:#241400;font-size:11px}
+#cbx .to-i:first-of-type{border-color:#ffd24a;box-shadow:0 0 14px #ffd24a88,0 3px 8px #0007;animation:cbpulse2 1.4s infinite}
+#cbx .to-i:first-of-type::before{content:'NEXT';position:absolute;top:-8px;left:8px;padding:0 5px;border-radius:5px;background:#ffd24a;color:#241400;font:900 8px/12px system-ui;letter-spacing:1px}
+#cbx .to-f{width:30px;height:30px;filter:drop-shadow(0 2px 3px #000)}
+#cbx .to-c{border-radius:5px;border:1px solid #ffffff44}
+.cb-q .qe{border-color:#4af2ffaa;background:linear-gradient(#08254a,#04102a);box-shadow:0 0 14px #4af2ff44,inset 0 0 10px #4af2ff22;min-width:74px}
+.cb-q .qe b{font-size:10px;text-shadow:0 0 8px #4af2ff}
+.cb-q .cb-en i{width:17px;height:23px;filter:drop-shadow(0 0 6px #4af2ff)}
+.cb-q .cb-en{flex-wrap:nowrap}.cb-q .cb-en i{flex:0 0 auto}.cb-q .cb-en i.off{opacity:.7;filter:none;background:linear-gradient(135deg,#46598f,#202a55)}
+.cb-q .cb-en em{font:900 13px system-ui;font-style:normal;color:#fff;margin-left:4px;text-shadow:0 0 8px #4af2ff}
+.cb-q .cb-en em small{font-size:9px;color:#7fa8c8}
+.qc{border-radius:12px;background:linear-gradient(#34196a,#0e0820)}
+.qc .qa{box-shadow:inset 0 -14px 12px -8px #0008}
+.qempty{border-radius:12px;border-color:#4af2ff33;background:repeating-linear-gradient(45deg,#4af2ff05 0 6px,#4af2ff10 6px 12px)}
+.qc.pend{box-shadow:0 0 24px #ffd24a,0 0 8px #ffd24a}
+.cb-hand{background:radial-gradient(ellipse 70% 120% at 50% 110%,#4a2aa066,transparent 70%),linear-gradient(#0a051c00,#00000099);border-top:2px solid #7a5cff77;box-shadow:0 -8px 22px #0006}
+.cb-hand::before{content:'';position:absolute;left:8%;right:8%;top:-2px;height:2px;background:linear-gradient(90deg,transparent,#4af2ff,#ff7ad9,#ffd24a,transparent)}
+.cb-card{border-radius:12px;background:linear-gradient(#2c1668,#0e0820)}
+.cb-card:not(.na):not(.q){box-shadow:0 0 12px -2px var(--rar),0 6px 12px #000a}
+.cb-card .cs{width:25px;height:25px;font-size:14px;line-height:21px;background:radial-gradient(circle at 35% 30%,#2a4a7a,#06122a);box-shadow:0 0 10px #4af2ff}
+.cb-card.q{transform:translateY(-14px) scale(1.04);box-shadow:0 0 22px #6bff7a,0 10px 18px #000a}
+.cb-card.na{opacity:.5;filter:grayscale(.75) brightness(.8)}
+@media (min-width:700px) and (orientation:landscape) and (min-height:521px){.cb-hand .cb-card{rotate:0deg;translate:0 0}.cb-hand .cb-card:nth-child(1){rotate:-5deg;translate:0 8px}.cb-hand .cb-card:nth-child(2){rotate:-3deg;translate:0 3px}.cb-hand .cb-card:nth-child(3){rotate:-1deg}.cb-hand .cb-card:nth-child(4){rotate:1deg}.cb-hand .cb-card:nth-child(5){rotate:3deg;translate:0 3px}.cb-hand .cb-card:nth-child(6){rotate:5deg;translate:0 8px}.cb-hand .cb-card:hover{rotate:0deg}}
+.pk-stage::after{content:'';position:absolute;left:50%;bottom:6px;width:70%;height:22px;margin-left:-35%;border-radius:50%;background:radial-gradient(ellipse,#ffd24a55,transparent 70%);filter:blur(4px)}
+.pk-stage .cb-pack{animation:cbfloat 3.2s ease-in-out infinite;filter:drop-shadow(0 0 22px #ffd24a88)}
+@keyframes cbfloat{50%{transform:translateY(-10px) rotate(-1.5deg)}}
+.pk-rays i{background:repeating-conic-gradient(#ffd24a44 0 5deg,transparent 5deg 15deg)}
+.cb-reveal{background:radial-gradient(ellipse at 50% 40%,#2d1566,#06020f 72%)!important}
+.cb-reveal::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000a 100%);z-index:1}
+.cb-flip{filter:drop-shadow(0 8px 14px #000a)}
+.cb-stages::before{width:6px;left:24px;background:#ffffff1a;box-shadow:0 0 0 1px #0006}
+.cb-stages::after{content:'';position:absolute;left:24px;top:24px;width:6px;height:calc((100% - 48px) * var(--prog,0));border-radius:3px;background:linear-gradient(#ffe27a,#ff9f1a);box-shadow:0 0 12px #ffb300;z-index:0;pointer-events:none}
+.cb-stg{border-radius:14px;border-width:2px;background:linear-gradient(90deg,#2d1663ee,#140a30ee)}
+.cb-stg.ok{border-color:#6bff7a55;background:linear-gradient(90deg,#123a2cdd,#0e1a26ee)}
+.cb-stg.cur{background:linear-gradient(90deg,#5a3a08ee,#201040ee);box-shadow:0 0 26px #ffd24a77,inset 0 0 18px #ffd24a22;transform:scale(1.015)}
+.cb-stg.cur .go{animation:cbgo 1s infinite;box-shadow:0 0 12px #ffd24a}
+.cb-stg.boss{background:linear-gradient(90deg,#5a1030ee,#1a0a28ee);box-shadow:0 0 18px #ff5a6455}
+.cb-stg.boss .nd{box-shadow:0 0 0 4px #0c0620,0 0 16px #ff5a64}
+.cb-stg.lock{opacity:.55;background:repeating-linear-gradient(45deg,#ffffff05 0 8px,#ffffff0c 8px 16px),#120a2a}
+.cb-stg .nd{border-width:3px;box-shadow:0 0 0 4px #0c0620,0 0 10px #7a5cff88}
+.cb-prog .bar i{background:linear-gradient(90deg,#ffe27a,#ff9f1a);box-shadow:0 0 10px #ffb300}
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -2738,7 +2787,7 @@ requestAnimationFrame(loop);
     const db = el('button', 'cb-cta y pulse', d ? (left ? 'Resume run · battle ' + (left + 1) : 'Start run') : 'Start run'); if (d && d.done) { db.disabled = true; db.textContent = 'Come back tomorrow'; }
     db.onclick = async () => { db.disabled = true; sfx('ok'); const r = await CBS.dailyStart(); if (!r) { db.textContent = 'Could not start (sign in / update database)'; return; } if (r.done) return setup(); startDaily(sel, r.wins); }; const ac = el('div', 'act'); ac.appendChild(db); daily.appendChild(ac); box.appendChild(daily);
     box.appendChild(el('div', 'cb-sub', 'The Office Tower'));
-    const list = el('div', 'cb-stages'); P.STAGES.forEach((st, k) => { const n = k + 1, cleared = s.adv >= n, open = s.adv >= n - 1, cur = open && !cleared, foe = P.stageTeam(n);
+    const list = el('div', 'cb-stages'); list.style.setProperty('--prog', Math.min(1, done / Math.max(1, NS - 1)).toFixed(3)); P.STAGES.forEach((st, k) => { const n = k + 1, cleared = s.adv >= n, open = s.adv >= n - 1, cur = open && !cleared, foe = P.stageTeam(n);
       const row = el('div', 'cb-stg' + (cleared ? ' ok' : cur ? ' cur' : ' lock') + (st.boss ? ' boss' : ''), `<div class="nd">${cleared ? '★' : open ? (st.boss ? '☠' : n) : '🔒'}</div><div class="si"><b>${st.name.replace('BOSS: ', '')}</b><small><em class="${st.lv}">${st.lv.toUpperCase()}</em>${st.boss ? '<em class="bs">BOSS</em>' : ''}<span>${cleared ? 'cleared' : 'first clear +' + P.PAY[k] + ' 🪙'}</span></small></div>`);
       row.appendChild(enemyRow(foe)); if (cur) row.appendChild(el('span', 'go', 'GO ▶')); if (open) row.onclick = () => { sfx('ok'); startStage(sel, n); }; list.appendChild(row); }); box.appendChild(list);
   }
@@ -2952,7 +3001,7 @@ requestAnimationFrame(loop);
     opt = opt || {};
     document.getElementById('cbr').textContent = (NET ? 'RANKED vs ' + NET.m.oppName + '  ·  ' : PVE ? PVE.label + '  ·  ' : '') + 'Round ' + B.round + (B.round >= B.rules.fatigueFrom ? '  ·  OVERTIME' : '') + (NET && tmr > 0 && !busy && !B.winner ? '  ·  ⏱ ' + tmr : '');
     const energyLeft = B.winner ? 0 : B.teams[ME].energy - spentNow();
-    document.getElementById('cbe').innerHTML = Array.from({ length: Math.max(B.teams[ME].energy, 3) }, (_, i) => `<i class="${i < energyLeft ? '' : 'off'}"></i>`).join('');
+    document.getElementById('cbe').innerHTML = Array.from({ length: Math.max(B.teams[ME].energy, 3) }, (_, i) => `<i class="${i < energyLeft ? '' : 'off'}"></i>`).join('') + `<em>${energyLeft}<small>/${Math.max(B.teams[ME].energy, 3)}</small></em>`;
     [0, 1].forEach(s => B.teams[s].fighters.forEach(f => {
       const d = document.getElementById('cbf' + s + '_' + f.i), v = view[s][f.i], live = opt.live;
       const hp = live ? v.hp : f.hp, alive = live ? v.alive : f.alive;
