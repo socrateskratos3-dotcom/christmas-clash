@@ -428,6 +428,21 @@
 .cb-forge .fg-l{font:900 12px system-ui;flex:1 1 150px}.cb-forge .fg-l small{display:block;font:700 10px system-ui;color:#b9a8ee}
 .cb-forge button.on{border-color:#ffd24a;color:#ffd24a;box-shadow:0 0 10px #ffd24a66}.cb-forge button{padding:6px 10px;font-size:11px}
 .cb-forge .fg-r{flex-wrap:nowrap}.cb-forge .fg-l{flex:1 1 auto}.cb-forge button{white-space:nowrap}#cbx .cb-chaos button.cb-cta{padding:12px 18px;font-size:16px;letter-spacing:1px;white-space:nowrap}
+
+/* Office Party card frame */
+@property --pa{syntax:'<angle>';inherits:false;initial-value:0deg}
+.cb-card.party{border:0;background:linear-gradient(165deg,#3a1478,#140a30 55%,#0b0620);box-shadow:0 0 16px -2px #ff7ad9,0 0 28px -6px #4af2ff,0 6px 12px #000a;animation:pgl 3.2s ease-in-out infinite alternate}
+.cb-card.party .pb{position:absolute;inset:0;border-radius:inherit;padding:4px;pointer-events:none;z-index:6;background:conic-gradient(from var(--pa),#ffe27a,#ff7ad9,#7a5cff,#4af2ff,#7aff9a,#ffe27a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:pspin 4s linear infinite}
+.cb-card.party::after{content:'';position:absolute;inset:5px;border-radius:7px;border:1px solid #ffffff88;pointer-events:none;z-index:6}
+.cb-card.party .ps{position:absolute;inset:0;pointer-events:none;z-index:7;background:linear-gradient(115deg,transparent 38%,#ffffff2a 47%,#ffffff66 50%,#ffffff2a 53%,transparent 62%) -160% 0/250% 100% no-repeat;mix-blend-mode:screen;animation:pshine 3.4s ease-in-out infinite}
+.cb-card.party .pf{position:absolute;inset:0;pointer-events:none;z-index:7;background:radial-gradient(circle,#fff 0 1.6px,transparent 2.4px) 14% 18%/auto no-repeat,radial-gradient(circle,#ffe27a 0 1.6px,transparent 2.4px) 86% 30%/auto no-repeat,radial-gradient(circle,#4af2ff 0 1.6px,transparent 2.4px) 20% 62%/auto no-repeat,radial-gradient(circle,#ff7ad9 0 1.6px,transparent 2.4px) 90% 74%/auto no-repeat,radial-gradient(circle,#fff 0 1.6px,transparent 2.4px) 50% 8%/auto no-repeat;animation:ptw 1.6s ease-in-out infinite alternate}
+.cb-card.party .cs{background:linear-gradient(135deg,#ffe27a,#ff7ad9);color:#1a0a30;border-color:#fff}
+.cb-card.party .cn{text-shadow:0 0 8px #ff7ad9aa}
+@keyframes pspin{to{--pa:360deg}}
+@keyframes pshine{0%,20%{background-position:-160% 0}70%,100%{background-position:260% 0}}
+@keyframes ptw{from{opacity:.25}to{opacity:1}}
+@keyframes pgl{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){.cb-card.party,.cb-card.party .pb,.cb-card.party .ps,.cb-card.party .pf{animation:none}}
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -450,6 +465,7 @@
     const e = el('div', 'cb-card ' + (card.rarity === 'Common' || card.rarity === 'Rare' ? '' : 'rh ') + (extraCls || '')); e.style.setProperty('--rar', RAR[card.rarity]); e.style.setProperty('--cls', CLS[card.cls]);
     const n = String(card.id).padStart(3, '0');
     e.innerHTML = `<div class="art"><img src="cards/${n}.webp" alt="" onerror="this.style.display='none'"></div><div class="cs">${card.cost}</div><div class="cl"></div><div class="cn">${card.name}</div><div class="ct">${card.text}</div><div class="ck">${card.cls.toUpperCase()} · ${card.cat.toUpperCase()}</div>`;
+    if (card.id >= 201 && card.id <= 250) { e.classList.add('party'); e.insertAdjacentHTML('beforeend', '<i class="pb"></i><i class="ps"></i><i class="pf"></i>'); }
     if (card.sig) { e.classList.add('sig'); e.appendChild(el('div', 'sgb', '★ SIGNATURE')); }
     if (owner !== undefined) { const o = el('div', 'own'); o.innerHTML = `<img src="${sprite(owner)}" alt="">`; e.appendChild(o); }
     return e;
