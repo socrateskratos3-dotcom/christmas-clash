@@ -4,7 +4,7 @@
  "cards": [
   {
    "id": 201,
-   "name": "Snowball Snipe",
+   "name": "Sticky Note Snipe",
    "cost": 1,
    "cat": "Attack",
    "cls": "Rusher",
@@ -18,11 +18,11 @@
     }
    ],
    "text": "24 damage",
-   "ic": "❄️"
+   "ic": "📝"
   },
   {
    "id": 202,
-   "name": "Tinsel Whip",
+   "name": "Lanyard Whip",
    "cost": 1,
    "cat": "Attack",
    "cls": "Rusher",
@@ -36,11 +36,11 @@
     }
    ],
    "text": "12 damage × 2 hits",
-   "ic": "🎀"
+   "ic": "🪪"
   },
   {
    "id": 203,
-   "name": "Sleigh Bell Barrage",
+   "name": "Stapler Barrage",
    "cost": 2,
    "cat": "Attack",
    "cls": "Rusher",
@@ -54,11 +54,11 @@
     }
    ],
    "text": "10 damage × 5 hits",
-   "ic": "🔔"
+   "ic": "📎"
   },
   {
    "id": 204,
-   "name": "Mistletoe Ambush",
+   "name": "Calendar Ambush",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Rusher",
@@ -77,11 +77,11 @@
     }
    ],
    "text": "14 damage; Mark",
-   "ic": "🌿"
+   "ic": "📅"
   },
   {
    "id": 205,
-   "name": "Reindeer Dash",
+   "name": "Coffee Run Dash",
    "cost": 1,
    "cat": "Support",
    "cls": "Rusher",
@@ -99,11 +99,11 @@
     }
    ],
    "text": "Speed +30% for 2 rounds; draw 1 card",
-   "ic": "🦌"
+   "ic": "☕"
   },
   {
    "id": 206,
-   "name": "Eggnog Fury",
+   "name": "Overtime Fury",
    "cost": 2,
    "cat": "Attack",
    "cls": "Rusher",
@@ -123,11 +123,11 @@
     }
    ],
    "text": "30 damage; gain Anger with 1 stack for 2 rounds",
-   "ic": "🥛"
+   "ic": "⏰"
   },
   {
    "id": 207,
-   "name": "Grinch Grab",
+   "name": "Budget Grab",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Rusher",
@@ -145,11 +145,11 @@
     }
    ],
    "text": "10 damage; stealshield",
-   "ic": "🧤"
+   "ic": "💼"
   },
   {
    "id": 208,
-   "name": "Last-Minute Gift Run",
+   "name": "Deadline Crunch",
    "cost": 0,
    "cat": "Support",
    "cls": "Rusher",
@@ -166,11 +166,11 @@
     }
    ],
    "text": "Gain 1 Energy next round; lose 10 HP",
-   "ic": "🎁"
+   "ic": "🗓️"
   },
   {
    "id": 209,
-   "name": "Candy Cane Combo",
+   "name": "Hole Punch Combo",
    "cost": 2,
    "cat": "Attack",
    "cls": "Rusher",
@@ -189,11 +189,11 @@
     }
    ],
    "text": "18 damage × 3 hits; gain 10 Hype",
-   "ic": "🍭"
+   "ic": "🖇️"
   },
   {
    "id": 210,
-   "name": "Blizzard Blitz",
+   "name": "Paper Jam Blizzard",
    "cost": 3,
    "cat": "Ultimate",
    "cls": "Rusher",
@@ -212,11 +212,11 @@
     }
    ],
    "text": "30 damage to all enemies; Speed -25% for 2 rounds",
-   "ic": "🌨️"
+   "ic": "🖨️"
   },
   {
    "id": 211,
-   "name": "Humbug Hustle",
+   "name": "Rush Hour Hustle",
    "cost": 1,
    "cat": "Support",
    "cls": "Rusher",
@@ -230,11 +230,11 @@
     }
    ],
    "text": "Speed +15% for 1 round (all allies)",
-   "ic": "🏃"
+   "ic": "🚇"
   },
   {
    "id": 212,
-   "name": "Wrapping Paper Cut",
+   "name": "Paper Cut",
    "cost": 1,
    "cat": "Attack",
    "cls": "Rusher",
@@ -254,11 +254,11 @@
     }
    ],
    "text": "15 damage; 50% chance to Burnout",
-   "ic": "🧻"
+   "ic": "📄"
   },
   {
    "id": 213,
-   "name": "Fruitcake Fist",
+   "name": "Donut Fist",
    "cost": 1,
    "cat": "Attack",
    "cls": "Brawler",
@@ -277,11 +277,11 @@
     }
    ],
    "text": "22 damage; gain 10 Hype",
-   "ic": "🍰"
+   "ic": "🍩"
   },
   {
    "id": 214,
-   "name": "Turkey Tackle",
+   "name": "Cubicle Charge",
    "cost": 2,
    "cat": "Attack",
    "cls": "Brawler",
@@ -298,11 +298,11 @@
     }
    ],
    "text": "42 damage; target acts last",
-   "ic": "🦃"
+   "ic": "🪑"
   },
   {
    "id": 215,
-   "name": "Angry Elf Rage",
+   "name": "Passive-Aggressive Note",
    "cost": 1,
    "cat": "Support",
    "cls": "Brawler",
@@ -316,11 +316,11 @@
     }
    ],
    "text": "Gain Anger with 2 stacks for 2 rounds",
-   "ic": "🧝"
+   "ic": "🗒️"
   },
   {
    "id": 216,
-   "name": "Return to Sender",
+   "name": "Reply-All Backfire",
    "cost": 2,
    "cat": "Defense",
    "cls": "Brawler",
@@ -338,11 +338,11 @@
     }
    ],
    "text": "Retaliate 100%; 15 Shield",
-   "ic": "↩️"
+   "ic": "📧"
   },
   {
    "id": 217,
-   "name": "Grudge Match",
+   "name": "Performance Review Grudge",
    "cost": 2,
    "cat": "Attack",
    "cls": "Brawler",
@@ -362,11 +362,11 @@
     }
    ],
    "text": "38 damage; gain Anger with 1 stack for 2 rounds",
-   "ic": "🥊"
+   "ic": "📋"
   },
   {
    "id": 218,
-   "name": "Coal in the Stocking",
+   "name": "Written Warning",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Brawler",
@@ -385,11 +385,11 @@
     }
    ],
    "text": "10 damage; Attack -15% for 2 rounds",
-   "ic": "🪨"
+   "ic": "⚠️"
   },
   {
    "id": 219,
-   "name": "Snowman Smash",
+   "name": "Whiteboard Smash",
    "cost": 2,
    "cat": "Attack",
    "cls": "Brawler",
@@ -403,11 +403,11 @@
     }
    ],
    "text": "46 damage",
-   "ic": "⛄"
+   "ic": "🖍️"
   },
   {
    "id": 220,
-   "name": "Yule Log Roast",
+   "name": "Shredder Guard",
    "cost": 1,
    "cat": "Defense",
    "cls": "Brawler",
@@ -425,11 +425,11 @@
     }
    ],
    "text": "22 Shield; Retaliate 50%",
-   "ic": "🔥"
+   "ic": "🗑️"
   },
   {
    "id": 221,
-   "name": "Holiday Hangover",
+   "name": "Monday Morning Hangover",
    "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Brawler",
@@ -448,11 +448,11 @@
     }
    ],
    "text": "20 damage; Stun",
-   "ic": "🥴"
+   "ic": "😵"
   },
   {
    "id": 222,
-   "name": "Krampus Mode",
+   "name": "Boss Mode",
    "cost": 3,
    "cat": "Ultimate",
    "cls": "Brawler",
@@ -475,11 +475,11 @@
     }
    ],
    "text": "Gain Anger with 4 stacks for 3 rounds; Attack +25% for 2 rounds; 30 Shield",
-   "ic": "👹"
+   "ic": "👔"
   },
   {
    "id": 223,
-   "name": "Family Feud",
+   "name": "Office Potluck Brawl",
    "cost": 3,
    "cat": "Ultimate",
    "cls": "Brawler",
@@ -499,11 +499,11 @@
     }
    ],
    "text": "28 damage to all enemies; gain Anger with 1 stack for 2 rounds",
-   "ic": "🍽️"
+   "ic": "🍲"
   },
   {
    "id": 224,
-   "name": "Wrath of the Wreath",
+   "name": "Inbox Avalanche",
    "cost": 2,
    "cat": "Attack",
    "cls": "Brawler",
@@ -517,11 +517,11 @@
     }
    ],
    "text": "16 damage × 3 hits",
-   "ic": "🎄"
+   "ic": "📨"
   },
   {
    "id": 225,
-   "name": "Pie Fight",
+   "name": "Free Pizza Day",
    "cost": 1,
    "cat": "Support",
    "cls": "Brawler",
@@ -539,11 +539,11 @@
     }
    ],
    "text": "Heal 20; gain Anger with 1 stack for 2 rounds",
-   "ic": "🥧"
+   "ic": "🍕"
   },
   {
    "id": 226,
-   "name": "Cozy Sweater",
+   "name": "Cozy Cardigan",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -556,11 +556,11 @@
     }
    ],
    "text": "25 Shield",
-   "ic": "🧶"
+   "ic": "🧥"
   },
   {
    "id": 227,
-   "name": "Chimney Block",
+   "name": "Cubicle Wall",
    "cost": 2,
    "cat": "Defense",
    "cls": "Tank",
@@ -578,11 +578,11 @@
     }
    ],
    "text": "Intercept; 20 Shield on self",
-   "ic": "🧱"
+   "ic": "🏢"
   },
   {
    "id": 228,
-   "name": "Snow Fort",
+   "name": "Open Office Barricade",
    "cost": 2,
    "cat": "Defense",
    "cls": "Tank",
@@ -595,11 +595,11 @@
     }
    ],
    "text": "18 Shield (all allies)",
-   "ic": "⛺"
+   "ic": "🗄️"
   },
   {
    "id": 229,
-   "name": "Humbug Barrier",
+   "name": "HR Policy",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -613,11 +613,11 @@
     }
    ],
    "text": "Take 30% less damage this round",
-   "ic": "🚧"
+   "ic": "📜"
   },
   {
    "id": 230,
-   "name": "Karma Cookie",
+   "name": "Anonymous Complaint",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -631,11 +631,11 @@
     }
    ],
    "text": "Retaliate 75%",
-   "ic": "🍪"
+   "ic": "📮"
   },
   {
    "id": 231,
-   "name": "Fruitcake Fortress",
+   "name": "Corner Office Fortress",
    "cost": 2,
    "cat": "Defense",
    "cls": "Tank",
@@ -661,7 +661,7 @@
   },
   {
    "id": 232,
-   "name": "Frostbite Aura",
+   "name": "Freezing AC",
    "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Tank",
@@ -684,7 +684,7 @@
   },
   {
    "id": 233,
-   "name": "Nutcracker Stance",
+   "name": "Standing Desk Stance",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -701,11 +701,11 @@
     }
    ],
    "text": "Evade the next attack; gain 10 Hype",
-   "ic": "🪖"
+   "ic": "🧍"
   },
   {
    "id": 234,
-   "name": "Ice Skating Lesson",
+   "name": "Wet Floor Sign",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Tank",
@@ -724,11 +724,11 @@
     }
    ],
    "text": "12 damage; Speed -25% for 2 rounds",
-   "ic": "⛸️"
+   "ic": "⚠️"
   },
   {
    "id": 235,
-   "name": "Grumpy Hug",
+   "name": "Team Building Hug",
    "cost": 1,
    "cat": "Support",
    "cls": "Tank",
@@ -749,7 +749,7 @@
   },
   {
    "id": 236,
-   "name": "Winter Solstice",
+   "name": "Company Policy Lockdown",
    "cost": 3,
    "cat": "Ultimate",
    "cls": "Tank",
@@ -767,11 +767,11 @@
     }
    ],
    "text": "35 Shield; Retaliate 75% (all allies)",
-   "ic": "🌅"
+   "ic": "🏛️"
   },
   {
    "id": 237,
-   "name": "Mulled Cider",
+   "name": "Watercooler Chat",
    "cost": 1,
    "cat": "Support",
    "cls": "Caster",
@@ -784,11 +784,11 @@
     }
    ],
    "text": "Heal 12 (all allies)",
-   "ic": "☕"
+   "ic": "💧"
   },
   {
    "id": 238,
-   "name": "Jingle Hex",
+   "name": "Wi-Fi Outage",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -807,11 +807,11 @@
     }
    ],
    "text": "15 damage; Jam",
-   "ic": "🔔"
+   "ic": "📶"
   },
   {
    "id": 239,
-   "name": "Mulled Wine Miasma",
+   "name": "Burnout Season",
    "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -830,11 +830,11 @@
     }
    ],
    "text": "10 damage to all enemies; Burnout",
-   "ic": "🍷"
+   "ic": "🥵"
   },
   {
    "id": 240,
-   "name": "Snow Globe Prison",
+   "name": "Endless Meeting",
    "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -853,11 +853,11 @@
     }
    ],
    "text": "Stun; Silence",
-   "ic": "🔮"
+   "ic": "🗣️"
   },
   {
    "id": 241,
-   "name": "Candle Vigil",
+   "name": "Motivational Poster",
    "cost": 1,
    "cat": "Support",
    "cls": "Caster",
@@ -875,11 +875,11 @@
     }
    ],
    "text": "Attack +15% for 2 rounds; draw 1 card",
-   "ic": "🕯️"
+   "ic": "🖼️"
   },
   {
    "id": 242,
-   "name": "Aurora Blast",
+   "name": "Projector Blast",
    "cost": 2,
    "cat": "Attack",
    "cls": "Caster",
@@ -898,11 +898,11 @@
     }
    ],
    "text": "45 damage; gain 10 Hype",
-   "ic": "🌌"
+   "ic": "📽️"
   },
   {
    "id": 243,
-   "name": "Fairy Lights Overload",
+   "name": "Spreadsheet Overload",
    "cost": 2,
    "cat": "Attack",
    "cls": "Caster",
@@ -916,11 +916,11 @@
     }
    ],
    "text": "26 damage to all enemies",
-   "ic": "✨"
+   "ic": "📊"
   },
   {
    "id": 244,
-   "name": "Wishlist Whisper",
+   "name": "Office Supply Order",
    "cost": 1,
    "cat": "Support",
    "cls": "Caster",
@@ -933,11 +933,11 @@
     }
    ],
    "text": "Draw 2 cards",
-   "ic": "📜"
+   "ic": "📦"
   },
   {
    "id": 245,
-   "name": "Spirit of Christmas Past",
+   "name": "HR Wellness Day",
    "cost": 2,
    "cat": "Support",
    "cls": "Caster",
@@ -953,11 +953,11 @@
     }
    ],
    "text": "Heal 35; remove all debuffs",
-   "ic": "👻"
+   "ic": "🧘"
   },
   {
    "id": 246,
-   "name": "Grudge Hex",
+   "name": "Micromanager's Glare",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -976,11 +976,11 @@
     }
    ],
    "text": "Mark; Attack -10% for 2 rounds",
-   "ic": "🧿"
+   "ic": "👀"
   },
   {
    "id": 247,
-   "name": "Elf Union Strike",
+   "name": "Union Walkout",
    "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -1002,7 +1002,7 @@
   },
   {
    "id": 248,
-   "name": "Ghost of Christmas Wrath",
+   "name": "Downsizing Memo",
    "cost": 3,
    "cat": "Ultimate",
    "cls": "Caster",
@@ -1020,11 +1020,11 @@
     }
    ],
    "text": "70 damage; defeat if HP below 20%",
-   "ic": "💀"
+   "ic": "📉"
   },
   {
    "id": 249,
-   "name": "Christmas Miracle",
+   "name": "Surprise Bonus",
    "cost": 3,
    "cat": "Ultimate",
    "cls": "Caster",
@@ -1044,11 +1044,11 @@
     }
    ],
    "text": "Heal 40; remove all debuffs; draw 2 cards (all allies)",
-   "ic": "🌟"
+   "ic": "💰"
   },
   {
    "id": 250,
-   "name": "Secret Santa Swap",
+   "name": "Delegation",
    "cost": 2,
    "cat": "Support",
    "cls": "Caster",
@@ -1061,7 +1061,7 @@
     }
    ],
    "text": "Play one cost-1 card for free",
-   "ic": "🎅"
+   "ic": "🤝"
   }
  ]
 }

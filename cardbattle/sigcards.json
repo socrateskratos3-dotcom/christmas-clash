@@ -4,7 +4,7 @@
  "cards": [
   {
    "id": 300,
-   "name": "Archangel's Descent",
+   "name": "CEO's Blessing",
    "cost": 2,
    "cat": "Support",
    "cls": "Angel",
@@ -25,13 +25,13 @@
     }
    ],
    "text": "Heal 20; 15 Shield; remove 1 debuff (all allies)",
-   "ic": "👼",
+   "ic": "👑",
    "only": 0,
    "sig": true
   },
   {
    "id": 301,
-   "name": "Iron Stocking",
+   "name": "Iron Filing Cabinet",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -49,13 +49,13 @@
     }
    ],
    "text": "30 Shield; Retaliate 50%",
-   "ic": "🧦",
+   "ic": "🗄️",
    "only": 1,
    "sig": true
   },
   {
    "id": 306,
-   "name": "Gingerbread Wall",
+   "name": "Reinforced Partition",
    "cost": 2,
    "cat": "Defense",
    "cls": "Tank",
@@ -78,7 +78,7 @@
   },
   {
    "id": 309,
-   "name": "Big Boss Belly",
+   "name": "Executive Lunch",
    "cost": 2,
    "cat": "Defense",
    "cls": "Tank",
@@ -96,13 +96,13 @@
     }
    ],
    "text": "Take 40% less damage this round; Heal 20",
-   "ic": "🎅",
+   "ic": "🍱",
    "only": 9,
    "sig": true
   },
   {
    "id": 318,
-   "name": "Frosty Reflexes",
+   "name": "Alt-Tab Escape",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -118,13 +118,13 @@
     }
    ],
    "text": "Evade the next attack; 15 Shield",
-   "ic": "❄️",
+   "ic": "⌨️",
    "only": 18,
    "sig": true
   },
   {
    "id": 322,
-   "name": "Heavy Metal Carol",
+   "name": "Printer Thunder",
    "cost": 2,
    "cat": "Attack",
    "cls": "Tank",
@@ -143,13 +143,13 @@
     }
    ],
    "text": "28 damage; 20 Shield on self",
-   "ic": "🎸",
+   "ic": "🖨️",
    "only": 22,
    "sig": true
   },
   {
    "id": 323,
-   "name": "Passive-Aggressive Wrap",
+   "name": "Passive-Aggressive Email",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -168,13 +168,13 @@
     }
    ],
    "text": "Retaliate 100%; gain 10 Hype",
-   "ic": "🎁",
+   "ic": "📧",
    "only": 23,
    "sig": true
   },
   {
    "id": 326,
-   "name": "Snow Angel Guard",
+   "name": "Security Badge Check",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -191,13 +191,13 @@
     }
    ],
    "text": "Intercept; 20 Shield",
-   "ic": "😇",
+   "ic": "🪪",
    "only": 26,
    "sig": true
   },
   {
    "id": 328,
-   "name": "Cold Shoulder",
+   "name": "Silent Treatment",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Tank",
@@ -216,13 +216,13 @@
     }
    ],
    "text": "Attack -20% for 2 rounds; 15 Shield on self",
-   "ic": "🥶",
+   "ic": "🤐",
    "only": 28,
    "sig": true
   },
   {
    "id": 330,
-   "name": "Wreath Armor",
+   "name": "Safety Briefing",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -235,13 +235,13 @@
     }
    ],
    "text": "15 Shield (all allies)",
-   "ic": "💚",
+   "ic": "🦺",
    "only": 30,
    "sig": true
   },
   {
    "id": 333,
-   "name": "Grumpy Uncle's Rant",
+   "name": "Grumpy Manager's Rant",
    "cost": 2,
    "cat": "Support",
    "cls": "Tank",
@@ -265,7 +265,7 @@
   },
   {
    "id": 340,
-   "name": "Stuffing Slam",
+   "name": "Filing Cabinet Slam",
    "cost": 2,
    "cat": "Attack",
    "cls": "Tank",
@@ -282,13 +282,13 @@
     }
    ],
    "text": "36 damage; target acts last",
-   "ic": "🥘",
+   "ic": "🗃️",
    "only": 40,
    "sig": true
   },
   {
    "id": 344,
-   "name": "Candy Cane Cudgel",
+   "name": "Rolled-Up Memo",
    "cost": 1,
    "cat": "Attack",
    "cls": "Tank",
@@ -307,13 +307,13 @@
     }
    ],
    "text": "20 damage; 15 Shield on self",
-   "ic": "🍬",
+   "ic": "🗞️",
    "only": 44,
    "sig": true
   },
   {
    "id": 345,
-   "name": "Ho Ho Hold the Line",
+   "name": "Hold the Line",
    "cost": 2,
    "cat": "Defense",
    "cls": "Tank",
@@ -327,13 +327,13 @@
     }
    ],
    "text": "Take 25% less damage this round (all allies)",
-   "ic": "🛡️",
+   "ic": "☎️",
    "only": 45,
    "sig": true
   },
   {
    "id": 346,
-   "name": "Lump of Coal Retort",
+   "name": "Snarky Reply",
    "cost": 1,
    "cat": "Defense",
    "cls": "Tank",
@@ -351,13 +351,13 @@
     }
    ],
    "text": "Retaliate 75%; next hit -15 damage",
-   "ic": "⚫",
+   "ic": "💬",
    "only": 46,
    "sig": true
   },
   {
    "id": 302,
-   "name": "Aurora Memo",
+   "name": "Meeting Minutes",
    "cost": 1,
    "cat": "Support",
    "cls": "Caster",
@@ -376,7 +376,7 @@
   },
   {
    "id": 303,
-   "name": "Frost Spell Check",
+   "name": "Spell Check Hex",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -395,13 +395,13 @@
     }
    ],
    "text": "18 damage; Jam",
-   "ic": "🧊",
+   "ic": "🔤",
    "only": 3,
    "sig": true
   },
   {
    "id": 305,
-   "name": "Hot Cocoa Hex",
+   "name": "Coffee Break Boost",
    "cost": 1,
    "cat": "Support",
    "cls": "Caster",
@@ -418,13 +418,13 @@
     }
    ],
    "text": "Heal 25; remove 1 debuff",
-   "ic": "🍫",
+   "ic": "☕",
    "only": 5,
    "sig": true
   },
   {
    "id": 310,
-   "name": "Tinsel Tangle",
+   "name": "Cable Tangle",
    "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -449,7 +449,7 @@
   },
   {
    "id": 311,
-   "name": "Snowstorm Presentation",
+   "name": "Death by PowerPoint",
    "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -474,7 +474,7 @@
   },
   {
    "id": 312,
-   "name": "Chimney Smoke Screen",
+   "name": "Out of Office Reply",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -492,13 +492,13 @@
     }
    ],
    "text": "Accuracy -30% for 2 rounds; Evade the next attack on self",
-   "ic": "💨",
+   "ic": "🏖️",
    "only": 12,
    "sig": true
   },
   {
    "id": 317,
-   "name": "Elf Magic Overload",
+   "name": "Turn It Off and On",
    "cost": 2,
    "cat": "Attack",
    "cls": "Caster",
@@ -517,13 +517,13 @@
     }
    ],
    "text": "40 damage; Silence",
-   "ic": "🪄",
+   "ic": "🔌",
    "only": 17,
    "sig": true
   },
   {
    "id": 320,
-   "name": "Mistletoe Meeting",
+   "name": "Surprise Meeting",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -542,13 +542,13 @@
     }
    ],
    "text": "Mark; Attack -10% for 2 rounds",
-   "ic": "🌿",
+   "ic": "📅",
    "only": 20,
    "sig": true
   },
   {
    "id": 325,
-   "name": "Santa's Spreadsheet",
+   "name": "Pivot Table Strike",
    "cost": 2,
    "cat": "Attack",
    "cls": "Caster",
@@ -573,7 +573,7 @@
   },
   {
    "id": 327,
-   "name": "Blue Christmas",
+   "name": "Blue Monday",
    "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -593,7 +593,7 @@
   },
   {
    "id": 334,
-   "name": "Eggnog Mirage",
+   "name": "Remote Work Mirage",
    "cost": 1,
    "cat": "Support",
    "cls": "Caster",
@@ -609,13 +609,13 @@
     }
    ],
    "text": "Evade the next attack; Heal 15",
-   "ic": "🥛",
+   "ic": "🏠",
    "only": 34,
    "sig": true
   },
   {
    "id": 335,
-   "name": "Gift Tag Curse",
+   "name": "Name Tag Curse",
    "cost": 2,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -644,7 +644,7 @@
   },
   {
    "id": 336,
-   "name": "Fireplace Fairy",
+   "name": "Space Heater Sprite",
    "cost": 1,
    "cat": "Debuff & Control",
    "cls": "Caster",
@@ -663,13 +663,13 @@
     }
    ],
    "text": "12 damage; Burnout",
-   "ic": "🧚",
+   "ic": "🔥",
    "only": 36,
    "sig": true
   },
   {
    "id": 339,
-   "name": "Tinsel Time Warp",
+   "name": "Overtime Warp",
    "cost": 1,
    "cat": "Support",
    "cls": "Caster",
@@ -692,7 +692,7 @@
   },
   {
    "id": 342,
-   "name": "Wishing Star",
+   "name": "Employee of the Month",
    "cost": 2,
    "cat": "Support",
    "cls": "Caster",
@@ -716,7 +716,7 @@
   },
   {
    "id": 347,
-   "name": "Jester's Jingle",
+   "name": "Office Clown",
    "cost": 1,
    "cat": "Attack",
    "cls": "Caster",
@@ -736,13 +736,13 @@
     }
    ],
    "text": "16 damage × 2 hits to a random enemy; 50% chance to Jam",
-   "ic": "🃏",
+   "ic": "🤡",
    "only": 47,
    "sig": true
   },
   {
    "id": 304,
-   "name": "Gingerbread Gut Punch",
+   "name": "Cubicle Gut Punch",
    "cost": 2,
    "cat": "Attack",
    "cls": "Brawler",
@@ -762,13 +762,13 @@
     }
    ],
    "text": "34 damage; gain Anger with 1 stack for 2 rounds",
-   "ic": "🍪",
+   "ic": "👊",
    "only": 4,
    "sig": true
   },
   {
    "id": 308,
-   "name": "Mob Boss Bonus",
+   "name": "Boss Bonus",
    "cost": 1,
    "cat": "Attack",
    "cls": "Brawler",
@@ -793,7 +793,7 @@
   },
   {
    "id": 313,
-   "name": "Rudolph's Red Rage",
+   "name": "Red Pen Rage",
    "cost": 2,
    "cat": "Support",
    "cls": "Brawler",
@@ -812,13 +812,13 @@
     }
    ],
    "text": "Gain Anger with 3 stacks for 2 rounds; Attack +10% for 2 rounds",
-   "ic": "🦌",
+   "ic": "🖊️",
    "only": 13,
    "sig": true
   },
   {
    "id": 315,
-   "name": "Fruitcake Brick",
+   "name": "Binder Brick",
    "cost": 2,
    "cat": "Attack",
    "cls": "Brawler",
@@ -838,13 +838,13 @@
     }
    ],
    "text": "30 damage; 35% chance to Stun",
-   "ic": "🧈",
+   "ic": "📚",
    "only": 15,
    "sig": true
   },
   {
    "id": 321,
-   "name": "Pinecone Barrage",
+   "name": "Paperclip Barrage",
    "cost": 1,
    "cat": "Attack",
    "cls": "Brawler",
@@ -858,13 +858,13 @@
     }
    ],
    "text": "8 damage × 3 hits",
-   "ic": "🌲",
+   "ic": "📎",
    "only": 21,
    "sig": true
   },
   {
    "id": 324,
-   "name": "Wrapping Wrestler",
+   "name": "Tape Dispenser Takedown",
    "cost": 1,
    "cat": "Attack",
    "cls": "Brawler",
@@ -888,7 +888,7 @@
   },
   {
    "id": 329,
-   "name": "Glass Cannon Cracker",
+   "name": "Reply-All Cannon",
    "cost": 1,
    "cat": "Attack",
    "cls": "Brawler",
@@ -912,7 +912,7 @@
   },
   {
    "id": 332,
-   "name": "Evil Santa's Wrath",
+   "name": "Micromanager's Wrath",
    "cost": 2,
    "cat": "Support",
    "cls": "Brawler",
@@ -937,7 +937,7 @@
   },
   {
    "id": 338,
-   "name": "Snowplow Shove",
+   "name": "Rolling Chair Shove",
    "cost": 1,
    "cat": "Attack",
    "cls": "Brawler",
@@ -954,13 +954,13 @@
     }
    ],
    "text": "26 damage; target acts last",
-   "ic": "🚜",
+   "ic": "🪑",
    "only": 38,
    "sig": true
   },
   {
    "id": 341,
-   "name": "Boxing Day Brawl",
+   "name": "Break Room Brawl",
    "cost": 2,
    "cat": "Attack",
    "cls": "Brawler",
@@ -980,7 +980,7 @@
   },
   {
    "id": 343,
-   "name": "Sledgehammer Sleigh",
+   "name": "Budget Hammer",
    "cost": 2,
    "cat": "Attack",
    "cls": "Brawler",
@@ -994,13 +994,13 @@
     }
    ],
    "text": "48 damage",
-   "ic": "🛷",
+   "ic": "🔨",
    "only": 43,
    "sig": true
   },
   {
    "id": 348,
-   "name": "Tipsy Tumble",
+   "name": "Happy Hour Tumble",
    "cost": 1,
    "cat": "Attack",
    "cls": "Brawler",
@@ -1018,13 +1018,13 @@
     }
    ],
    "text": "14 damage × 2 hits to a random enemy; Evade the next attack on self",
-   "ic": "🥴",
+   "ic": "🍻",
    "only": 48,
    "sig": true
   },
   {
    "id": 307,
-   "name": "Last-Second Delivery",
+   "name": "Last-Minute Delivery",
    "cost": 1,
    "cat": "Attack",
    "cls": "Rusher",
@@ -1050,7 +1050,7 @@
   },
   {
    "id": 314,
-   "name": "Dasher's Dash",
+   "name": "Coffee Run",
    "cost": 0,
    "cat": "Support",
    "cls": "Rusher",
@@ -1068,13 +1068,13 @@
     }
    ],
    "text": "Draw 1 card; Speed +25% for 1 round",
-   "ic": "🦌",
+   "ic": "🏃",
    "only": 14,
    "sig": true
   },
   {
    "id": 316,
-   "name": "Icicle Throw",
+   "name": "Letter Opener",
    "cost": 1,
    "cat": "Attack",
    "cls": "Rusher",
@@ -1093,13 +1093,13 @@
     }
    ],
    "text": "22 damage; Mark",
-   "ic": "🧊",
+   "ic": "✉️",
    "only": 16,
    "sig": true
   },
   {
    "id": 319,
-   "name": "Quick Wrap",
+   "name": "Quick Filing",
    "cost": 1,
    "cat": "Attack",
    "cls": "Rusher",
@@ -1118,13 +1118,13 @@
     }
    ],
    "text": "12 damage × 2 hits; 12 Shield on self",
-   "ic": "🎀",
+   "ic": "🗂️",
    "only": 19,
    "sig": true
   },
   {
    "id": 331,
-   "name": "Express Elf",
+   "name": "Express Intern",
    "cost": 1,
    "cat": "Support",
    "cls": "Rusher",
@@ -1137,13 +1137,13 @@
     }
    ],
    "text": "Play one cost-1 card for free",
-   "ic": "🧝",
+   "ic": "🧑‍💼",
    "only": 31,
    "sig": true
   },
   {
    "id": 337,
-   "name": "Peppermint Pounce",
+   "name": "Breath Mint Pounce",
    "cost": 1,
    "cat": "Attack",
    "cls": "Rusher",
@@ -1161,7 +1161,7 @@
     }
    ],
    "text": "22 damage; next attack +10 damage",
-   "ic": "🍭",
+   "ic": "🍬",
    "only": 37,
    "sig": true
   }
