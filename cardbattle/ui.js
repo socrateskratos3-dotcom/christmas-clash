@@ -443,6 +443,39 @@
 @keyframes ptw{from{opacity:.25}to{opacity:1}}
 @keyframes pgl{from{filter:brightness(1)}to{filter:brightness(1.12)}}
 @media (prefers-reduced-motion:reduce){.cb-card.party,.cb-card.party .pb,.cb-card.party .ps,.cb-card.party .pf{animation:none}}
+
+/* forge: fusion machine */
+.cb-forge.fm{flex:0 0 auto;width:min(100%,470px);margin:8px auto 12px;padding:14px;border:2px solid #ffd24a66;border-radius:16px;background:radial-gradient(circle at 50% 58%,#3d1870,#150a2c 72%);box-shadow:0 0 24px #7a5cff44,inset 0 0 30px #0008;position:relative;overflow:hidden;gap:10px}
+.fm .fm-t b{display:block;text-align:center;font:900 18px system-ui;letter-spacing:5px;color:#ffd24a;text-shadow:0 0 12px #ffb02088}.fm .fm-t small{display:block;text-align:center;font:700 11px system-ui;color:#c9b8f0;margin-top:2px}
+.fm-tabs{display:flex;gap:6px}.fm-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border:2px solid #ffffff22;border-radius:9px;background:#0007;font:900 9px system-ui;letter-spacing:0;text-transform:uppercase;cursor:pointer}
+.fm-tab i{width:14px;height:2px;background:#fff6;position:relative}.fm-tab i::after{content:'';position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left:6px solid #fff6;border-right:0}
+.fm-tab.on{border-color:var(--c);box-shadow:0 0 12px -2px var(--c);background:#1b0e3acc}
+.fm-m{display:grid;grid-template-columns:1fr 100px 1fr;align-items:center;gap:4px;margin:6px 0;position:relative;min-height:150px}
+.fm-ln{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;opacity:.18;background:linear-gradient(90deg,transparent,var(--c),transparent) 0 0/36px 100% repeat-x;animation:fmflow 1s linear infinite}
+.fm-ln.l{left:22%;width:20%}.fm-ln.r{right:22%;width:20%;--c:var(--t)}.fm-m.ready .fm-ln{opacity:1}
+@keyframes fmflow{to{background-position:36px 0}}
+.fm-in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:132px;margin:0 auto;position:relative;z-index:1}
+.fm-sk{width:58px;height:58px;border-radius:50%;border:3px dashed #ffffff3a;display:grid;place-items:center;overflow:hidden;background:#0009;color:#ffffff44;font:900 22px system-ui}
+.fm-sk.f{border:3px solid var(--c);box-shadow:0 0 12px var(--c);background:#0b0620}.fm-sk img{width:100%;height:100%;object-fit:cover}
+.fm-core{position:relative;width:100px;height:100px;margin:auto;display:grid;place-items:center;z-index:1}
+.fm-core i{position:absolute;border-radius:50%}
+.fm-core .r1{inset:0;background:conic-gradient(from 0deg,#ffe27a,transparent 30%,#ff7ad9 50%,transparent 80%,#4af2ff);-webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%);animation:fmspin 3s linear infinite;opacity:.55}
+.fm-core .r2{inset:9px;border:2px dashed #ffffff55;animation:fmspin 7s linear infinite reverse}
+.fm-core .gem{inset:22px;background:radial-gradient(circle at 35% 30%,#fff 0,var(--t) 38%,#150a2c 100%);box-shadow:0 0 16px var(--t);opacity:.55}
+.fm-m.ready .fm-core .gem{opacity:1;animation:fmpulse 1.2s ease-in-out infinite alternate}.fm-m.ready .fm-core .r1{opacity:1}
+.fm-core span{position:relative;font:900 22px system-ui;color:#fff;text-shadow:0 2px 6px #000}.fm-core small{font-size:12px;opacity:.8}
+@keyframes fmspin{to{transform:rotate(360deg)}}@keyframes fmpulse{to{transform:scale(1.14);box-shadow:0 0 30px var(--t)}}
+.fm-o{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:1}.fm-o small{font:900 10px system-ui;letter-spacing:2px}
+.fm-out{width:72px;aspect-ratio:.714;border-radius:9px;border:3px solid var(--t);display:grid;place-items:center;background:#0b0620 center/cover no-repeat;box-shadow:0 0 8px -2px var(--t);filter:grayscale(.7) brightness(.6)}
+.fm-out.base{background-image:url(cards/back-starter.webp)}.fm-out.party{background-image:url(cards/back-party.webp)}
+.fm-out b{font:900 30px system-ui;color:#fff;text-shadow:0 0 12px var(--t),0 2px 4px #000}
+.fm-m.ready .fm-out{filter:none;box-shadow:0 0 22px var(--t);animation:fmbob 1.6s ease-in-out infinite alternate}@keyframes fmbob{to{transform:translateY(-5px)}}
+.fm-pool{display:flex;gap:6px;justify-content:center}.fm-pool button{flex:1;padding:7px 8px;border:2px solid #ffffff22;border-radius:9px;background:#0007;font:900 11px system-ui;cursor:pointer;color:#c9b8f0}
+.fm-pool button.on{border-color:#ffd24a;color:#ffd24a;box-shadow:0 0 10px #ffd24a55}
+.fm-go{width:100%}.fm-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.fm.run .fm-sk.f{animation:fmin .8s ease-in forwards}.fm.run .fm-core .r1{animation-duration:.5s}.fm.run .fm-core .gem{animation:fmcharge 1s ease-in forwards}.fm.run .fm-flash{animation:fmfl 1s ease-in forwards}
+@keyframes fmin{to{transform:translate(95px,0) scale(.15);opacity:0}}@keyframes fmcharge{to{transform:scale(2);box-shadow:0 0 60px var(--t)}}@keyframes fmfl{0%,70%{opacity:0}100%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.fm *{animation:none!important}}
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -550,6 +583,26 @@
     drawSlots(); drawPool();
   }
   const RARCOL = { Common: '#9aa4c4', Rare: '#4a9bff', Epic: '#c05bff', Legendary: '#ffd24a' };
+  // ---- forge: fusion machine ---------------------------------------------------------------------------------------
+  const FG = { tier: 'Common', pool: 'base' };
+  function drawForge(fg, box) {
+    const info = CBS.forgeInfo(), x = info.find(i => i.rar === FG.tier) || info[0], ok = x.have >= x.need;
+    const spares = []; ALLC().filter(c => !c.sig && c.only === undefined && c.rarity === x.rar).forEach(c => { for (let k = 0; k < CBS.own(c.id) - 2; k++) spares.push(c.id); });
+    const cin = RAR[x.rar], cto = RAR[x.to];
+    let h = '<div class="fm-t"><b>THE FORGE</b><small>Fuse spare copies (beyond the 2 a team can use) into a higher rarity.</small></div><div class="fm-tabs">';
+    info.forEach(i => { h += `<button class="fm-tab${i.rar === x.rar ? ' on' : ''}" data-r="${i.rar}" style="--c:${RAR[i.to]}"><span style="color:${RAR[i.rar]}">${i.rar}</span><i></i><span style="color:${RAR[i.to]}">${i.to}</span></button>`; });
+    h += `</div><div class="fm-m${ok ? ' ready' : ''}" style="--c:${cin};--t:${cto}"><div class="fm-ln l"></div><div class="fm-ln r"></div><div class="fm-in">`;
+    for (let k = 0; k < x.need; k++) { const id = spares[k]; h += id ? `<div class="fm-sk f" style="--c:${cin}"><img src="cards/${String(id).padStart(3, '0')}.webp" alt=""></div>` : '<div class="fm-sk"><b>+</b></div>'; }
+    h += `</div><div class="fm-core"><i class="r1"></i><i class="r2"></i><i class="gem"></i><span>${Math.min(x.have, x.need)}<small>/${x.need}</small></span></div>`;
+    h += `<div class="fm-o"><div class="fm-out ${FG.pool}"><b>?</b></div><small style="color:${cto}">${x.to.toUpperCase()}</small></div></div>`;
+    h += `<div class="fm-pool"><button data-p="base" class="${FG.pool === 'base' ? 'on' : ''}">Office Mayhem</button><button data-p="party" class="${FG.pool === 'party' ? 'on' : ''}">Office Party</button></div><div class="fm-flash"></div>`;
+    fg.innerHTML = h;
+    const go = el('button', 'cb-cta y fm-go', ok ? `FUSE ${x.need} → 1 ${x.to.toUpperCase()}` : `Need ${x.need - x.have} more spare ${x.rar}`); go.disabled = !ok; fg.appendChild(go);
+    fg.querySelectorAll('.fm-tab').forEach(b => b.onclick = () => { FG.tier = b.dataset.r; drawForge(fg, box); });
+    fg.querySelectorAll('.fm-pool button').forEach(b => b.onclick = () => { FG.pool = b.dataset.p; drawForge(fg, box); });
+    go.onclick = async () => { go.disabled = true; fg.classList.add('run'); try { thud(0.35); } catch (e) {} await new Promise(r => setTimeout(r, 1000));
+      const r = await CBS.forge(x.rar, FG.pool); if (!r.ok) { fg.classList.remove('run'); box.appendChild(el('div', 'cb-note', 'Could not forge (' + r.error + ').')); return; } sfx('ok'); box.innerHTML = ''; packs(box); reveal(r); };
+  }
   function packs(box) {
     const s = CBS.state();
     box.appendChild(hdr('Card packs', '5 cards in every pack, and at least one Rare or better.'));
@@ -559,12 +612,7 @@
     const cs = el('div', 'cb-chaos', `<div class="cc-t"><b>OFFICE PARTY PACK</b><small>50 new cards · Retaliate &amp; Anger · 5 per pack, at least 1 Rare+</small></div><div class="cc-o"><span style="--c:${RAR.Common}">Common 50%</span><span style="--c:${RAR.Rare}">Rare 33%</span><span style="--c:${RAR.Epic}">Epic 14%</span><span style="--c:${RAR.Legendary}">Legend 3%</span></div>`);
     const cbtn = el('button', 'cb-cta g', 'Open Party pack · ' + CBS.CHAOS_PACK + ' 🪙'); cbtn.disabled = s.coins < CBS.CHAOS_PACK; cs.appendChild(cbtn);
     cbtn.onclick = async () => { cbtn.disabled = true; const r = await CBS.openChaos(); if (!r.ok) { box.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
-    const fg = el('div', 'cb-forge', '<div class="fg-t"><b>FORGE</b><small>Melt spare copies (any card above the 2 you can use) into a better card.</small></div>');
-    CBS.forgeInfo().forEach(x => {
-      const row = el('div', 'fg-r', `<div class="fg-l"><span style="color:${RAR[x.rar]}">${x.need} spare ${x.rar}</span> → <span style="color:${RAR[x.to]}">1 ${x.to}</span><small>you have ${x.have} spare</small></div>`), ok = x.have >= x.need;
-      [['base', 'Office Mayhem'], ['party', 'Office Party']].forEach(([pool, nm]) => { const b = el('button', 'cb-ghost' + (ok ? ' on' : ''), nm); b.disabled = !ok;
-        b.onclick = async () => { b.disabled = true; const r = await CBS.forge(x.rar, pool); if (!r.ok) { box.appendChild(el('div', 'cb-note', 'Could not forge (' + r.error + ').')); return; } sfx('ok'); box.innerHTML = ''; packs(box); reveal(r); }; row.appendChild(b); });
-      fg.appendChild(row); });
+    const fg = el('div', 'cb-forge fm'); drawForge(fg, box);
     const earn = el('div', 'earn', '<div><b>Easy</b>+8 🪙</div><div><b>Normal</b>+15 🪙</div><div><b>Hard</b>+25 🪙</div><div><b>First win each day</b>+30 🪙</div>');
     box.append(stage, el('div', 'cb-bal', `You have <b>${s.coins}</b> 🪙 · packs opened: ${s.packs}`), btn, el('div', 'cb-sub', 'Chance per card'), odds, cs, fg, el('div', 'cb-sub', 'Earn coins by winning battles'), earn);
     btn.onclick = async () => { btn.disabled = true; const r = await CBS.openPack(); if (!r.ok) { box.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };

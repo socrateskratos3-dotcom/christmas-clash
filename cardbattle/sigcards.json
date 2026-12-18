@@ -537,11 +537,16 @@
     },
     {
      "k": "atkmod",
-     "pct": -10,
+     "pct": -15,
      "dur": 2
+    },
+    {
+     "k": "dmg",
+     "v": 6,
+     "hits": 1
     }
    ],
-   "text": "Mark; Attack -10% for 2 rounds",
+   "text": "Mark; Attack -15% for 2 rounds; 6 damage",
    "ic": "calendar-days",
    "only": 20,
    "sig": true
@@ -582,11 +587,16 @@
    "fx": [
     {
      "k": "atkmod",
-     "pct": -15,
+     "pct": -25,
      "dur": 2
+    },
+    {
+     "k": "dmg",
+     "v": 10,
+     "hits": 1
     }
    ],
-   "text": "Attack -15% for 2 rounds",
+   "text": "Attack -25% for 2 rounds; 10 damage to all enemies",
    "ic": "cloud-rain",
    "only": 27,
    "sig": true
@@ -605,10 +615,10 @@
     },
     {
      "k": "heal",
-     "v": 15
+     "v": 6
     }
    ],
-   "text": "Evade the next attack; Heal 15",
+   "text": "Evade the next attack; Heal 6",
    "ic": "house",
    "only": 34,
    "sig": true
@@ -624,7 +634,7 @@
    "fx": [
     {
      "k": "dmg",
-     "v": 15,
+     "v": 22,
      "hits": 1
     },
     {
@@ -637,7 +647,7 @@
      "n": 1
     }
    ],
-   "text": "15 damage; Mark; enemies lose 1 Energy next round",
+   "text": "22 damage; Mark; enemies lose 1 Energy next round",
    "ic": "tag",
    "only": 35,
    "sig": true
@@ -921,16 +931,20 @@
    "fx": [
     {
      "k": "anger",
-     "stacks": 2,
+     "stacks": 3,
      "dur": 2
     },
     {
      "k": "retaliate",
-     "pct": 50,
+     "pct": 60,
      "dur": 1
+    },
+    {
+     "k": "shield",
+     "v": 12
     }
    ],
-   "text": "Gain Anger with 2 stacks for 2 rounds; Retaliate 50%",
+   "text": "Gain Anger with 3 stacks for 2 rounds; Retaliate 60%; 12 Shield",
    "ic": "skull",
    "only": 32,
    "sig": true
