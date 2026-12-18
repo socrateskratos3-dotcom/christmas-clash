@@ -163,6 +163,16 @@
 .wk-left .cb-card.big .cn{font-size:clamp(15px,2.2vw,20px);padding-top:8px}.wk-left .cb-card.big .ct{font-size:clamp(12px,1.6vw,15px);padding:4px 10px}.wk-left .cb-card.big .ck{font-size:11px}.wk-left .fi{height:90px;filter:drop-shadow(0 4px 6px #000a)}
 .wk-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
 .wk-badges{display:flex;gap:6px;flex-wrap:wrap}.wk-badge{padding:4px 12px;border-radius:14px;font:900 11px system-ui;letter-spacing:1.5px;text-transform:uppercase;border:1.5px solid var(--c);color:var(--c);background:#0008}
+.wk-dr{position:fixed;inset:0;z-index:100002;background:#0009;display:flex;justify-content:flex-end;animation:wkfade .2s}
+.wk-dp{width:min(440px,94vw);height:100%;background:#12102a;border-left:1px solid #ffffff26;display:flex;flex-direction:column;animation:wkslide .25s ease;box-shadow:-20px 0 60px #000a;font-family:Inter,system-ui,sans-serif}
+.wk-dr.still,.wk-dr.still .wk-dp{animation:none}
+.wk-dh{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #ffffff1a;flex:0 0 auto}.wk-dh b{flex:1;font:800 19px Inter,system-ui,sans-serif;color:#fff;min-width:0}
+.wk-dh button{width:38px;height:38px;border-radius:11px;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;font:700 18px system-ui;cursor:pointer;padding:0}
+.wk-db{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin}
+.wk-dl,.wk-dx{display:flex;flex-direction:column;gap:12px}.wk-dl{align-items:center}.wk-dl .cb-card.big{width:min(230px,62%)!important}
+.wk-dx .wk-box{font-size:13.5px}.wk-dx h5{font-size:12px}.wk-kd{font-size:13px;line-height:1.45;margin-top:6px}
+@keyframes wkslide{from{transform:translateX(50px);opacity:0}}@keyframes wkfade{from{opacity:0}}
+@media (max-width:700px) and (orientation:portrait){.wk-dr{align-items:flex-end}.wk-dp{width:100%;height:84%;border-left:0;border-top:1px solid #ffffff26;border-radius:22px 22px 0 0;animation:wkup .25s ease}@keyframes wkup{from{transform:translateY(60px);opacity:0}}}
 .wk-box{border:1.5px solid #7a5cff55;border-radius:12px;padding:12px 14px;background:linear-gradient(160deg,#261253cc,#0f0826e6)}
 .wk-box h5{margin:0 0 7px;font:900 11px system-ui;letter-spacing:3px;color:#4af2ff;text-transform:uppercase}
 .wk-box p,.wk-box li{font-size:13px;line-height:1.5;color:#e4dcf8;margin:0}.wk-box ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
@@ -192,6 +202,36 @@
     if (stack.length) { const c = H.el('button', 'x', '✕'); c.onclick = closePage; h.appendChild(c); }
     p.appendChild(h);
   }
+  function boxes(left, right, c, dm) {
+    const owned = H.CBS.own(c.id); left.appendChild(H.el('div', 'wk-count', owned ? 'You own ×' + owned : 'Not collected yet'));
+    const bd = H.el('div', 'wk-badges'); [[c.cls, CLS[c.cls]], [(dm ? '' : CATICON[c.cat] + ' ') + c.cat, '#4af2ff'], [c.rarity, RAR[c.rarity]], [(dm ? '' : '⚡ ') + c.cost + ' Energy', '#4af2ff']].forEach(([t, col]) => { const b = H.el('span', 'wk-badge', t); b.style.setProperty('--c', col); bd.appendChild(b); }); right.appendChild(bd);
+    right.appendChild(H.el('div', 'wk-box', '<h5>Card text</h5><div class="wk-quote">' + esc(c.text) + '</div>'));
+    right.appendChild(H.el('div', 'wk-box', '<h5>What it does</h5><ul>' + c.fx.map(o => '<li>' + esc(fxText(o, c)) + '</li>').join('') + '</ul>'));
+    right.appendChild(H.el('div', 'wk-box', '<h5>Targets</h5><p>' + (TGTL[c.tgt] || c.tgt) + '</p>'));
+    const s = stats(c), mx = maxes(allCards().filter(x => x.only === undefined)), rows = [];
+    [['dmg', 'Damage', '#ff5a64'], ['shield', 'Shield', '#7ad7ff'], ['heal', 'Heal', '#6bff7a']].forEach(([k, n, col]) => { if (s[k]) rows.push(`<div class="wk-bar" style="--c:${col}"><span>${n} <small style="opacity:.7">(${(s[k] / Math.max(1, c.cost)).toFixed(0)}/energy)</small></span><div class="t"><i style="width:${Math.min(100, 100 * s[k] / mx[k])}%"></i></div><em>${s[k]}</em></div>`); });
+    rows.push(`<div class="wk-bar" style="--c:#4af2ff"><span>Energy cost</span><div class="t"><i style="width:${c.cost / 3 * 100}%"></i></div><em>${c.cost}</em></div>`);
+    right.appendChild(H.el('div', 'wk-box', '<h5>Numbers</h5><div class="bars" style="display:flex;flex-direction:column;gap:6px">' + rows.join('') + '</div><p style="margin-top:8px;font-size:11.5px;opacity:.75">Bars compare with the biggest card in the game. A fighter of the card\'s own class (' + c.cls + ') gets +10% on these numbers.</p>'));
+    const ks = kwOf(c); if (ks.length) { const b = H.el('div', 'wk-box', '<h5>Keywords</h5>'); ks.forEach(k => { if (dm) { b.appendChild(H.el('div', 'wk-kd', '<b style="color:' + k.col + '">' + esc(k.n) + '</b> ' + esc(k.d))); return; } const ch = H.el('span', 'wk-chip', k.i + ' ' + esc(k.n)); ch.style.setProperty('--c', k.col); ch.onclick = () => { H.sfx('ok'); openPage('kw', k.id, null, true); }; b.appendChild(ch); }); right.appendChild(b); }
+    right.appendChild(H.el('div', 'wk-box', '<h5>How to get it</h5><p>' + how(c) + '</p>'));
+    const tip = ks.length ? ks[0].t : { Attack: 'Pair attacks with Mark or Weaken for bigger turns.', Defense: 'Defense is strongest when you play it before the enemy acts.', 'Debuff & Control': 'Control cards are best on the enemy\'s most dangerous fighter.', Support: 'Support cards pay off over a long game.', Ultimate: 'Build Hype first, then land your Ultimate.' }[c.cat];
+    right.appendChild(H.el('div', 'wk-box wk-tip', '<h5>Pro tip</h5><p>' + esc(tip) + '</p>'));
+    return ks;
+  }
+  function drawer(id, list) {
+    inject(); const c = allCards().find(x => x.id === +id), rt = document.getElementById('cbx'); if (!c || !rt) return;
+    const old = rt.querySelector('.wk-dr'); if (old) old.remove();
+    const d = H.el('div', 'wk-dr' + (old ? ' still' : '')), p = H.el('div', 'wk-dp'), hd = H.el('div', 'wk-dh', '<b>' + esc(c.name) + '</b>');
+    const idx = list ? list.findIndex(x => x.id === c.id) : -1, nav = idx >= 0 && list.length > 1;
+    const go = k => { H.sfx('ok'); const n = list[(idx + k + list.length) % list.length]; drawer(n.id, list); };
+    const shut = () => { d.remove(); window.removeEventListener('keydown', esc2, true); }, esc2 = e => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } };
+    if (nav) { const a = H.el('button', '', '\u2039'), b = H.el('button', '', '\u203A'); a.onclick = () => go(-1); b.onclick = () => go(1); hd.append(a, b); }
+    const x = H.el('button', '', '\u2715'); x.onclick = () => { H.sfx('back'); shut(); }; hd.appendChild(x);
+    const body = H.el('div', 'wk-db'), left = H.el('div', 'wk-dl'), right = H.el('div', 'wk-dx'); left.appendChild(H.cardEl(c, undefined, 'big')); const ks = boxes(left, right, c, true);
+    const rel = allCards().filter(y => y.id !== c.id && ((y.cls === c.cls && y.cat === c.cat) || (ks[0] && ks[0].has(y)))).sort((a, b) => Math.abs(a.cost - c.cost) - Math.abs(b.cost - c.cost)).slice(0, 8);
+    if (rel.length) { const b = H.el('div', 'wk-box', '<h5>Related cards</h5>'), row = H.el('div', 'wk-rel'); rel.forEach(y => { const e = H.cardEl(y, undefined, ''); e.style.width = ''; e.onclick = () => { H.sfx('ok'); drawer(y.id, rel.concat([c])); }; row.appendChild(e); }); b.appendChild(row); right.appendChild(b); }
+    body.append(left, right); p.append(hd, body); d.appendChild(p); d.onclick = e => { if (e.target === d) shut(); }; rt.appendChild(d); window.addEventListener('keydown', esc2, true); H.sfx('ok');
+  }
   function cardPage(p, id, list) {
     const c = allCards().find(x => x.id === +id); if (!c) return closePage();
     const idx = list ? list.findIndex(x => x.id === c.id) : -1;
@@ -200,19 +240,7 @@
     const body = H.el('div', 'wk-body'), left = H.el('div', 'wk-left'), right = H.el('div', 'wk-right');
     left.appendChild(H.cardEl(c, undefined, 'big'));
     if (c.only !== undefined) left.appendChild(H.el('img', 'fi', '')), left.lastChild.src = H.sprite(c.only);
-    const owned = H.CBS.own(c.id); left.appendChild(H.el('div', 'wk-count', owned ? 'You own ×' + owned : 'Not collected yet'));
-    const bd = H.el('div', 'wk-badges'); [[c.cls, CLS[c.cls]], [CATICON[c.cat] + ' ' + c.cat, '#4af2ff'], [c.rarity, RAR[c.rarity]], ['⚡ ' + c.cost + ' Energy', '#4af2ff']].forEach(([t, col]) => { const b = H.el('span', 'wk-badge', t); b.style.setProperty('--c', col); bd.appendChild(b); }); right.appendChild(bd);
-    right.appendChild(H.el('div', 'wk-box', '<h5>Card text</h5><div class="wk-quote">' + esc(c.text) + '</div>'));
-    right.appendChild(H.el('div', 'wk-box', '<h5>What it does</h5><ul>' + c.fx.map(o => '<li>' + esc(fxText(o, c)) + '</li>').join('') + '</ul>'));
-    right.appendChild(H.el('div', 'wk-box', '<h5>Targets</h5><p>' + (TGTL[c.tgt] || c.tgt) + '</p>'));
-    const s = stats(c), mx = maxes(allCards().filter(x => x.only === undefined)), rows = [];
-    [['dmg', 'Damage', '#ff5a64'], ['shield', 'Shield', '#7ad7ff'], ['heal', 'Heal', '#6bff7a']].forEach(([k, n, col]) => { if (s[k]) rows.push(`<div class="wk-bar" style="--c:${col}"><span>${n} <small style="opacity:.7">(${(s[k] / Math.max(1, c.cost)).toFixed(0)}/energy)</small></span><div class="t"><i style="width:${Math.min(100, 100 * s[k] / mx[k])}%"></i></div><em>${s[k]}</em></div>`); });
-    rows.push(`<div class="wk-bar" style="--c:#4af2ff"><span>Energy cost</span><div class="t"><i style="width:${c.cost / 3 * 100}%"></i></div><em>${c.cost}</em></div>`);
-    right.appendChild(H.el('div', 'wk-box', '<h5>Numbers</h5><div class="bars" style="display:flex;flex-direction:column;gap:6px">' + rows.join('') + '</div><p style="margin-top:8px;font-size:11.5px;opacity:.75">Bars compare with the biggest card in the game. A fighter of the card\'s own class (' + c.cls + ') gets +10% on these numbers.</p>'));
-    const ks = kwOf(c); if (ks.length) { const b = H.el('div', 'wk-box', '<h5>Keywords</h5>'); ks.forEach(k => { const ch = H.el('span', 'wk-chip', k.i + ' ' + esc(k.n)); ch.style.setProperty('--c', k.col); ch.onclick = () => { H.sfx('ok'); openPage('kw', k.id, null, true); }; b.appendChild(ch); }); right.appendChild(b); }
-    right.appendChild(H.el('div', 'wk-box', '<h5>How to get it</h5><p>' + how(c) + '</p>'));
-    const tip = ks.length ? ks[0].t : { Attack: 'Pair attacks with Mark or Weaken for bigger turns.', Defense: 'Defense is strongest when you play it before the enemy acts.', 'Debuff & Control': 'Control cards are best on the enemy\'s most dangerous fighter.', Support: 'Support cards pay off over a long game.', Ultimate: 'Build Hype first, then land your Ultimate.' }[c.cat];
-    right.appendChild(H.el('div', 'wk-box wk-tip', '<h5>Pro tip</h5><p>' + esc(tip) + '</p>'));
+    const ks = boxes(left, right, c, false);
     const rel = allCards().filter(x => x.id !== c.id && ((x.cls === c.cls && x.cat === c.cat) || (ks[0] && ks[0].has(x)))).sort((a, b) => Math.abs(a.cost - c.cost) - Math.abs(b.cost - c.cost)).slice(0, 8);
     if (rel.length) { const b = H.el('div', 'wk-box', '<h5>Related cards</h5>'), row = H.el('div', 'wk-rel'); rel.forEach(x => { const e = H.cardEl(x, undefined, ''); e.style.width = ''; e.onclick = () => { H.sfx('ok'); openPage('card', x.id, rel.concat([c]), true); }; row.appendChild(e); }); b.appendChild(row); right.appendChild(b); }
     body.append(left, right); p.appendChild(body);
@@ -242,7 +270,7 @@
     function draw() {
       const q = F.q.trim().toLowerCase();
       const list = allCards().filter(c => (F.cls === 'All' || c.cls === F.cls) && (F.cat === 'All' || c.cat === F.cat) && (F.rar === 'All' || c.rarity === F.rar) && (F.cost === 'All' || c.cost === F.cost) && (!q || (c.name + ' ' + c.text + ' ' + c.cls + ' ' + c.cat + ' ' + c.rarity + ' ' + kwOf(c).map(k => k.n).join(' ')).toLowerCase().includes(q))).sort(SORTS[F.sort]);
-      pg.set(list.map(c => { const t = H.el('div', 'wk-tile'), e = H.cardEl(c, undefined, ''); t.appendChild(e); if (H.CBS.own(c.id)) t.appendChild(H.el('div', 'ok', '✓')); t.onclick = () => { H.sfx('ok'); openPage('card', c.id, list, false); }; return t; }));
+      pg.set(list.map(c => { const t = H.el('div', 'wk-tile'), e = H.cardEl(c, undefined, ''); t.appendChild(e); if (H.CBS.own(c.id)) t.appendChild(H.el('div', 'ok', '✓')); t.onclick = () => drawer(c.id, list); return t; }));
     }
     const filt = H.selBar([['Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster']], ['Type', 'cat', CATS], ['Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery']], ['Cost', 'cost', [0, 1, 2, 3]], ['Sort', 'sort', Object.keys(SORTS), true]], F, draw);
     filt.insertBefore(search, filt.firstChild);
@@ -287,8 +315,9 @@
     box.appendChild(H.pager({ flow: true, cls: 'wk-mix', items }).el);
   }
 
+  function inject() { if (!built) { const s = document.createElement('style'); s.id = 'cbw'; s.textContent = CSS; document.head.appendChild(s); built = true; } }
   function render(box) {
-    if (!built) { const s = document.createElement('style'); s.id = 'cbw'; s.textContent = CSS; document.head.appendChild(s); built = true; }
+    inject();
     H.redraw = () => { box.innerHTML = ''; render(box); };
     const sub = H.el('div', 'wk-sub');
     [['cards', 'Cards'], ['kw', 'Keywords'], ['cls', 'Classes'], ['rules', 'Rules'], ['rar', 'Rarity']].forEach(([k, n]) => { const b = H.el('button', k === sec ? 'on' : '', n); b.onclick = () => { if (sec === k) return; sec = k; H.sfx('ok'); H.redraw(); }; sub.appendChild(b); });
@@ -298,5 +327,5 @@
   function init(h) { H = Object.assign(H || {}, h); }
   function openCard(id) { if (H) { H.sfx('ok'); openPage('card', id, null, false); } }
   function openKeyword(id) { if (H) openPage('kw', id, null, false); }
-  window.CBWIKI = { init, render, openCard, openKeyword, KW };
+  window.CBWIKI = { init, render, openCard, openKeyword, drawer, KW };
 })();
