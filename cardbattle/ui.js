@@ -675,6 +675,22 @@
 #cbx.hub .rkl .pg{flex:1;min-height:0}
 @media (max-width:700px),(max-height:520px){#cbx.hub .cb-setup.rkpage{overflow-y:auto!important;justify-content:flex-start}#cbx.hub .rklists{flex:0 0 auto;grid-template-columns:1fr}#cbx.hub .rkl{height:240px}}
 #cbx .cd-i{position:absolute;right:4px;top:28px;width:22px;height:22px;border-radius:50%;border:1px solid #ffffff80;background:#000a;color:#fff;font:800 13px Inter,system-ui,sans-serif;font-style:italic;padding:0;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}#cbx .cd-i:hover{background:#7c5cff}
+.cb-login{display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.82);z-index:99}
+.cb-login .lgbox{width:min(92vw,380px);background:linear-gradient(160deg,#162044,#0c1228);border:1px solid #3a4a8a;border-radius:16px;padding:16px;text-align:center;box-shadow:0 20px 60px #000a}
+.cb-login small{color:#8fa0d8;letter-spacing:.14em;font-size:11px}.cb-login h2{margin:4px 0 10px;font-size:20px}
+.cb-login .lgcard{height:285px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cb-login .lgback{width:132px;height:184px;border-radius:12px;border:2px solid #5d74c9;background:repeating-linear-gradient(45deg,#1a2a5e,#1a2a5e 10px,#223575 10px,#223575 20px);display:flex;align-items:center;justify-content:center;font-size:54px;color:#9db2ff;animation:lgp 1.4s ease-in-out infinite}
+@keyframes lgp{50%{transform:translateY(-6px);box-shadow:0 0 30px #5d74c9}}
+.cb-login .lgcard>.cb-card{zoom:1.25}.cb-login .lgcard.flip>*{animation:lgf .6s ease}@keyframes lgf{from{transform:rotateY(90deg) scale(.7);opacity:0}}
+.cb-login .lgcard.r-Legendary{filter:drop-shadow(0 0 22px #ffd24a)}.cb-login .lgcard.r-Epic{filter:drop-shadow(0 0 16px #c05bff)}.cb-login .lgcard.r-Rare{filter:drop-shadow(0 0 12px #4a9bff)}
+.cb-login .lgmsg{min-height:22px;color:#cfd8ff;margin:4px 0 10px}
+.cb-login .lgst{border-top:1px solid #2a3768;padding-top:10px;margin-bottom:10px}.cb-login .lgst b{font-size:13px}
+.cb-login .lgd{display:flex;gap:5px;justify-content:center;margin:8px 0}
+.cb-login .lgd i{font-style:normal;width:32px;height:32px;border-radius:8px;border:1px solid #3a4a8a;display:flex;align-items:center;justify-content:center;font-size:12px;color:#8fa0d8}
+.cb-login .lgd i.on{background:#2fbf6a;border-color:#6bff9a;color:#04210f}.cb-login .lgd i.pk{width:44px;border-color:#ffd24a;color:#ffd24a;font-size:10px}
+.cb-login .lgst span{font-size:11px;color:#8fa0d8}
+.pkc.free{border-color:#ffd24a}
+@media (max-height:520px){.cb-login .lgbox{max-height:96vh;overflow:auto;padding:10px}.cb-login .lgcard{height:150px}.cb-login .lgcard>.cb-card{zoom:.8}.cb-login .lgback{width:96px;height:134px;font-size:38px}.cb-login h2{margin:0 0 4px;font-size:16px}}
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -869,7 +885,11 @@
       const c2 = el('div', 'pkc party', `<div class="cb-pack party"><div class="pk"><b>5</b><small>PARTY</small></div></div><div class="pkt"><b>OFFICE PARTY PACK</b><small>50 new cards · Retaliate &amp; Anger · at least 1 Rare+</small><div class="cc-o"><span style="--c:${RAR.Common}">Common 50%</span><span style="--c:${RAR.Rare}">Rare 33%</span><span style="--c:${RAR.Epic}">Epic 14%</span><span style="--c:${RAR.Legendary}">Legend 3%</span></div></div>`);
       const cbtn = el('button', 'cb-cta g', 'Open Party pack · ' + CBS.CHAOS_PACK + ' 🪙'); cbtn.disabled = s.coins < CBS.CHAOS_PACK; c2.querySelector('.pkt').appendChild(cbtn);
       cbtn.onclick = async () => { cbtn.disabled = true; const r = await CBS.openChaos(); if (!r.ok) { c2.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
-      row.append(c1, c2); pane.append(row, el('div', 'earn1', `Earn coins by winning: Easy +8 · Normal +15 · Hard +25 · first win each day +30 🪙 &nbsp;|&nbsp; packs opened: ${s.packs}`));
+      const li = CBS.loginInfo();
+      const c3 = el('div', 'pkc free', `<div class="pkt"><b>FREE WEEKLY PACK</b><small>${li.free} available · streak ${li.streak}/7 (play 1 game a day)</small></div>`);
+      const fb = el('button', 'cb-cta y', li.free ? 'Open free pack' : 'Locked'); fb.disabled = !li.free; c3.querySelector('.pkt').appendChild(fb);
+      fb.onclick = async () => { fb.disabled = true; const r = await CBS.openFree(); if (!r.ok) { c3.appendChild(el('div', 'cb-note', 'Could not open (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
+      row.append(c1, c2); if (li.free) row.append(c3); pane.append(row, el('div', 'earn1', `Earn coins by winning: Easy +8 · Normal +15 · Hard +25 · first win each day +30 🪙 &nbsp;|&nbsp; packs opened: ${s.packs}`));
     }], ['forge', 'Forge', pane => { const fg = el('div', 'cb-forge fm'); drawForge(fg, box); pane.appendChild(fg); }]]);
   }
   // ---- pack opening ceremony -----------------------------------------------------------------------------------------
@@ -1364,13 +1384,27 @@
     if (t) t.innerHTML = rw.capped ? 'Daily coin limit reached (15 battles)' : rw.gain + rw.bonus > 0 ? '+' + (rw.gain + rw.bonus) + ' 🪙' + (rw.bonus ? ' (includes +' + rw.bonus + ' first win of the day)' : '') : rw.why === 'too_fast' ? 'No coins: battles too close together' : '';
   }
 
+  function loginPop() {
+    const li = CBS.loginInfo(); if (li.claimed || !root) return;
+    const m = modal(''); m.classList.add('cb-login');
+    const dots = (n, e) => Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}${i === 6 ? ' pk' : ''}">${i === 6 ? 'PACK' : i + 1}</i>`).join('');
+    m.innerHTML = `<div class="lgbox"><small>DAILY LOGIN REWARD</small><h2>Your secret card</h2><div class="lgcard"><div class="lgback">?</div></div><div class="lgmsg">Tap to reveal</div><div class="lgst"><b>Weekly pack</b><div class="lgd">${dots(li.streak)}</div><span>Play 1 game each day for 7 days in a row to earn a free pack.</span></div><button class="go" style="visibility:hidden">Collect</button></div>`;
+    const cw = m.querySelector('.lgcard'), msg = m.querySelector('.lgmsg'), btn = m.querySelector('button'); let busy = false, got = false;
+    btn.onclick = () => m.remove();
+    cw.onclick = async () => {
+      if (busy || got) return; busy = true; const r = await CBS.loginClaim();
+      if (!r.ok) { msg.textContent = r.error === 'claimed' ? 'Already claimed today.' : 'Could not claim (' + r.error + ').'; btn.style.visibility = 'visible'; got = true; return; }
+      got = true; const c = BY[r.card]; cw.innerHTML = ''; const ce = cardEl(c); cw.appendChild(ce); cw.classList.add('flip', 'r-' + c.rarity);
+      msg.innerHTML = `<b style="color:${RAR[c.rarity]}">${c.rarity}</b> · ${c.name}${r.isNew ? ' · NEW' : ''}`; sfx('ok'); btn.style.visibility = 'visible';
+    };
+  }
   function open() {
     if (root) return; window.CBPAUSE = true; wikiInit(); const st = el('style'); st.id = 'cbs'; st.textContent = CSS; document.head.appendChild(st);
     root = el('div'); root.id = 'cbx'; document.body.appendChild(root);
     ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click', 'wheel'].forEach(n => root.addEventListener(n, e => e.stopPropagation(), { passive: true }));
     keyBlock = e => { e.stopImmediatePropagation(); if (e.key === 'Escape') close(); };
     keyUp = e => e.stopImmediatePropagation(); window.addEventListener('keydown', keyBlock, true); window.addEventListener('keyup', keyUp, true);
-    setup(); CBS.init().then(() => { if (root && !B) setup(); }); try { if (!localStorage.getItem('cclash.cb.tut')) setTimeout(() => root && tutorial(), 400); } catch (e) {}
+    setup(); CBS.init().then(() => { if (root && !B) setup(); if (root) loginPop(); }); try { if (!localStorage.getItem('cclash.cb.tut')) setTimeout(() => root && tutorial(), 400); } catch (e) {}
   }
   function close() { if (!root) return; window.CBPAUSE = false; clearTimer(); if (window.CBNET) CBNET.cancel(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; ME = 0; root.remove(); root = null; const s = document.getElementById('cbs'); if (s) s.remove(); window.removeEventListener('keydown', keyBlock, true); window.removeEventListener('keyup', keyUp, true); window.CBFX && CBFX.detach(); B = null; busy = false; sfx('back'); }
   try { if (/[?&]cards\b/.test(location.search)) { const go = () => setTimeout(() => { if (!root) open(); }, 700); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); } } catch (e) {}

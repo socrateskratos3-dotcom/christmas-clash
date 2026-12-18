@@ -10,7 +10,7 @@
   const live = () => typeof rpc === 'function' && typeof SES !== 'undefined' && SES && typeof SBON !== 'undefined' && SBON;
   const saveLocal = () => { if (online) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   function loadLocal() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || !S.own) S = starter(); if (S.adv === undefined) { S.adv = 0; S.lastAdv = 0; } if (S.daily && S.daily.day !== today()) S.daily = null; online = false; }
-  function fromServer(r) { S = { coins: r.coins, own: r.own || {}, decks: r.decks || {}, wins: r.wins || 0, losses: r.losses || 0, packs: r.packs || 0, day: today(), dayBattles: r.day_battles || 0, dayBonus: !!r.day_bonus, last: 0, adv: r.adv | 0, lastAdv: 0, daily: r.daily || null }; online = true; }
+  function fromServer(r) { S = { coins: r.coins, own: r.own || {}, decks: r.decks || {}, wins: r.wins || 0, losses: r.losses || 0, packs: r.packs || 0, day: today(), dayBattles: r.day_battles || 0, dayBonus: !!r.day_bonus, last: 0, adv: r.adv | 0, lastAdv: 0, daily: r.daily || null, login: { day: r.login_today ? mnl() : '', done: r.played_today ? mnl() : '', streak: r.streak | 0, free: r.free_packs | 0 } }; online = true; }
 
   async function init() {
     note = '';
@@ -120,5 +120,31 @@
   function sets(fid) { const a = (setsAll()[fid] || []).slice(0, NSET); while (a.length < NSET) a.push(null); return a; }
   function setSave(fid, i, cards) { const all = setsAll(), a = sets(fid); a[i] = cards.slice(0, 4); all[fid] = a; try { localStorage.setItem(SETK, JSON.stringify(all)); } catch (e) {} }
   function setDel(fid, i) { const all = setsAll(), a = sets(fid); a[i] = null; all[fid] = a; try { localStorage.setItem(SETK, JSON.stringify(all)); } catch (e) {} }
-  window.CBS = { init, state, isOnline, notice, own, sets, setSave, setDel, openPack, openChaos, CHAOS_PACK, forge, forgeInfo, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
+    // ---- daily login: 1 secret card a day; 1 game a day for 7 days in a row = 1 free pack (days roll over at midnight Manila time)
+  const LOGIN_ODDS = [['Legendary', .001], ['Epic', .01], ['Rare', .1]];
+  const mnl = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }); } catch (e) { return today(); } };
+  const dayBefore = d => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+  const lg = () => { const s = state(); if (!s.login) s.login = { day: '', done: '', streak: 0, free: 0 }; return s.login; };
+  function loginInfo() { const l = lg(), d = mnl(); return { claimed: l.day === d, played: l.done === d, streak: (l.done === d || l.done === dayBefore(d)) ? l.streak | 0 : 0, free: l.free | 0 }; }
+  async function loginClaim() {
+    const s = state(), l = lg(), d = mnl(); if (l.day === d) return { ok: false, error: 'claimed' };
+    if (online) { try { const r = await rpc('cb_login_claim', {}, 1); if (!r || !r.ok) return { ok: false, error: (r && r.error) || 'failed' }; s.own = r.own; l.day = d; l.streak = r.streak | 0; return { ok: true, card: r.card, isNew: !!r.is_new }; } catch (e) { return { ok: false, error: 'network' }; } }
+    const rar = roll(LOGIN_ODDS), pool = CARDS.concat(CB.CHAOS_CARDS || []).filter(c => c.rarity === rar), card = pool[Math.floor(Math.random() * pool.length)].id, isNew = !(s.own[card] > 0);
+    if (l.done !== d && l.done !== dayBefore(d)) l.streak = 0; s.own[card] = (s.own[card] | 0) + 1; l.day = d; saveLocal();
+    return { ok: true, card, isNew };
+  }
+  async function markPlayed() {
+    const l = lg(), d = mnl(); if (l.day !== d || l.done === d) return { earned: false };
+    if (online) { try { const r = await rpc('cb_login_played', {}, 1); if (!r || !r.ok) return { earned: false }; l.done = d; l.streak = r.earned ? 0 : r.streak | 0; l.free = r.free_packs | 0; return { earned: !!r.earned, streak: r.streak | 0 }; } catch (e) { return { earned: false }; } }
+    l.done = d; l.streak = (l.streak | 0) + 1; let earned = false; if (l.streak >= 7) { l.streak = 0; l.free = (l.free | 0) + 1; earned = true; } saveLocal();
+    return { earned, streak: earned ? 7 : l.streak };
+  }
+  async function openFree() {
+    const s = state(), l = lg(); if ((l.free | 0) < 1) return { ok: false, error: 'no_free' }; const before = Object.assign({}, s.own);
+    if (online) { try { const r = await rpc('cb_open_free', {}, 1); if (!r || !r.ok) return { ok: false, error: (r && r.error) || 'failed' }; s.own = r.own; s.packs++; l.free = Math.max(0, l.free - 1); return { ok: true, cards: r.cards, isNew: r.cards.map(c => !before[c]) }; } catch (e) { return { ok: false, error: 'network' }; } }
+    const got = []; for (let i = 0; i < 5; i++) { let rar = roll(); if (i === 4 && !got.some(c => BY[c].rarity !== 'Common') && rar === 'Common') rar = 'Rare'; got.push(pickOf(rar)); }
+    l.free--; s.packs++; got.forEach(c => s.own[c] = (s.own[c] | 0) + 1); saveLocal();
+    return { ok: true, cards: got, isNew: got.map((c, i) => !before[c] && got.indexOf(c) === i) };
+  }
+  window.CBS = { init, state, isOnline, notice, own, loginInfo, loginClaim, markPlayed, openFree, sets, setSave, setDel, openPack, openChaos, CHAOS_PACK, forge, forgeInfo, reward: async (...a) => { const r = await reward(...a); markPlayed(); return r; }, saveDeck, deckFor, fixTeam, PACK, advClear: async (...a) => { const r = await advClear(...a); markPlayed(); return r; }, dailyStart, dailyWin: async () => { const r = await dailyWin(); markPlayed(); return r; }, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
 })();

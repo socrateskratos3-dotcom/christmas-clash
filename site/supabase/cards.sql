@@ -627,3 +627,83 @@ grant execute on function public.cb_adv_clear(int)  to authenticated;
 grant execute on function public.cb_daily_start()   to authenticated;
 grant execute on function public.cb_daily_win()     to authenticated;
 grant execute on function public.cb_daily_end()     to authenticated;
+
+-- ===== Daily login reward: 1 secret card a day; play 1 game a day for 7 days in a row = 1 free pack. Days roll over at midnight Manila time. =====
+alter table public.card_state add column if not exists login_day    date not null default 'epoch';
+alter table public.card_state add column if not exists login_done   date not null default 'epoch';
+alter table public.card_state add column if not exists login_streak int  not null default 0;
+alter table public.card_state add column if not exists free_packs   int  not null default 0;
+
+create or replace function public.cb_state()
+returns json language plpgsql security definer set search_path = public as $$
+declare c public.card_state; st jsonb; d date := (now() at time zone 'Asia/Manila')::date;
+begin
+  if auth.uid() is null or not exists (select 1 from public.profiles where id = auth.uid()) then return null; end if;
+  select * into c from public.card_state where user_id = auth.uid();
+  if not found then
+    select coalesce(jsonb_object_agg(id::text, 2), '{}'::jsonb) into st from public.card_rarity where rarity = 'Common' and id <= 100;
+    insert into public.card_state (user_id, own) values (auth.uid(), st) returning * into c;
+  end if;
+  return json_build_object('coins', c.coins, 'own', c.own, 'decks', c.decks, 'wins', c.wins, 'losses', c.losses, 'packs', c.packs,
+    'day_battles', case when c.day = current_date then c.day_battles else 0 end,
+    'day_bonus',   case when c.day = current_date then c.day_bonus else false end,
+    'adv', c.adv,
+    'login_today', c.login_day = d, 'played_today', c.login_done = d,
+    'streak', case when c.login_done >= d - 1 then c.login_streak else 0 end, 'free_packs', c.free_packs,
+    'daily', (select json_build_object('wins', x.wins, 'done', x.done, 'reward', x.reward) from public.cb_daily x where x.user_id = auth.uid() and x.day = current_date));
+end $$;
+
+create or replace function public.cb_login_claim()
+returns json language plpgsql security definer set search_path = public as $$
+declare c public.card_state; d date := (now() at time zone 'Asia/Manila')::date; r float; rar text; pick int; o jsonb; isnew boolean; st int;
+begin
+  select * into c from public.card_state where user_id = auth.uid() for update;
+  if not found then return json_build_object('ok', false, 'error', 'no_state'); end if;
+  if c.login_day = d then return json_build_object('ok', false, 'error', 'claimed'); end if;
+  r := random();
+  rar := case when r < 0.001 then 'Legendary' when r < 0.011 then 'Epic' when r < 0.111 then 'Rare' else 'Common' end;
+  select id into pick from public.card_rarity where rarity = rar and (id <= 100 or id between 201 and 250) order by random() limit 1;
+  o := c.own; isnew := coalesce((o ->> pick::text)::int, 0) = 0;
+  o := jsonb_set(o, array[pick::text], to_jsonb(coalesce((o ->> pick::text)::int, 0) + 1));
+  st := case when c.login_done >= d - 1 then c.login_streak else 0 end;
+  update public.card_state set own = o, login_day = d, login_streak = st where user_id = auth.uid();
+  return json_build_object('ok', true, 'card', pick, 'is_new', isnew, 'own', o, 'streak', st);
+end $$;
+
+create or replace function public.cb_login_played()
+returns json language plpgsql security definer set search_path = public as $$
+declare c public.card_state; d date := (now() at time zone 'Asia/Manila')::date; st int; fp int; earned boolean := false;
+begin
+  select * into c from public.card_state where user_id = auth.uid() for update;
+  if not found then return json_build_object('ok', false, 'error', 'no_state'); end if;
+  if c.login_day <> d then return json_build_object('ok', false, 'error', 'no_login'); end if;
+  if c.login_done = d then return json_build_object('ok', true, 'already', true, 'earned', false, 'streak', c.login_streak, 'free_packs', c.free_packs); end if;
+  st := (case when c.login_done >= d - 1 then c.login_streak else 0 end) + 1; fp := c.free_packs;
+  if st >= 7 then st := 0; fp := fp + 1; earned := true; end if;
+  update public.card_state set login_done = d, login_streak = st, free_packs = fp where user_id = auth.uid();
+  return json_build_object('ok', true, 'earned', earned, 'streak', case when earned then 7 else st end, 'free_packs', fp);
+end $$;
+
+create or replace function public.cb_open_free()
+returns json language plpgsql security definer set search_path = public as $$
+declare c public.card_state; got int[] := '{}'; i int; r float; rar text; pick int; o jsonb;
+begin
+  select * into c from public.card_state where user_id = auth.uid() for update;
+  if not found then return json_build_object('ok', false, 'error', 'no_state'); end if;
+  if c.free_packs < 1 then return json_build_object('ok', false, 'error', 'no_free'); end if;
+  o := c.own;
+  for i in 1..5 loop
+    r := random();
+    rar := case when r < 0.02 then 'Legendary' when r < 0.12 then 'Epic' when r < 0.40 then 'Rare' else 'Common' end;
+    if i = 5 and rar = 'Common' and not exists (select 1 from unnest(got) g join public.card_rarity cr on cr.id = g where cr.rarity <> 'Common') then rar := 'Rare'; end if;
+    select id into pick from public.card_rarity where rarity = rar and id <= 100 order by random() limit 1;
+    got := got || pick;
+    o := jsonb_set(o, array[pick::text], to_jsonb(coalesce((o ->> pick::text)::int, 0) + 1));
+  end loop;
+  update public.card_state set own = o, packs = packs + 1, free_packs = free_packs - 1 where user_id = auth.uid();
+  return json_build_object('ok', true, 'cards', got, 'coins', c.coins, 'own', o);
+end $$;
+
+grant execute on function public.cb_login_claim()  to authenticated;
+grant execute on function public.cb_login_played() to authenticated;
+grant execute on function public.cb_open_free()    to authenticated;
