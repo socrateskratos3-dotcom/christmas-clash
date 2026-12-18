@@ -544,6 +544,60 @@
 
 @media (max-height:520px) and (orientation:landscape){#cbx .cb-modal.cb-deck{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto minmax(0,1fr);gap:6px 12px;align-items:stretch}
  #cbx .cb-deck .dk-top{grid-row:1/3;grid-column:1;align-self:center}#cbx .cb-deck>.cb-filters{grid-column:2;grid-row:1}#cbx .cb-deck>.pg{grid-column:2;grid-row:2}#cbx .cb-deck .dk-top{padding:0;min-width:0}#cbx .cb-deck .dk-top .cb-slots{gap:4px}#cbx .cb-deck .cb-slots .cb-card{width:clamp(40px,5.6vw,58px)}#cbx .cb-deck .cb-modal,#cbx .cb-modal.cb-deck{padding:8px 10px}}
+
+/* HUB SHELL: sidebar + content, scroll only inside lists */
+#cbx.hub .pg-b{display:none!important}
+#cbx.hub .pg,#cbx.hub .cb-subc{max-width:none}
+#cbx.hub .pg-v.scr{overflow-y:auto;overflow-x:hidden;align-content:start;scrollbar-width:thin;scrollbar-color:#7a5cff #0000;padding:6px 4px}
+#cbx.hub .pg-v.sc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 10px;justify-items:center}
+#cbx.hub .pg-v.sc>.cb-card,#cbx.hub .pg-v.sc>.wk-tile{width:136px!important;height:194px!important;aspect-ratio:auto!important;zoom:1.12}
+#cbx.hub .pg-v.sc>.wk-tile .cb-card{width:100%!important;height:100%!important}
+#cbx.hub .pg-v.sc>.cb-g{width:100%!important;height:84px!important;aspect-ratio:auto!important;max-width:96px;content-visibility:visible}#cbx.hub .pg-v.sc:has(>.cb-g){grid-auto-rows:84px}#cbx.hub .pg-v.sc>.cb-g img{width:100%;height:100%;object-fit:contain}
+#cbx.hub .pg-v.sc:has(>.cb-g){grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+#cbx.hub .pg-v.rows{display:flex;flex-direction:column;gap:8px;max-width:1000px;width:100%;margin:0 auto}
+#cbx.hub .pg-v.rows>*{flex:0 0 auto}
+#cbx.hub .pg-v.flow.scr{display:grid}
+#cbx.hub .cb-sel{font-size:12px}#cbx.hub .cb-sel select{font-size:14px;padding:7px 8px;max-width:150px}
+#cbx.hub .cb-subt button{font-size:13px;padding:8px 18px}
+#cbx.hub .cb-col.cmp .cb-sub{font-size:14px}
+#cbx.hub .cb-filters.cmp .wk-search{font-size:14px;width:240px;padding:8px 12px 8px 36px}
+@media (min-width:900px),(min-width:700px) and (orientation:landscape){
+ #cbx.hub{display:grid!important;grid-template-columns:clamp(170px,16vw,230px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #cbx.hub>.cb-top{grid-column:1/-1;grid-row:1}
+ #cbx.hub>.cb-nav{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 10px;border-right:2px solid #7a5cff44;background:linear-gradient(#130a2e,#0a0518);overflow-y:auto}
+ #cbx.hub>.cb-setup{grid-column:2;grid-row:2;padding:14px 22px!important;gap:12px!important}
+ #cbx.hub .cb-nav button{clip-path:none;border-radius:12px;padding:13px 16px;font-size:14px;letter-spacing:1.5px;justify-content:flex-start;gap:14px;background:#ffffff08;border:1px solid #ffffff12;width:100%}
+ #cbx.hub .cb-nav button svg{width:24px;height:24px}
+ #cbx.hub .cb-nav button.on{background:linear-gradient(90deg,#ffe27a,#ff9f1a);border-color:#ffd24a;color:#2a1400;box-shadow:0 0 16px #ffb02e66}
+ /* packs: two equal big panels */
+ #cbx.hub .pkrow{gap:22px;align-items:stretch}
+ #cbx.hub .pkc{max-width:none;flex:1 1 0;gap:16px;padding:22px}
+ #cbx.hub .pkc .cb-pack{width:min(30vh,190px)}
+ #cbx.hub .pkt b{font-size:22px}#cbx.hub .pkt small{font-size:13px}#cbx.hub .pkt .cc-o span{font-size:12px;padding:3px 9px}
+ #cbx.hub .pkt button.cb-cta{font-size:18px;padding:14px 26px}
+ #cbx.hub .earn1{font-size:13px}
+ #cbx.hub .cb-forge.fm{width:min(100%,720px)}
+ /* battle */
+ #cbx.hub .cb-setup.bt{grid-template-columns:minmax(360px,5fr) minmax(0,7fr)}
+ #cbx.hub .cb-lvs button{font-size:14px;padding:10px 18px}#cbx.hub .cb-lvs small{font-size:12px}
+ #cbx.hub .cb-cta{font-size:20px;padding:14px 30px}
+ #cbx.hub .cb-setup.bt .cb-pan h3{font-size:14px}#cbx.hub .cb-flt button{font-size:13px;padding:6px 14px}
+ /* ranked play */
+ #cbx.hub .rkp{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-areas:"rk team" "tip team" "act act";align-items:center;gap:12px 28px}
+ #cbx.hub .rkp>.rk{grid-area:rk;zoom:1}#cbx.hub .rkp>.cb-team{grid-area:team}#cbx.hub .rkp>.cb-act{grid-area:act;max-width:420px;margin:0 auto}
+ #cbx.hub .rkp>div:not(.rk):not(.cb-team):not(.cb-act){grid-area:tip;font-size:13px}
+}
+@media (max-height:520px) and (orientation:landscape) and (min-width:700px){
+ #cbx.hub{grid-template-columns:76px minmax(0,1fr)}
+ #cbx.hub>.cb-nav{padding:6px 5px;gap:4px}
+ #cbx.hub .cb-nav button{flex-direction:column;gap:3px;padding:7px 2px;font-size:10px;letter-spacing:.3px;justify-content:center;text-align:center}
+ #cbx.hub .cb-nav button svg{width:22px;height:22px}
+ #cbx.hub>.cb-setup{padding:8px 12px!important;gap:8px!important}
+ #cbx.hub .pg-v.sc>.cb-card,#cbx.hub .pg-v.sc>.wk-tile{zoom:1}
+ #cbx.hub .pkc .cb-pack{width:60px}#cbx.hub .pkt b{font-size:15px}#cbx.hub .pkt small{display:block;font-size:11px}#cbx.hub .pkt button.cb-cta{font-size:14px;padding:8px 14px}
+ #cbx.hub .rkp{zoom:.8}
+ #cbx.hub .pkc{padding:10px;gap:8px}#cbx.hub .pkc .cb-pack{width:46px}#cbx.hub .pkt button.cb-cta{font-size:12px;padding:8px 10px;white-space:normal}#cbx.hub .pkt .cc-o span{font-size:10px;padding:2px 6px}
+}
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -599,10 +653,11 @@
   function pager(o) {
     const w = el('div', 'pg'), v = el('div', 'pg-v ' + (o.flow ? 'flow ' : '') + (o.cls || '')), bar = el('div', 'pg-b'), pv = el('button', '', '\u2039'), nx = el('button', '', '\u203A'), lb = el('span', '');
     bar.append(pv, lb, nx); w.append(v, bar);
-    let items = o.items || [], page = 0, pages = 1, brk = [0], first = true;
+    let items = o.items || [], page = 0, pages = 1, brk = [0], first = true; let dirty = true;
     const show = () => { v.innerHTML = ''; const a = brk[page], b = brk[page + 1] === undefined ? items.length : brk[page + 1]; items.slice(a, b).forEach(i => v.appendChild(i));
       lb.textContent = pages > 1 ? (page + 1) + ' / ' + pages : (o.count ? items.length + ' ' + o.count : ''); pv.disabled = page <= 0; nx.disabled = page >= pages - 1; bar.style.visibility = pages > 1 || o.count ? '' : 'hidden'; };
-    const layout = () => { const W = v.clientWidth, H = v.clientHeight; if (W < 30 || H < 30) return;
+    const layout = () => { if (o.scroll !== false) { if (!dirty) return; dirty = false; v.innerHTML = ''; items.forEach(i => v.appendChild(i)); v.classList.add('scr'); if (!o.flow && !o.rowH && !o.cols) v.classList.add('sc'); if (o.rowH) v.style.setProperty('--ch', o.rowH + 'px'); lb.textContent = ''; bar.style.display = 'none'; if (o.focus != null) requestAnimationFrame(() => { const t = items[o.focus]; if (t) v.scrollTop = Math.max(0, t.offsetTop - v.clientHeight / 2 + t.offsetHeight / 2); }); return; }
+      const W = v.clientWidth, H = v.clientHeight; if (W < 30 || H < 30) return;
       if (o.flow) { brk = [0]; v.innerHTML = ''; let n = 0; for (let i = 0; i < items.length; i++) { v.appendChild(items[i]); if (n > 0 && v.scrollHeight > v.clientHeight + 1) { brk.push(i); v.innerHTML = ''; v.appendChild(items[i]); n = 1; } else n++; } }
       else { const g = o.gap == null ? 8 : o.gap; let cols = o.cols || Math.max(1, Math.floor((W + g) / (o.w + g))), cw = (W - (cols - 1) * g) / cols, ch = o.rowH || cw * o.r;
         if (ch > H) { ch = H; if (!o.rowH) { cw = ch / o.r; cols = Math.max(1, Math.floor((W + g) / (cw + g))); cw = Math.min(cw, (W - (cols - 1) * g) / cols); ch = cw * o.r; } }
@@ -613,7 +668,7 @@
     pv.onclick = () => { if (page > 0) { page--; show(); sfx('ok'); } }; nx.onclick = () => { if (page < pages - 1) { page++; show(); sfx('ok'); } };
     let x0 = null; v.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true }); v.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (dx < -50) nx.onclick(); else if (dx > 50) pv.onclick(); });
     if (window.ResizeObserver) new ResizeObserver(layout).observe(v); requestAnimationFrame(layout);
-    return { el: w, set(n) { items = n; page = 0; layout(); }, relayout: layout };
+    return { el: w, set(n) { items = n; page = 0; dirty = true; layout(); }, relayout: layout };
   }
   const SUBT = {};
   function subTabs(box, key, defs) {
@@ -629,7 +684,7 @@
   }
   function setup() {
     clearTimer(); if (NET && NET.m) { try { NET.m.close(); } catch (e) {} } NET = null; PVE = null; ME = 0; B = null;
-    window.CBFX && CBFX.detach(); root.innerHTML = ''; root.appendChild(el('div', 'cb-snow')); root.appendChild(topbar()); root.appendChild(navbar());
+    window.CBFX && CBFX.detach(); root.innerHTML = ''; root.classList.add('hub'); root.appendChild(el('div', 'cb-snow')); root.appendChild(topbar()); root.appendChild(navbar());
     const box = el('div', 'cb-setup'); root.appendChild(box);
     const n = CBS.notice(); if (n) box.appendChild(el('div', 'cb-note', n));
     (tab === 'wiki' ? wikiTab : tab === 'collection' ? collection : tab === 'packs' ? packs : tab === 'ranked' ? rankedTab : tab === 'adventure' ? advTab : battleTab)(box);
@@ -952,7 +1007,7 @@
     document.querySelectorAll('.cbu').forEach((u, k) => { const side = u.classList.contains('foe') ? 1 : 0; u.querySelector('.mv').animate([{ transform: `translateX(${side ? 120 : -120}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 520, delay: (k >> 1) * 120, easing: 'ease-out', fill: 'backwards' }); });
   }
   function build() {
-    root.innerHTML = '';
+    root.innerHTML = ''; root.classList.remove('hub');
     const top = el('div', 'cb-top'); top.innerHTML = '<h2>CARD BATTLE</h2><span id="cbr" style="opacity:.8"></span><span class="cb-sp"></span>';
     dealt = null; lastPlayed = []; fly = null;
     const sk = el('button', '', 'Skip'); sk.id = 'cbsk'; sk.onclick = () => { skip = true; window.CBFX && CBFX.mute(true); dim(false); }; const ex = el('button', 'x', 'Quit'); ex.onclick = () => { if (NET && !B.winner) { if (!confirm('Leave this ranked match? It counts as a loss.')) return; quitRanked(); return; } if (PVE && PVE.kind === 'daily' && !B.winner) { if (!confirm('Leave the gauntlet? Your run ends with the rewards you have earned.')) return; skip = true; window.CBFX && CBFX.mute(true); CBS.dailyEnd().then(() => setup()); return; } if (busy) { skip = true; window.CBFX && CBFX.mute(true); } clearTimer(); NET = null; ME = 0; setup(); };
