@@ -114,5 +114,11 @@
     saveLocal(); return Object.assign({ ok: true }, d);
   }
   const dailyWin = () => dailyFinish(true), dailyEnd = () => dailyFinish(false), dailyEnd2 = won => won ? dailyFinish(true) : dailyFinish(false);
-  window.CBS = { init, state, isOnline, notice, own, openPack, openChaos, CHAOS_PACK, forge, forgeInfo, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
+    // saved hand sets per fighter (device-local), 5 slots each
+  const SETK = 'cclash.cb.sets', NSET = 5;
+  function setsAll() { try { return JSON.parse(localStorage.getItem(SETK)) || {}; } catch (e) { return {}; } }
+  function sets(fid) { const a = (setsAll()[fid] || []).slice(0, NSET); while (a.length < NSET) a.push(null); return a; }
+  function setSave(fid, i, cards) { const all = setsAll(), a = sets(fid); a[i] = cards.slice(0, 4); all[fid] = a; try { localStorage.setItem(SETK, JSON.stringify(all)); } catch (e) {} }
+  function setDel(fid, i) { const all = setsAll(), a = sets(fid); a[i] = null; all[fid] = a; try { localStorage.setItem(SETK, JSON.stringify(all)); } catch (e) {} }
+  window.CBS = { init, state, isOnline, notice, own, sets, setSave, setDel, openPack, openChaos, CHAOS_PACK, forge, forgeInfo, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
 })();

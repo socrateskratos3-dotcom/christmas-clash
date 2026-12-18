@@ -1769,7 +1769,13 @@ requestAnimationFrame(loop);
     saveLocal(); return Object.assign({ ok: true }, d);
   }
   const dailyWin = () => dailyFinish(true), dailyEnd = () => dailyFinish(false), dailyEnd2 = won => won ? dailyFinish(true) : dailyFinish(false);
-  window.CBS = { init, state, isOnline, notice, own, openPack, openChaos, CHAOS_PACK, forge, forgeInfo, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
+    // saved hand sets per fighter (device-local), 5 slots each
+  const SETK = 'cclash.cb.sets', NSET = 5;
+  function setsAll() { try { return JSON.parse(localStorage.getItem(SETK)) || {}; } catch (e) { return {}; } }
+  function sets(fid) { const a = (setsAll()[fid] || []).slice(0, NSET); while (a.length < NSET) a.push(null); return a; }
+  function setSave(fid, i, cards) { const all = setsAll(), a = sets(fid); a[i] = cards.slice(0, 4); all[fid] = a; try { localStorage.setItem(SETK, JSON.stringify(all)); } catch (e) {} }
+  function setDel(fid, i) { const all = setsAll(), a = sets(fid); a[i] = null; all[fid] = a; try { localStorage.setItem(SETK, JSON.stringify(all)); } catch (e) {} }
+  window.CBS = { init, state, isOnline, notice, own, sets, setSave, setDel, openPack, openChaos, CHAOS_PACK, forge, forgeInfo, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
 })();
 
 // Ranked online: matchmaking through Supabase (cb_find) and a direct peer-to-peer link (PeerJS).
@@ -2851,6 +2857,23 @@ requestAnimationFrame(loop);
 #cbx.hub .cb-setup.bt .cb-team{gap:12px;width:100%}#cbx.hub .cb-setup.bt .sq{flex:1 1 0;max-width:none}#cbx.hub .cb-setup.bt .sq .spr{max-height:min(28vh,230px);width:auto}
 @media (max-width:700px){#cbx.hub>.cb-nav{margin:0;border-radius:0;border-width:1px 0 0;padding:6px}#cbx.hub .cb-nav button{padding:6px 2px;font-size:10px}}
 @media (max-height:520px) and (orientation:landscape) and (min-width:700px){#cbx.hub>.cb-nav{margin:4px 0 8px 8px;padding:6px 4px}#cbx.hub .cb-nav button{padding:7px 2px;font-size:10px}#cbx.hub>.cb-top{padding:6px 14px 2px}#cbx.hub .cb-logo b{font-size:18px}#cbx.hub>.cb-setup{margin:0 8px 8px 0}}
+
+#cbx .cb-setb{background:#ffffff14;border:1px solid #ffffff30;color:#fff;border-radius:12px;padding:9px 16px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
+.cb-sets{position:fixed;inset:0;z-index:100000;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+.cb-sets>div{width:min(100%,560px);max-height:100%;overflow:auto;background:#14102c;border:1px solid #ffffff26;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 24px 60px #000}
+.cb-sets h4{margin:0;font:800 18px Inter,system-ui,sans-serif;color:#fff}.cb-sets p{margin:0 0 4px;font:500 13px Inter,system-ui,sans-serif;color:#a79fd0}
+.cb-sets .ss{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff14}
+.cb-sets .ss.full{border-color:#7c5cff80;background:#7c5cff14}.cb-sets .ss b{font:800 14px Inter,system-ui,sans-serif;color:#fff}
+.cb-sets .ss span{font:500 12px Inter,system-ui,sans-serif;color:#b5addb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-sets .sb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.cb-sets .sb button{padding:7px 14px;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer}
+.cb-sets .sb button.d{color:#ff7a9c;border-color:#ff7a9c55}
+#cbx.hub .cb-setup.rkpage{display:flex!important;flex-direction:column}
+#cbx.hub .rkpage .rkp{flex:0 0 auto}
+#cbx.hub .rklists{flex:1 1 0;min-height:180px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#cbx.hub .rkl{display:flex;flex-direction:column;min-height:0;border:1px solid #ffffff1a;border-radius:20px;background:#ffffff0a;padding:12px 14px}
+#cbx.hub .rkl h4{margin:0 0 8px;font:700 16px Inter,system-ui,sans-serif;color:#fff}
+#cbx.hub .rkl .pg{flex:1;min-height:0}
+@media (max-width:700px),(max-height:520px){#cbx.hub .cb-setup.rkpage{overflow-y:auto!important;justify-content:flex-start}#cbx.hub .rklists{flex:0 0 auto;grid-template-columns:1fr}#cbx.hub .rkl{height:240px}}
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -2981,7 +3004,17 @@ requestAnimationFrame(loop);
     const slots = el('div', 'cb-slots'), pg = pager({ w: innerWidth < 520 || innerHeight < 520 ? 66 : 92, r: 1 / 0.7, gap: 8, items: [], count: 'cards' }), msg = el('div', 'cb-note', '');
     const top = el('div', 'dk-top'); top.innerHTML = '<div class="dk-h"><img src="' + sprite(fid) + '" alt=""><div><small>BUILD THE HAND · 4 + SIGNATURE</small><b style="color:' + CLS[fi.cls] + '">' + fi.cls.toUpperCase() + ' FIGHTER</b></div></div>'; top.append(slots); m.appendChild(top);
     const bar = filterBar(f, drawPool); m.appendChild(bar); m.appendChild(pg.el);
-    const save = el('button', 'go', 'Save hand'), cancel = el('button', 'x', 'Cancel'), row = el('div', 'cb-bar2'); row.append(cancel, save); top.append(row, msg);
+    const save = el('button', 'go', 'Save hand'), cancel = el('button', 'x', 'Cancel'), setb = el('button', 'cb-setb', 'Saved sets'), row = el('div', 'cb-bar2'); row.append(cancel, setb, save); top.append(row, msg);
+    setb.onclick = () => { sfx('ok'); const sh = el('div', 'cb-sets'), pn = el('div', ''); sh.appendChild(pn); sh.onclick = e => { if (e.target === sh) sh.remove(); };
+      const draw = () => { pn.innerHTML = '<h4>Saved sets · ' + fi.cls + '</h4><p>Keep up to 5 hands for this fighter and swap between them.</p>';
+        CBS.sets(fid).forEach((st, i) => { const r = el('div', 'ss' + (st ? ' full' : '')); const nm = st ? st.map(c => BY[c] ? BY[c].name : '?').join(' · ') : 'Empty slot';
+          r.innerHTML = '<b>Set ' + (i + 1) + '</b><span>' + nm + '</span>'; const bs = el('div', 'sb');
+          if (st) { const ld = el('button', '', 'Load'); ld.onclick = () => { const ok = st.filter(c => BY[c] && (BY[c].only === undefined ? CBS.own(c) > 0 : BY[c].only === fid) && Math.min(2, CBS.own(c)) - (use[c] || 0) >= 1); cur.splice(0, cur.length, ...ok.slice(0, 4)); drawSlots(); drawPool(); msg.textContent = ok.length < 4 ? 'Some cards in that set are not available right now (' + ok.length + '/4 loaded).' : ''; sfx('ok'); sh.remove(); }; bs.appendChild(ld); }
+          const sv = el('button', '', st ? 'Overwrite' : 'Save here'); sv.onclick = () => { if (cur.length !== 4) { msg.textContent = 'Pick 4 cards first, then save them to a slot.'; sh.remove(); return; } CBS.setSave(fid, i, cur); sfx('ok'); draw(); }; bs.appendChild(sv);
+          if (st) { const dl = el('button', 'd', 'Delete'); dl.onclick = () => { CBS.setDel(fid, i); draw(); }; bs.appendChild(dl); }
+          r.appendChild(bs); pn.appendChild(r); });
+        const cl = el('button', 'cb-ghost', 'Close'); cl.onclick = () => sh.remove(); pn.appendChild(cl); };
+      draw(); m.appendChild(sh); };
     cancel.onclick = () => m.remove();
     save.onclick = async () => { if (cur.length !== 4) return; save.disabled = true; const ok = await CBS.saveDeck(fid, cur); if (!ok) { msg.textContent = 'Could not save this hand.'; save.disabled = false; return; } sfx('ok'); m.remove(); done(); };
     function drawSlots() { slots.innerHTML = ''; const sg = CB.SIG_BY && CB.SIG_BY[fid]; for (let k = 0; k < 4; k++) { const c = cur[k]; const d = c ? cardEl(BY[c], undefined, '') : el('div', 'cb-card na', '<div class="cn" style="margin:auto">empty</div>'); if (c) d.onclick = () => { cur.splice(k, 1); drawSlots(); drawPool(); }; slots.appendChild(d); } if (sg) { const d = cardEl(sg, undefined, 'locked'); d.appendChild(el('div', 'lk', 'LOCKED · AUTOMATIC')); d.onclick = () => { msg.textContent = 'Signature card: always in this fighter’s deck, and no one else can use it.'; }; slots.appendChild(d); } save.disabled = cur.length !== 4; }
@@ -3154,9 +3187,9 @@ requestAnimationFrame(loop);
     tip.style.cssText = 'font-size:12px;opacity:.75;max-width:560px;text-align:center';
     const act = el('div', 'cb-act'), bar = el('div', 'r'); bar.append(go, stop); act.append(status, bar);
     const lbList = (pane, getter, fmt, empty) => { const pg = pager({ cols: 1, rowH: 34, gap: 5, items: [], cls: 'rows lbr' }); pane.appendChild(pg.el); getter().then(l => { const rows = (Array.isArray(l) ? l : []).map(fmt); pg.set(rows.length ? rows : [el('div', 'row', empty)]); }); };
-    subTabs(box, 'rank', [['play', 'Play', pane => { pane.classList.add('rkp'); pane.append(head, team, tip, act); }],
-      ['top', 'Top players', pane => lbList(pane, () => CBNET.board(), (x, k) => el('div', 'row' + (k < 3 ? ' top' + (k + 1) : ''), `<span><span class="rkn">${k + 1}</span><b>${x.name}</b></span><span><b>${x.rating}</b> <small>${x.wins}W ${x.losses}L</small></span>`), 'No ranked matches yet. Be the first!')],
-      ['hist', 'My matches', pane => lbList(pane, () => CBNET.history(), x => el('div', 'row ' + (x.won ? 'w' : 'l'), `<span>${x.won ? 'Victory' : 'Defeat'} vs <b>${x.opponent}</b></span><span style="color:${x.delta >= 0 ? '#6bff7a' : '#ff5a64'}"><b>${x.delta >= 0 ? '+' : ''}${x.delta}</b></span>`), 'Nothing yet.')]]);
+    box.classList.add('rkpage'); const play = el('div', 'rkp'); play.append(head, team, tip, act);
+    const lists = el('div', 'rklists'), mk = (t, g, f, e) => { const p = el('div', 'rkl', '<h4>' + t + '</h4>'); lbList(p, g, f, e); return p; };
+    lists.append(mk('Top players', () => CBNET.board(), (x, k) => el('div', 'row' + (k < 3 ? ' top' + (k + 1) : ''), `<span><span class="rkn">${k + 1}</span><b>${x.name}</b></span><span><b>${x.rating}</b> <small>${x.wins}W ${x.losses}L</small></span>`), 'No ranked matches yet. Be the first!'), mk('My matches', () => CBNET.history(), x => el('div', 'row ' + (x.won ? 'w' : 'l'), `<span>${x.won ? 'Victory' : 'Defeat'} vs <b>${x.opponent}</b></span><span style="color:${x.delta >= 0 ? '#6bff7a' : '#ff5a64'}"><b>${x.delta >= 0 ? '+' : ''}${x.delta}</b></span>`), 'Nothing yet.')); box.append(play, lists);
     CBNET.rating().then(r => { const a = document.getElementById('cbrr'); if (!a) return; if (!r) { a.innerHTML = '<span style="font-size:20px">' + (CBNET.live() ? 'Needs update' : 'Sign in to play') + '</span>'; return; } const ti = tierOf(r.rating); head.style.setProperty('--c', ti.c); a.innerHTML = r.rating + '<small>RATING</small>'; document.getElementById('cbrt').textContent = ti.name; document.getElementById('cbrx').textContent = ti.name + ' TIER'; document.getElementById('cbrs').textContent = `${r.wins}W – ${r.losses}L` + (r.rank ? ` · rank #${r.rank}` : ' · unranked'); setTimeout(() => { const p = document.getElementById('cbrp'); if (p) p.style.width = ti.pct + '%'; }, 60); document.getElementById('cbrn').textContent = ti.next ? ti.need + ' more to ' + ti.next : 'Top tier reached'; });
     go.onclick = () => {
       sfx('ok'); go.style.display = 'none'; stop.style.display = status.style.display = ''; status.textContent = 'Connecting…';
