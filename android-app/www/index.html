@@ -2840,6 +2840,35 @@ requestAnimationFrame(loop);
   // ---- battle ---------------------------------------------------------------------------------------------------------------------
   let lastPlayed = [], fly = null, dealt = null;
   let B = null, view = null, queued = [], pending = null, busy = false, level = 'normal', skip = false, mySel = [];
+  // ---- turn order strip (PvE): enemy plan is fixed before you pick, so both sides' order can be shown ----
+  let enemyPlan = null;
+  function planEnemy() {
+    if (!B || NET || B.winner) return [];
+    if (!enemyPlan) { try { enemyPlan = CPU.pick(CB.clone(B), 1, level); } catch (e) { enemyPlan = CB.autoPick(CB.clone(B), 1); } }
+    return enemyPlan;
+  }
+  function orderList(mine) {
+    const items = [];
+    const add = (side, picks) => picks.forEach((p, k) => { const t = B.teams[side]; const h = t.hand.find(x => x.uid === p.uid); if (h) items.push({ side, h, k, f: t.fighters[h.owner], fi: h.owner }); });
+    add(ME, mine); add(1 - ME, enemyPlan || []);
+    items.sort((a, b) => CB.effSpd(b.f) - CB.effSpd(a.f) || B.tie[b.side][b.f.i] - B.tie[a.side][a.f.i] || a.side - b.side || a.k - b.k);
+    return items;
+  }
+  function renderOrder() {
+    const q = document.getElementById('cbqs'); if (!q) return;
+    let el = document.getElementById('cbto');
+    if (!el) { el = document.createElement('div'); el.id = 'cbto'; q.parentNode.insertBefore(el, q); }
+    if (!B || NET || busy || B.winner) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    planEnemy();
+    const items = orderList(queued);
+    el.innerHTML = '<span class="to-h">TURN ORDER</span>' + (items.length ? items.map((x, n) => {
+      const cid = typeof x.h.card === 'number' ? x.h.card : x.h.card.id, c = BY[cid];
+      const f = B.teams[x.side].fighters[x.fi];
+      return `<div class="to-i ${x.side === ME ? 'me' : 'foe'}"><b>${n + 1}</b><img class="to-f" src="${sprite(f.id)}" alt=""><img class="to-c" src="cards/${String(cid).padStart(3, '0')}.webp" alt=""><span>${c ? c.name : ''}</span></div>`;
+    }).join('') : '<span class="to-e">Pick cards to see the order</span>');
+  }
+  (function () { const st = document.createElement('style'); st.textContent = '#cbto{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 10px;background:#0b0620cc;border-bottom:1px solid #3a2a6e}.to-h{font:900 10px system-ui;letter-spacing:3px;color:#4af2ff;white-space:nowrap;margin-right:4px}.to-i{position:relative;display:flex;align-items:center;gap:4px;padding:3px 6px 3px 4px;border-radius:8px;background:#1d1140;border:2px solid #6b5cff;white-space:nowrap}.to-i.foe{border-color:#ff5a8a}.to-i b{font:900 12px system-ui;color:#ffd24a;min-width:14px}.to-f{width:26px;height:26px;object-fit:contain}.to-c{width:40px;height:28px;object-fit:cover;border-radius:4px}.to-i span{font:700 11px system-ui;color:#fff;max-width:110px;overflow:hidden;text-overflow:ellipsis}.to-e{font:600 12px system-ui;color:#b9b4e0}'; document.head.appendChild(st); })();
   function start(ids, lv, opt) {
     NET = null; ME = 0; clearTimer(); level = lv; mySel = ids; PVE = opt || null; if (!opt) G = Object.assign(G || {}, { level: lv, sel: ids });
     const mine = myTeam(ids), foeIds = randomIds((Date.now() * 7) >>> 0, 3, ids), foe = opt ? opt.foe : defaultTeam(foeIds);
@@ -2890,6 +2919,7 @@ requestAnimationFrame(loop);
   const spr = (side, i) => { const id = B.teams[side].fighters[i].id; return sprite(id, side === ME ? undefined : !!(NET && NET.oppSv && NET.oppSv[id])); };
   function qinfo(p) { try { const l = CB.legal(B, ME).find(x => x.uid === p.uid); return l ? { card: BY[l.card], owner: l.owner, cost: l.cost } : null; } catch (e) { return null; } }
   function renderQ() {
+    renderOrder();
     const qs = document.getElementById('cbqs'); if (!qs) return; qs.innerHTML = '';
     if (!busy) lastPlayed = [];
     const items = (busy ? lastPlayed : queued.map(p => ({ p, i: qinfo(p) }))).filter(x => x.i);
@@ -2980,7 +3010,7 @@ requestAnimationFrame(loop);
   async function fight() {
     if (NET) return netFight();
     if (busy || B.winner) return; pending = null; busy = true; skip = false; window.CBFX && CBFX.mute(false);
-    let picks1; try { picks1 = CPU.pick(B, 1, level); } catch (e) { picks1 = CB.autoPick(B, 1); }
+    const picks1 = planEnemy(); enemyPlan = null;
     let evs; const mine = queued; lastPlayed = mine.map(p => ({ p, i: qinfo(p) })); queued = [];
     try { evs = CB.resolveRound(B, mine, picks1); } catch (e) { busy = false; flash(e.message); return refresh(); }
     refresh({ live: true }); await playback(evs); busy = false; sync(); refresh();
