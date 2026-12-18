@@ -276,7 +276,7 @@ grant execute on function public.cb_open_pack()                   to authenticat
 grant execute on function public.cb_reward(text, boolean, int)    to authenticated;
 grant execute on function public.cb_save_deck(int, int[])         to authenticated;
 
--- Christmas Chaos pack: 5 cards from the 50-card Christmas Chaos set (ids 201-250), 150 coins, at least one Rare or better
+-- Office Party pack: 5 cards from the 50-card Office Party set (ids 201-250), 150 coins, at least one Rare or better
 create or replace function public.cb_open_chaos()
 returns json language plpgsql security definer set search_path = public as $$
 declare c public.card_state; got int[] := '{}'; i int; r float; rar text; pick int; o jsonb;
@@ -297,6 +297,32 @@ begin
   return json_build_object('ok', true, 'cards', got, 'coins', c.coins - 150, 'own', o);
 end $$;
 grant execute on function public.cb_open_chaos() to authenticated;
+
+-- Forge: melt surplus copies (more than 2 of a card) into one card of the next rarity. Common x3 -> Rare, Rare x3 -> Epic, Epic x4 -> Legendary. pool = 'base' (1-100) or 'party' (201-250)
+create or replace function public.cb_forge(from_rar text, pool text)
+returns json language plpgsql security definer set search_path = public as $$
+declare c public.card_state; need int; to_rar text; o jsonb; r record; taken int := 0; take int; pick int; lo int; hi int;
+begin
+  select * into c from public.card_state where user_id = auth.uid() for update;
+  if not found then return json_build_object('ok', false, 'error', 'no_state'); end if;
+  if from_rar = 'Common' then need := 3; to_rar := 'Rare'; elsif from_rar = 'Rare' then need := 3; to_rar := 'Epic'; elsif from_rar = 'Epic' then need := 4; to_rar := 'Legendary';
+  else return json_build_object('ok', false, 'error', 'bad'); end if;
+  if pool = 'party' then lo := 201; hi := 250; elsif pool = 'base' then lo := 1; hi := 100; else return json_build_object('ok', false, 'error', 'bad'); end if;
+  o := c.own;
+  for r in select cr.id, (c.own ->> cr.id::text)::int - 2 as extra from public.card_rarity cr
+           where cr.rarity = from_rar and coalesce((c.own ->> cr.id::text)::int, 0) > 2 order by (c.own ->> cr.id::text)::int desc, cr.id loop
+    exit when taken >= need;
+    take := least(r.extra, need - taken);
+    o := jsonb_set(o, array[r.id::text], to_jsonb((o ->> r.id::text)::int - take)); taken := taken + take;
+  end loop;
+  if taken < need then return json_build_object('ok', false, 'error', 'not_enough'); end if;
+  select id into pick from public.card_rarity where rarity = to_rar and id between lo and hi order by random() limit 1;
+  if pick is null then return json_build_object('ok', false, 'error', 'no_card'); end if;
+  o := jsonb_set(o, array[pick::text], to_jsonb(coalesce((o ->> pick::text)::int, 0) + 1));
+  update public.card_state set own = o where user_id = auth.uid();
+  return json_build_object('ok', true, 'cards', json_build_array(pick), 'own', o);
+end $$;
+grant execute on function public.cb_forge(text, text) to authenticated;
 
 -- =====================================================================
 -- RANKED: matchmaking queue, Elo ratings, result confirmation, leaderboard

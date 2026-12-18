@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws art for the Christmas Chaos set (201-250) and the signature cards (301-349) into site/cards/NNN.webp (+ Android copy)."""
+"""Draws art for the Office Party set (201-250) and the signature cards (301-349) into site/cards/NNN.webp (+ Android copy)."""
 import json, os, io, shutil
 from playwright.sync_api import sync_playwright
 from PIL import Image

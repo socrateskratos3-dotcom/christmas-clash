@@ -417,6 +417,18 @@
 .cb-chaos .cc-t b{display:block;font:900 17px system-ui;letter-spacing:1.5px;color:#fff;text-shadow:0 0 10px #6bff7a}.cb-chaos .cc-t small{font:700 11px system-ui;color:#c8f0d0}
 .cb-chaos .cc-o{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.cb-chaos .cc-o span{font:900 10px system-ui;padding:3px 8px;border-radius:10px;border:1.5px solid var(--c);color:var(--c)}
 .sq .mini img,.cb-tf .mini img{width:19%}.sq .mini img:nth-child(5),.cb-tf .mini img:nth-child(5){border-color:#6bffd8;box-shadow:0 0 6px #6bffd8}
+.cb-flip .backc.bk-base{background:repeating-linear-gradient(45deg,#c4162f 0 14px,#8a0f22 14px 28px);border-color:#ffd24a}
+.cb-flip .backc.bk-party{background:radial-gradient(circle at 30% 20%,#ff7ad9,transparent 45%),radial-gradient(circle at 80% 80%,#4af2ff,transparent 45%),linear-gradient(145deg,#6a2cff,#1fd18a);border-color:#fff}
+.backc .bkt{position:absolute;inset:0;overflow:hidden;opacity:.4}.backc .bkt i{position:absolute;font-style:normal;font-size:20px}
+.backc .bk{position:relative;font-size:52px;filter:drop-shadow(0 3px 6px #000a)}
+.backc .bkc{position:absolute;left:0;right:0;bottom:8%;text-align:center;font:900 11px/1.1 system-ui;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 #000a;transform:rotate(-5deg)}
+.cb-reveal.party .cb-pk2 .half{background:linear-gradient(145deg,#6a2cff,#ff7ad9 55%,#1fd18a)}
+.cb-forge{width:min(100%,460px);margin:6px auto 10px;padding:12px 14px;border:2px solid #ff9f1a88;border-radius:14px;background:linear-gradient(135deg,#3a1f08dd,#1a0a2add);box-shadow:0 0 22px #ff9f1a33;display:flex;flex-direction:column;gap:8px}
+.cb-forge .fg-t b{display:block;font:900 17px system-ui;letter-spacing:2px;color:#ffd24a;text-align:center}.cb-forge .fg-t small{display:block;text-align:center;font:700 11px system-ui;color:#e0c8a0}
+.cb-forge .fg-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid #ffffff18;padding-top:8px}
+.cb-forge .fg-l{font:900 12px system-ui;flex:1 1 150px}.cb-forge .fg-l small{display:block;font:700 10px system-ui;color:#b9a8ee}
+.cb-forge button.on{border-color:#ffd24a;color:#ffd24a;box-shadow:0 0 10px #ffd24a66}.cb-forge button{padding:6px 10px;font-size:11px}
+.cb-forge .fg-r{flex-wrap:nowrap}.cb-forge .fg-l{flex:1 1 auto}.cb-forge button{white-space:nowrap}#cbx .cb-chaos button.cb-cta{padding:12px 18px;font-size:16px;letter-spacing:1px;white-space:nowrap}
 `;
 
   // ---- hands: each fighter carries 4 cards of its class (collections come later) ------------------------------
@@ -529,11 +541,17 @@
     const stage = el('div', 'pk-stage', '<div class="pk-rays"><i></i></div><div class="cb-pack"><div class="pk"><b>5</b><small>CARDS</small></div></div>');
     const odds = el('div', 'odds', [['Common', '60%'], ['Rare', '28%'], ['Epic', '10%'], ['Legendary', '2%']].map(([n, p]) => `<div style="--c:${RAR[n]}"><b>${p}</b><small>${n}</small></div>`).join(''));
     const btn = el('button', 'cb-cta y pulse', 'Open pack · ' + CBS.PACK + ' 🪙'); btn.disabled = s.coins < CBS.PACK;
-    const cs = el('div', 'cb-chaos', `<div class="cc-t"><b>🎄 CHRISTMAS CHAOS PACK</b><small>50 new cards · Retaliate &amp; Anger · 5 per pack, at least 1 Rare+</small></div><div class="cc-o"><span style="--c:${RAR.Common}">Common 50%</span><span style="--c:${RAR.Rare}">Rare 33%</span><span style="--c:${RAR.Epic}">Epic 14%</span><span style="--c:${RAR.Legendary}">Legend 3%</span></div>`);
-    const cbtn = el('button', 'cb-cta g', 'Open Chaos pack · ' + CBS.CHAOS_PACK + ' 🪙'); cbtn.disabled = s.coins < CBS.CHAOS_PACK; cs.appendChild(cbtn);
+    const cs = el('div', 'cb-chaos', `<div class="cc-t"><b>🥳 OFFICE PARTY PACK</b><small>50 new cards · Retaliate &amp; Anger · 5 per pack, at least 1 Rare+</small></div><div class="cc-o"><span style="--c:${RAR.Common}">Common 50%</span><span style="--c:${RAR.Rare}">Rare 33%</span><span style="--c:${RAR.Epic}">Epic 14%</span><span style="--c:${RAR.Legendary}">Legend 3%</span></div>`);
+    const cbtn = el('button', 'cb-cta g', 'Open Party pack · ' + CBS.CHAOS_PACK + ' 🪙'); cbtn.disabled = s.coins < CBS.CHAOS_PACK; cs.appendChild(cbtn);
     cbtn.onclick = async () => { cbtn.disabled = true; const r = await CBS.openChaos(); if (!r.ok) { box.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
+    const fg = el('div', 'cb-forge', '<div class="fg-t"><b>🔨 FORGE</b><small>Melt spare copies (any card above the 2 you can use) into a better card.</small></div>');
+    CBS.forgeInfo().forEach(x => {
+      const row = el('div', 'fg-r', `<div class="fg-l"><span style="color:${RAR[x.rar]}">${x.need} spare ${x.rar}</span> → <span style="color:${RAR[x.to]}">1 ${x.to}</span><small>you have ${x.have} spare</small></div>`), ok = x.have >= x.need;
+      [['base', 'Office Mayhem'], ['party', 'Office Party']].forEach(([pool, nm]) => { const b = el('button', 'cb-ghost' + (ok ? ' on' : ''), nm); b.disabled = !ok;
+        b.onclick = async () => { b.disabled = true; const r = await CBS.forge(x.rar, pool); if (!r.ok) { box.appendChild(el('div', 'cb-note', 'Could not forge (' + r.error + ').')); return; } sfx('ok'); box.innerHTML = ''; packs(box); reveal(r); }; row.appendChild(b); });
+      fg.appendChild(row); });
     const earn = el('div', 'earn', '<div><b>Easy</b>+8 🪙</div><div><b>Normal</b>+15 🪙</div><div><b>Hard</b>+25 🪙</div><div><b>First win each day</b>+30 🪙</div>');
-    box.append(stage, el('div', 'cb-bal', `You have <b>${s.coins}</b> 🪙 · packs opened: ${s.packs}`), btn, el('div', 'cb-sub', 'Chance per card'), odds, cs, el('div', 'cb-sub', 'Earn coins by winning battles'), earn);
+    box.append(stage, el('div', 'cb-bal', `You have <b>${s.coins}</b> 🪙 · packs opened: ${s.packs}`), btn, el('div', 'cb-sub', 'Chance per card'), odds, cs, fg, el('div', 'cb-sub', 'Earn coins by winning battles'), earn);
     btn.onclick = async () => { btn.disabled = true; const r = await CBS.openPack(); if (!r.ok) { box.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
   }
   // ---- pack opening ceremony -----------------------------------------------------------------------------------------
@@ -541,12 +559,15 @@
   function tone(f0, f1, d, type, vol, when) { try { if (typeof mus !== 'undefined' && !mus) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + Math.min(0.05, d / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} }
   const thud = (v) => { tone(120, 40, 0.25, 'sine', v || 0.3); tone(60, 30, 0.3, 'triangle', (v || 0.3) * 0.7); };
   const chime = (base, n) => { for (let i = 0; i < n; i++) tone(base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), 0.5, 'triangle', 0.1, i * 0.07); };
+  const tileOf = (a, n) => Array.from({ length: n }, (_, i) => '<i style="left:' + ((i * 37) % 86) + '%;top:' + ((i * 23) % 88) + '%;transform:rotate(' + ((i * 47) % 70 - 35) + 'deg)">' + a[i % a.length] + '</i>').join('');
+  const BACK_BASE = '<div class="bkt">' + tileOf(['🎅', '🦌', '🧦', '🍪', '🎁'], 14) + '</div><div class="bk">🤯</div><div class="bkc">MONDAY<br>AGAIN?!</div>';
+  const BACK_PARTY = '<div class="bkt">' + tileOf(['☕', '📎', '🖨️', '🍕', '📊', '🥳'], 16) + '</div><div class="bk">🥳</div><div class="bkc">MANDATORY<br>FUN</div>';
   const RANK = { Common: 0, Rare: 1, Epic: 2, Legendary: 3 };
   function reveal(r) {
     const order = r.cards.map((id, k) => ({ id, isNew: r.isNew[k] })).sort((x, y) => RANK[BY[x.id].rarity] - RANK[BY[y.id].rarity]);
     const best = order[order.length - 1], bestR = BY[best.id].rarity, hint = RARCOL[bestR];
-    const m = modal(''); m.classList.add('cb-reveal'); let skip = false, alive = true; const live = () => alive && m.isConnected;
-    m.innerHTML = '<div class="cb-rays"></div><div class="cb-flashfx"></div><div class="cb-pk2"><div class="half l"></div><div class="half r"></div><div class="pkn"><b>5</b><small>' + (r.chaos ? 'CHAOS' : 'CARDS') + '</small></div><div class="seam"></div></div><div class="cb-hint">Tap to skip</div>';
+    const m = modal(''); m.classList.add('cb-reveal'); if (r.chaos) m.classList.add('party'); let skip = false, alive = true; const live = () => alive && m.isConnected;
+    m.innerHTML = '<div class="cb-rays"></div><div class="cb-flashfx"></div><div class="cb-pk2"><div class="half l"></div><div class="half r"></div><div class="pkn"><b>5</b><small>' + (r.chaos ? 'PARTY' : 'CARDS') + '</small></div><div class="seam"></div></div><div class="cb-hint">Tap to skip</div>';
     const pk = m.querySelector('.cb-pk2'), flash = m.querySelector('.cb-flashfx'), rays = m.querySelector('.cb-rays'), hintEl = m.querySelector('.cb-hint');
     pk.style.setProperty('--g', hint); m.onclick = () => { skip = true; };
     const sleep = async ms => { const t0 = Date.now(); while (live() && !skip && Date.now() - t0 < ms) await wait(30); };
@@ -577,7 +598,7 @@
         if (rk === 3) setTimeout(() => m.classList.remove('dim'), 1800);
         if (++flipped === order.length) finish();
       }
-      order.forEach((o, i) => { const c = BY[o.id], wrap = el('div', 'cb-flip drop'), face = cardEl(c, undefined, ''); face.classList.add('front'); const back = el('div', 'cb-card backc', '<div class="bk">❄</div>'); wrap.append(back, face); if (o.isNew) face.appendChild(el('div', 'qn', 'NEW')); wrap.style.setProperty('--d', i * 0.12 + 's'); wrap.style.setProperty('--hint', RARCOL[c.rarity]); wrap.onclick = async () => { if (busy) return; busy = true; await flip(i); busy = false; }; row.appendChild(wrap); wraps.push(wrap); tone(300 + i * 40, 200, 0.12, 'triangle', 0.07, i * 0.12); });
+      order.forEach((o, i) => { const c = BY[o.id], wrap = el('div', 'cb-flip drop'), face = cardEl(c, undefined, ''); face.classList.add('front'); const back = el('div', 'cb-card backc ' + (r.chaos ? 'bk-party' : 'bk-base'), r.chaos ? BACK_PARTY : BACK_BASE); wrap.append(back, face); if (o.isNew) face.appendChild(el('div', 'qn', 'NEW')); wrap.style.setProperty('--d', i * 0.12 + 's'); wrap.style.setProperty('--hint', RARCOL[c.rarity]); wrap.onclick = async () => { if (busy) return; busy = true; await flip(i); busy = false; }; row.appendChild(wrap); wraps.push(wrap); tone(300 + i * 40, 200, 0.12, 'triangle', 0.07, i * 0.12); });
       all.onclick = async () => { if (busy) return; busy = true; for (let i = 0; i < order.length; i++) { await flip(i, i < order.length - 1); await wait(i < order.length - 1 ? 140 : 0); } busy = false; };
     })();
   }

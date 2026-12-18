@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds chaoscards.json (Christmas Chaos set, ids 201-250) and sigcards.json (one locked signature card per fighter, ids 301-349).
+"""Builds chaoscards.json (Office Party set, ids 201-250) and sigcards.json (one locked signature card per fighter, ids 301-349).
 Run: python3 make_chaos.py   (then python3 build.py)"""
 import json, os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -173,7 +173,7 @@ SIG = [
 ]
 sig = [card(300 + f, n, c, cat, cls, 'Signature', t, fx, ic, only=f, sig=True) for f, cls, n, ic, c, cat, t, fx in SIG]
 assert len(sig) == 49 and len({s['only'] for s in sig}) == 49 and len(CH) == 50 and len({c['id'] for c in CH}) == 50
-json.dump({'version': 1, 'set': 'Christmas Chaos', 'cards': CH}, open(os.path.join(D, 'chaoscards.json'), 'w'), ensure_ascii=False, indent=1)
+json.dump({'version': 1, 'set': 'Office Party', 'cards': CH}, open(os.path.join(D, 'chaoscards.json'), 'w'), ensure_ascii=False, indent=1)
 json.dump({'version': 1, 'note': 'One locked signature card per fighter. Added to that fighter automatically as a 5th card; no other fighter can use it.', 'cards': sig}, open(os.path.join(D, 'sigcards.json'), 'w'), ensure_ascii=False, indent=1)
 from collections import Counter
 print(Counter(c['rarity'] for c in CH), Counter(c['cls'] for c in CH), Counter(c['cat'] for c in CH))

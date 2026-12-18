@@ -41,6 +41,20 @@
     s.coins -= CHAOS_PACK; s.packs++; got.forEach(c => s.own[c] = (s.own[c] | 0) + 1); saveLocal();
     return { ok: true, chaos: true, cards: got, isNew: got.map((c, i) => !before[c] && got.indexOf(c) === i) };
   }
+  // Forge: surplus copies (more than the 2 a team can use) are melted into one card of the next rarity, from the set you choose.
+  const FORGE = { Common: { n: 3, to: 'Rare' }, Rare: { n: 3, to: 'Epic' }, Epic: { n: 4, to: 'Legendary' } };
+  const forgeable = c => c.only === undefined && !c.sig;
+  const extraOf = rar => { const s = state(); return Object.keys(s.own).map(Number).filter(id => BY[id] && forgeable(BY[id]) && BY[id].rarity === rar && s.own[id] > 2).map(id => [id, s.own[id] - 2]); };
+  const forgeInfo = () => Object.keys(FORGE).map(r => ({ rar: r, to: FORGE[r].to, need: FORGE[r].n, have: extraOf(r).reduce((a, x) => a + x[1], 0) }));
+  async function forge(rar, pool) {
+    const f = FORGE[rar], s = state(); if (!f || !['base', 'party'].includes(pool)) return { ok: false, error: 'bad' };
+    if (forgeInfo().find(x => x.rar === rar).have < f.n) return { ok: false, error: 'not_enough' };
+    const before = Object.assign({}, s.own);
+    if (online) { try { const r = await rpc('cb_forge', { from_rar: rar, pool }, 1); if (!r || !r.ok) return { ok: false, error: (r && r.error) || 'failed' }; s.own = r.own; return { ok: true, forge: true, chaos: pool === 'party', cards: r.cards, isNew: r.cards.map(c => !before[c]) }; } catch (e) { return { ok: false, error: 'network' }; } }
+    let need = f.n; extraOf(rar).sort((a, b) => b[1] - a[1] || a[0] - b[0]).forEach(([id, ex]) => { const t = Math.min(ex, need); s.own[id] -= t; need -= t; });
+    const pick = pickOf(f.to, pool === 'party' ? CB.CHAOS_CARDS : CARDS); s.own[pick] = (s.own[pick] | 0) + 1; saveLocal();
+    return { ok: true, forge: true, chaos: pool === 'party', cards: [pick], isNew: [!before[pick]] };
+  }
   async function reward(level, won, rounds) {
     const s = state(), gain0 = { easy: 8, normal: 15, hard: 25 }[level] || 8;
     if (online) { try { const r = await rpc('cb_reward', { level, won, rounds }, 1); if (r && r.ok) { s.coins = r.coins; s.dayBattles = r.day_battles; won ? s.wins++ : s.losses++; return { gain: r.gain, bonus: r.bonus, capped: !!r.capped }; } return { gain: 0, bonus: 0, why: (r && r.error) || '' }; } catch (e) { return { gain: 0, bonus: 0, why: 'network' }; } }
@@ -100,5 +114,5 @@
     saveLocal(); return Object.assign({ ok: true }, d);
   }
   const dailyWin = () => dailyFinish(true), dailyEnd = () => dailyFinish(false), dailyEnd2 = won => won ? dailyFinish(true) : dailyFinish(false);
-  window.CBS = { init, state, isOnline, notice, own, openPack, openChaos, CHAOS_PACK, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
+  window.CBS = { init, state, isOnline, notice, own, openPack, openChaos, CHAOS_PACK, forge, forgeInfo, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
 })();
