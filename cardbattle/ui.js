@@ -657,6 +657,7 @@
 .cb-sets .bd em{font:800 14px Inter,system-ui,sans-serif;color:#6bff9a;font-style:normal}
 .cb-sets .bd button,.cb-sets .go{padding:7px 14px;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer}
 .cb-sets .go{background:linear-gradient(90deg,#7c5cff,#ff4d8d);border:0;padding:12px;font-size:14px;margin-top:4px}
+.cb-sets .why{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:#6bff9a14;border:1px solid #6bff9a44}.cb-sets .why b{font:800 12px Inter,system-ui,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#6bff9a}.cb-sets .why span{font:500 13px Inter,system-ui,sans-serif;color:#e6e0ff;text-align:left}
 #cbx .cb-setb{background:#ffffff14;border:1px solid #ffffff30;color:#fff;border-radius:12px;padding:9px 16px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 .cb-sets{position:fixed;inset:0;z-index:100000;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
 .cb-sets>div{width:min(100%,560px);max-height:100%;overflow:auto;background:#14102c;border:1px solid #ffffff26;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 24px 60px #000}
@@ -812,8 +813,11 @@
         b.onclick = () => { if (inn) cur.splice(cur.indexOf(id), 1); else if (ok(id) && cur.length < 4) cur.push(id); else { msg.textContent = cur.length >= 4 && ok(id) ? 'Your hand is full. Remove a card first.' : 'You do not have a free copy of that card yet.'; return; } msg.textContent = ''; drawSlots(); drawPool(); draw(); }; r.appendChild(b); return r; };
       const draw = () => { pn.innerHTML = '<h4>Builds · ' + fi.cls + ' fighter</h4><p>Win rates come from ' + (RC ? RC.battles.toLocaleString() : 0) + ' simulated battles against the CPU, not from live players.</p>';
         if (!R) { pn.appendChild(el('p', '', 'No build data in this version.')); } else {
-          pn.appendChild(el('h5', '', 'Recommended build · cards average ' + R.wr + '% win rate')); R.build.forEach(id => pn.appendChild(rowEl(id)));
-          const ap = el('button', 'go', 'Use this build'); ap.onclick = () => { const want = R.build.filter(ok), rest = R.top.map(t => t.id).filter(id => !want.includes(id) && ok(id)), pick = want.concat(rest).slice(0, 4); cur.splice(0, cur.length, ...pick); drawSlots(); drawPool(); msg.textContent = want.length < 4 ? 'Some recommended cards are not unlocked yet, so I filled in the next best you own.' : ''; sfx('ok'); sh.remove(); }; pn.appendChild(ap);
+          const sec = (title, B) => { if (!B) return; pn.appendChild(el('h5', '', title + ' · cards average ' + B.wr + '% win rate')); B.build.forEach(id => pn.appendChild(rowEl(id)));
+            pn.appendChild(el('p', '', 'Energy curve ' + B.build.map(id => BY[id].cost).sort((x, y) => y - x).join(' · ') + '. You get 3 Energy a round: one 3-cost card, or a 2 and a 1, or three 1s.'));
+            if (B.why && B.why.length) { const wy = el('div', 'why'); wy.innerHTML = '<b>Why it works</b>' + B.why.map(w => '<span>' + w + '</span>').join(''); pn.appendChild(wy); }
+            const ap = el('button', 'go', 'Use this build'); ap.onclick = () => { const want = B.build.filter(ok), rest = R.top.map(t => t.id).filter(id => !want.includes(id) && ok(id)), pick = want.concat(rest).slice(0, 4); cur.splice(0, cur.length, ...pick); drawSlots(); drawPool(); msg.textContent = want.length < 4 ? 'Some recommended cards are not unlocked yet, so I filled in the next best you own.' : ''; sfx('ok'); sh.remove(); }; pn.appendChild(ap); };
+          sec('Recommended build', R); sec('Budget build (Common and Rare only)', R.budget);
           pn.appendChild(el('h5', '', 'Top cards by win rate · tap to add')); R.top.forEach(t => pn.appendChild(rowEl(t.id, t.wr))); }
         const cl = el('button', 'cb-ghost', 'Close'); cl.onclick = () => sh.remove(); pn.appendChild(cl); };
       draw(); m.appendChild(sh); };
