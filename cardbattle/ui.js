@@ -419,9 +419,9 @@
 .sq .mini img,.cb-tf .mini img{width:19%}.sq .mini img:nth-child(5),.cb-tf .mini img:nth-child(5){border-color:#6bffd8;box-shadow:0 0 6px #6bffd8}
 .cb-flip .backc.bk-base{background:repeating-linear-gradient(45deg,#c4162f 0 14px,#8a0f22 14px 28px);border-color:#ffd24a}
 .cb-flip .backc.bk-party{background:radial-gradient(circle at 30% 20%,#ff7ad9,transparent 45%),radial-gradient(circle at 80% 80%,#4af2ff,transparent 45%),linear-gradient(145deg,#6a2cff,#1fd18a);border-color:#fff}
-.backc .bkt{position:absolute;inset:0;overflow:hidden;opacity:.4}.backc .bkt i{position:absolute;font-style:normal;font-size:20px}
-.backc .bk{position:relative;font-size:52px;filter:drop-shadow(0 3px 6px #000a)}
-.backc .bkc{position:absolute;left:0;right:0;bottom:8%;text-align:center;font:900 11px/1.1 system-ui;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 #000a;transform:rotate(-5deg)}
+.cb-flip .backc.bk-party::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/26px 26px,radial-gradient(circle,#ffe27a 0 3px,transparent 4px) 13px 13px/26px 26px;opacity:.35}
+.cb-flip .backc.bk-base::before{content:'';position:absolute;inset:14px;border:3px solid #ffd24a;border-radius:8px;opacity:.7}
+.backc .bkc{position:absolute;left:0;right:0;top:50%;margin-top:-14px;font-size:14px!important;text-align:center;font:900 11px/1.1 system-ui;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 #000a;transform:rotate(-5deg)}
 .cb-reveal.party .cb-pk2 .half{background:linear-gradient(145deg,#6a2cff,#ff7ad9 55%,#1fd18a)}
 .cb-forge{width:min(100%,460px);margin:6px auto 10px;padding:12px 14px;border:2px solid #ff9f1a88;border-radius:14px;background:linear-gradient(135deg,#3a1f08dd,#1a0a2add);box-shadow:0 0 22px #ff9f1a33;display:flex;flex-direction:column;gap:8px}
 .cb-forge .fg-t b{display:block;font:900 17px system-ui;letter-spacing:2px;color:#ffd24a;text-align:center}.cb-forge .fg-t small{display:block;text-align:center;font:700 11px system-ui;color:#e0c8a0}
@@ -530,7 +530,7 @@
     const save = el('button', 'go', 'Save hand'), cancel = el('button', 'x', 'Cancel'), row = el('div', 'cb-bar2'); row.append(cancel, save); top.append(row, msg);
     cancel.onclick = () => m.remove();
     save.onclick = async () => { if (cur.length !== 4) return; save.disabled = true; const ok = await CBS.saveDeck(fid, cur); if (!ok) { msg.textContent = 'Could not save this hand.'; save.disabled = false; return; } sfx('ok'); m.remove(); done(); };
-    function drawSlots() { slots.innerHTML = ''; const sg = CB.SIG_BY && CB.SIG_BY[fid]; for (let k = 0; k < 4; k++) { const c = cur[k]; const d = c ? cardEl(BY[c], undefined, '') : el('div', 'cb-card na', '<div class="cn" style="margin:auto">empty</div>'); if (c) d.onclick = () => { cur.splice(k, 1); drawSlots(); drawPool(); }; slots.appendChild(d); } if (sg) { const d = cardEl(sg, undefined, 'locked'); d.appendChild(el('div', 'lk', '🔒 AUTOMATIC')); d.onclick = () => { msg.textContent = 'Signature card: always in this fighter’s deck, and no one else can use it.'; }; slots.appendChild(d); } save.disabled = cur.length !== 4; }
+    function drawSlots() { slots.innerHTML = ''; const sg = CB.SIG_BY && CB.SIG_BY[fid]; for (let k = 0; k < 4; k++) { const c = cur[k]; const d = c ? cardEl(BY[c], undefined, '') : el('div', 'cb-card na', '<div class="cn" style="margin:auto">empty</div>'); if (c) d.onclick = () => { cur.splice(k, 1); drawSlots(); drawPool(); }; slots.appendChild(d); } if (sg) { const d = cardEl(sg, undefined, 'locked'); d.appendChild(el('div', 'lk', 'LOCKED · AUTOMATIC')); d.onclick = () => { msg.textContent = 'Signature card: always in this fighter’s deck, and no one else can use it.'; }; slots.appendChild(d); } save.disabled = cur.length !== 4; }
     function drawPool() { pool.innerHTML = ''; ALLC().filter(c => !c.sig && (c.only === undefined ? CBS.own(c.id) > 0 : c.only === fid) && passes(c, f)).forEach(c => { const used = cur.includes(c.id), cap = Math.min(2, CBS.own(c.id)) - (use[c.id] || 0), e = cardEl(c, undefined, used ? 'q' : (cap < 1 ? 'na' : '')); if (CBS.own(c.id) > 1) e.appendChild(el('div', 'qn', '×' + CBS.own(c.id))); e.onclick = () => { msg.textContent = ''; if (used) return; if (cap < 1) { msg.textContent = c.only !== undefined ? 'Master ' + c.skin + ' in the main game (300 mastery XP) to unlock this card.' : 'Your other fighters already use all copies of that card.'; return; } if (cur.length >= 4) { msg.textContent = 'Tap a card in the hand above to remove it first.'; return; } cur.push(c.id); sfx('ok'); drawSlots(); drawPool(); }; pool.appendChild(e); }); }
     drawSlots(); drawPool();
   }
@@ -541,10 +541,10 @@
     const stage = el('div', 'pk-stage', '<div class="pk-rays"><i></i></div><div class="cb-pack"><div class="pk"><b>5</b><small>CARDS</small></div></div>');
     const odds = el('div', 'odds', [['Common', '60%'], ['Rare', '28%'], ['Epic', '10%'], ['Legendary', '2%']].map(([n, p]) => `<div style="--c:${RAR[n]}"><b>${p}</b><small>${n}</small></div>`).join(''));
     const btn = el('button', 'cb-cta y pulse', 'Open pack · ' + CBS.PACK + ' 🪙'); btn.disabled = s.coins < CBS.PACK;
-    const cs = el('div', 'cb-chaos', `<div class="cc-t"><b>🥳 OFFICE PARTY PACK</b><small>50 new cards · Retaliate &amp; Anger · 5 per pack, at least 1 Rare+</small></div><div class="cc-o"><span style="--c:${RAR.Common}">Common 50%</span><span style="--c:${RAR.Rare}">Rare 33%</span><span style="--c:${RAR.Epic}">Epic 14%</span><span style="--c:${RAR.Legendary}">Legend 3%</span></div>`);
+    const cs = el('div', 'cb-chaos', `<div class="cc-t"><b>OFFICE PARTY PACK</b><small>50 new cards · Retaliate &amp; Anger · 5 per pack, at least 1 Rare+</small></div><div class="cc-o"><span style="--c:${RAR.Common}">Common 50%</span><span style="--c:${RAR.Rare}">Rare 33%</span><span style="--c:${RAR.Epic}">Epic 14%</span><span style="--c:${RAR.Legendary}">Legend 3%</span></div>`);
     const cbtn = el('button', 'cb-cta g', 'Open Party pack · ' + CBS.CHAOS_PACK + ' 🪙'); cbtn.disabled = s.coins < CBS.CHAOS_PACK; cs.appendChild(cbtn);
     cbtn.onclick = async () => { cbtn.disabled = true; const r = await CBS.openChaos(); if (!r.ok) { box.appendChild(el('div', 'cb-note', r.error === 'coins' ? 'Not enough coins.' : 'Could not open the pack (' + r.error + ').')); return; } sfx('ok'); reveal(r); };
-    const fg = el('div', 'cb-forge', '<div class="fg-t"><b>🔨 FORGE</b><small>Melt spare copies (any card above the 2 you can use) into a better card.</small></div>');
+    const fg = el('div', 'cb-forge', '<div class="fg-t"><b>FORGE</b><small>Melt spare copies (any card above the 2 you can use) into a better card.</small></div>');
     CBS.forgeInfo().forEach(x => {
       const row = el('div', 'fg-r', `<div class="fg-l"><span style="color:${RAR[x.rar]}">${x.need} spare ${x.rar}</span> → <span style="color:${RAR[x.to]}">1 ${x.to}</span><small>you have ${x.have} spare</small></div>`), ok = x.have >= x.need;
       [['base', 'Office Mayhem'], ['party', 'Office Party']].forEach(([pool, nm]) => { const b = el('button', 'cb-ghost' + (ok ? ' on' : ''), nm); b.disabled = !ok;
@@ -559,9 +559,8 @@
   function tone(f0, f1, d, type, vol, when) { try { if (typeof mus !== 'undefined' && !mus) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + Math.min(0.05, d / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} }
   const thud = (v) => { tone(120, 40, 0.25, 'sine', v || 0.3); tone(60, 30, 0.3, 'triangle', (v || 0.3) * 0.7); };
   const chime = (base, n) => { for (let i = 0; i < n; i++) tone(base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), 0.5, 'triangle', 0.1, i * 0.07); };
-  const tileOf = (a, n) => Array.from({ length: n }, (_, i) => '<i style="left:' + ((i * 37) % 86) + '%;top:' + ((i * 23) % 88) + '%;transform:rotate(' + ((i * 47) % 70 - 35) + 'deg)">' + a[i % a.length] + '</i>').join('');
-  const BACK_BASE = '<div class="bkt">' + tileOf(['🎅', '🦌', '🧦', '🍪', '🎁'], 14) + '</div><div class="bk">🤯</div><div class="bkc">MONDAY<br>AGAIN?!</div>';
-  const BACK_PARTY = '<div class="bkt">' + tileOf(['☕', '📎', '🖨️', '🍕', '📊', '🥳'], 16) + '</div><div class="bk">🥳</div><div class="bkc">MANDATORY<br>FUN</div>';
+  const BACK_BASE = '<div class="bkc">MONDAY<br>AGAIN?!</div>';
+  const BACK_PARTY = '<div class="bkc">MANDATORY<br>FUN</div>';
   const RANK = { Common: 0, Rare: 1, Epic: 2, Legendary: 3 };
   function reveal(r) {
     const order = r.cards.map((id, k) => ({ id, isNew: r.isNew[k] })).sort((x, y) => RANK[BY[x.id].rarity] - RANK[BY[y.id].rarity]);
@@ -1012,8 +1011,8 @@
       const v = e.side !== undefined && view[e.side] ? view[e.side][e.f] : null, g2 = FX(), p = v && at(e.side, e.f);
       if (e.t === 'dmg' && v) { v.hp = e.hp; fl(e.side, e.f, '-' + (e.amt + (e.shield || 0)), e.amt ? '#ff6b6b' : '#7ad7ff'); hitReact(e.side, e.f, e.amt >= 40 || cur.ult); if (e.amt >= 40 || cur.ult) await wait(D(70)); }
       else if (e.t === 'heal' && v) { v.hp = Math.min(B.teams[e.side].fighters[e.f].maxHp, v.hp + e.amt); fl(e.side, e.f, '+' + e.amt, '#6bff7a'); g2 && p && g2.heal(p.x, p.y - 10); }
-      else if (e.t === 'retaliate' && v) { fl(e.side, e.f, '↩ RETALIATE', '#c8f4ff'); g2 && p && g2.ring(p.x, p.y, '#c8f4ff', 80, .5, 4); }
-      else if (e.t === 'anger' && v) { fl(e.side, e.f, '😡 ANGER +' + (e.n * 10) + '%', '#ff9a3a'); g2 && p && g2.ring(p.x, p.y, '#ff7a1a', 90, .6, 5); }
+      else if (e.t === 'retaliate' && v) { fl(e.side, e.f, 'RETALIATE', '#c8f4ff'); g2 && p && g2.ring(p.x, p.y, '#c8f4ff', 80, .5, 4); }
+      else if (e.t === 'anger' && v) { fl(e.side, e.f, 'ANGER +' + (e.n * 10) + '%', '#ff9a3a'); g2 && p && g2.ring(p.x, p.y, '#ff7a1a', 90, .6, 5); }
       else if (e.t === 'draw' && v) { fl(e.side, e.f, e.n ? '🃏 +' + e.n + ' CARD' + (e.n > 1 ? 'S' : '') : '🃏 hand full', '#ffd24a'); g2 && p && g2.ring(p.x, p.y, '#ffd24a', 90, .6, 5); }
       else if (e.t === 'shield' && v) { fl(e.side, e.f, '🛡+' + e.amt, '#7ad7ff'); g2 && p && g2.shield(p.x, p.y, '#7ad7ff'); }
       else if (e.t === 'fx' && v) { g2 && p && (e.kind === 'buff' ? g2.buff(p.x, p.y - 10, cur.col) : g2.debuff(p.x, p.y)); }

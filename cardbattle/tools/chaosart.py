@@ -7,16 +7,21 @@ root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); cb 
 cards = json.load(open(cb + '/chaoscards.json'))['cards'] + json.load(open(cb + '/sigcards.json'))['cards']
 COL = {'Rusher': ('#ff9a3a', '#7a2a00'), 'Brawler': ('#ff5a6a', '#5a0a1a'), 'Tank': ('#4aa8ff', '#0a2a5a'), 'Caster': ('#c870ff', '#35105a'), 'Angel': ('#ffe27a', '#6a4a00')}
 out = os.path.join(root, 'site', 'cards'); os.makedirs(out, exist_ok=True)
+ICD = '/tmp/ic/node_modules/lucide-static/icons/'
+def icon(n):
+    v = open(ICD + n + '.svg').read(); import re
+    v = re.sub(r'width="\d+"', 'width="150"', v, 1); v = re.sub(r'height="\d+"', 'height="150"', v, 1)
+    return v.replace('stroke-width="2"', 'stroke-width="1.5"').replace('currentColor', '#fff')
 def html(c):
     a, b = COL[c['cls']]; sig = c.get('sig')
     ring = '#ffe9a0' if sig else '#ffffff'
-    flakes = ''.join('<i style="left:%d%%;top:%d%%;font-size:%dpx;opacity:%.2f">%s</i>' % ((k * 37) % 96, (k * 53) % 90, 14 + (k * 7) % 16, .25 + (k % 4) * .1, '✦' if sig else '❄') for k in range(14))
+    flakes = ''.join('<i style="left:%d%%;top:%d%%;width:%dpx;height:%dpx;opacity:%.2f;border-radius:%s;transform:rotate(%ddeg)"></i>' % ((k * 37) % 96, (k * 53) % 90, 6 + (k * 5) % 12, 6 + (k * 5) % 12, .2 + (k % 4) * .1, '2px' if sig else '50%', 45 if sig else 0) for k in range(16))
     t = '''<html><body style="margin:0"><div style="position:relative;width:392px;height:288px;overflow:hidden;background:radial-gradient(circle at 50% 42%,@A 0,@B 78%)">
-<style>i{position:absolute;color:#fff;font-style:normal}</style>@FL
+<style>i{position:absolute;background:#fff}</style>@FL
 <div style="position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:50%;background:radial-gradient(circle,@R66,transparent 68%);border:4px solid @R88;box-shadow:0 0 38px @A"></div>
-<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:132px;filter:drop-shadow(0 8px 10px #0009)">@IC</div>@BAR</div></body></html>'''
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 8px 10px #0009)">@IC</div>@BAR</div></body></html>'''
     bar = '<div style="position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#ffe27a,#ff7ad9,#4af2ff)"></div>' if sig else ''
-    for k, v in (('@FL', flakes), ('@BAR', bar), ('@IC', c['ic']), ('@A', a), ('@B', b), ('@R', ring)): t = t.replace(k, v)
+    for k, v in (('@FL', flakes), ('@BAR', bar), ('@IC', icon(c['ic'])), ('@A', a), ('@B', b), ('@R', ring)): t = t.replace(k, v)
     return t
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); pg = br.new_page(viewport={'width': 392, 'height': 288})

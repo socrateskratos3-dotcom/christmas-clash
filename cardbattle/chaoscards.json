@@ -18,7 +18,7 @@
     }
    ],
    "text": "24 damage",
-   "ic": "📝"
+   "ic": "sticky-note"
   },
   {
    "id": 202,
@@ -36,7 +36,7 @@
     }
    ],
    "text": "12 damage × 2 hits",
-   "ic": "🪪"
+   "ic": "id-card"
   },
   {
    "id": 203,
@@ -54,7 +54,7 @@
     }
    ],
    "text": "10 damage × 5 hits",
-   "ic": "📎"
+   "ic": "paperclip"
   },
   {
    "id": 204,
@@ -77,7 +77,7 @@
     }
    ],
    "text": "14 damage; Mark",
-   "ic": "📅"
+   "ic": "calendar-clock"
   },
   {
    "id": 205,
@@ -99,7 +99,7 @@
     }
    ],
    "text": "Speed +30% for 2 rounds; draw 1 card",
-   "ic": "☕"
+   "ic": "coffee"
   },
   {
    "id": 206,
@@ -123,7 +123,7 @@
     }
    ],
    "text": "30 damage; gain Anger with 1 stack for 2 rounds",
-   "ic": "⏰"
+   "ic": "alarm-clock"
   },
   {
    "id": 207,
@@ -145,7 +145,7 @@
     }
    ],
    "text": "10 damage; stealshield",
-   "ic": "💼"
+   "ic": "briefcase"
   },
   {
    "id": 208,
@@ -166,7 +166,7 @@
     }
    ],
    "text": "Gain 1 Energy next round; lose 10 HP",
-   "ic": "🗓️"
+   "ic": "calendar-x"
   },
   {
    "id": 209,
@@ -189,7 +189,7 @@
     }
    ],
    "text": "18 damage × 3 hits; gain 10 Hype",
-   "ic": "🖇️"
+   "ic": "link"
   },
   {
    "id": 210,
@@ -212,7 +212,7 @@
     }
    ],
    "text": "30 damage to all enemies; Speed -25% for 2 rounds",
-   "ic": "🖨️"
+   "ic": "printer"
   },
   {
    "id": 211,
@@ -230,7 +230,7 @@
     }
    ],
    "text": "Speed +15% for 1 round (all allies)",
-   "ic": "🚇"
+   "ic": "train-front"
   },
   {
    "id": 212,
@@ -254,7 +254,7 @@
     }
    ],
    "text": "15 damage; 50% chance to Burnout",
-   "ic": "📄"
+   "ic": "scissors"
   },
   {
    "id": 213,
@@ -277,7 +277,7 @@
     }
    ],
    "text": "22 damage; gain 10 Hype",
-   "ic": "🍩"
+   "ic": "cookie"
   },
   {
    "id": 214,
@@ -298,7 +298,7 @@
     }
    ],
    "text": "42 damage; target acts last",
-   "ic": "🪑"
+   "ic": "armchair"
   },
   {
    "id": 215,
@@ -316,7 +316,7 @@
     }
    ],
    "text": "Gain Anger with 2 stacks for 2 rounds",
-   "ic": "🗒️"
+   "ic": "message-square-warning"
   },
   {
    "id": 216,
@@ -338,7 +338,7 @@
     }
    ],
    "text": "Retaliate 100%; 15 Shield",
-   "ic": "📧"
+   "ic": "reply-all"
   },
   {
    "id": 217,
@@ -362,7 +362,7 @@
     }
    ],
    "text": "38 damage; gain Anger with 1 stack for 2 rounds",
-   "ic": "📋"
+   "ic": "clipboard-list"
   },
   {
    "id": 218,
@@ -385,7 +385,7 @@
     }
    ],
    "text": "10 damage; Attack -15% for 2 rounds",
-   "ic": "⚠️"
+   "ic": "triangle-alert"
   },
   {
    "id": 219,
@@ -403,7 +403,7 @@
     }
    ],
    "text": "46 damage",
-   "ic": "🖍️"
+   "ic": "presentation"
   },
   {
    "id": 220,
@@ -425,7 +425,7 @@
     }
    ],
    "text": "22 Shield; Retaliate 50%",
-   "ic": "🗑️"
+   "ic": "trash-2"
   },
   {
    "id": 221,
@@ -448,7 +448,7 @@
     }
    ],
    "text": "20 damage; Stun",
-   "ic": "😵"
+   "ic": "battery-low"
   },
   {
    "id": 222,
@@ -475,7 +475,7 @@
     }
    ],
    "text": "Gain Anger with 4 stacks for 3 rounds; Attack +25% for 2 rounds; 30 Shield",
-   "ic": "👔"
+   "ic": "briefcase-business"
   },
   {
    "id": 223,
@@ -499,7 +499,7 @@
     }
    ],
    "text": "28 damage to all enemies; gain Anger with 1 stack for 2 rounds",
-   "ic": "🍲"
+   "ic": "utensils"
   },
   {
    "id": 224,
@@ -517,7 +517,7 @@
     }
    ],
    "text": "16 damage × 3 hits",
-   "ic": "📨"
+   "ic": "inbox"
   },
   {
    "id": 225,
@@ -539,7 +539,7 @@
     }
    ],
    "text": "Heal 20; gain Anger with 1 stack for 2 rounds",
-   "ic": "🍕"
+   "ic": "pizza"
   },
   {
    "id": 226,
@@ -556,7 +556,7 @@
     }
    ],
    "text": "25 Shield",
-   "ic": "🧥"
+   "ic": "shirt"
   },
   {
    "id": 227,
@@ -578,7 +578,7 @@
     }
    ],
    "text": "Intercept; 20 Shield on self",
-   "ic": "🏢"
+   "ic": "building-2"
   },
   {
    "id": 228,
@@ -595,7 +595,7 @@
     }
    ],
    "text": "18 Shield (all allies)",
-   "ic": "🗄️"
+   "ic": "archive"
   },
   {
    "id": 229,
@@ -613,7 +613,7 @@
     }
    ],
    "text": "Take 30% less damage this round",
-   "ic": "📜"
+   "ic": "scroll-text"
   },
   {
    "id": 230,
@@ -631,7 +631,7 @@
     }
    ],
    "text": "Retaliate 75%",
-   "ic": "📮"
+   "ic": "mailbox"
   },
   {
    "id": 231,
@@ -657,7 +657,7 @@
     }
    ],
    "text": "Taunt for 1 round; Retaliate 100%; 20 Shield",
-   "ic": "🏰"
+   "ic": "landmark"
   },
   {
    "id": 232,
@@ -680,7 +680,7 @@
     }
    ],
    "text": "10 damage to all enemies; Attack -10% for 2 rounds",
-   "ic": "🥶"
+   "ic": "snowflake"
   },
   {
    "id": 233,
@@ -701,7 +701,7 @@
     }
    ],
    "text": "Evade the next attack; gain 10 Hype",
-   "ic": "🧍"
+   "ic": "person-standing"
   },
   {
    "id": 234,
@@ -724,7 +724,7 @@
     }
    ],
    "text": "12 damage; Speed -25% for 2 rounds",
-   "ic": "⚠️"
+   "ic": "droplets"
   },
   {
    "id": 235,
@@ -745,7 +745,7 @@
     }
    ],
    "text": "Heal 25; remove 1 debuff",
-   "ic": "🫂"
+   "ic": "hand-heart"
   },
   {
    "id": 236,
@@ -767,7 +767,7 @@
     }
    ],
    "text": "35 Shield; Retaliate 75% (all allies)",
-   "ic": "🏛️"
+   "ic": "lock"
   },
   {
    "id": 237,
@@ -784,7 +784,7 @@
     }
    ],
    "text": "Heal 12 (all allies)",
-   "ic": "💧"
+   "ic": "glass-water"
   },
   {
    "id": 238,
@@ -807,7 +807,7 @@
     }
    ],
    "text": "15 damage; Jam",
-   "ic": "📶"
+   "ic": "wifi-off"
   },
   {
    "id": 239,
@@ -830,7 +830,7 @@
     }
    ],
    "text": "10 damage to all enemies; Burnout",
-   "ic": "🥵"
+   "ic": "flame"
   },
   {
    "id": 240,
@@ -853,7 +853,7 @@
     }
    ],
    "text": "Stun; Silence",
-   "ic": "🗣️"
+   "ic": "messages-square"
   },
   {
    "id": 241,
@@ -875,7 +875,7 @@
     }
    ],
    "text": "Attack +15% for 2 rounds; draw 1 card",
-   "ic": "🖼️"
+   "ic": "image"
   },
   {
    "id": 242,
@@ -898,7 +898,7 @@
     }
    ],
    "text": "45 damage; gain 10 Hype",
-   "ic": "📽️"
+   "ic": "projector"
   },
   {
    "id": 243,
@@ -916,7 +916,7 @@
     }
    ],
    "text": "26 damage to all enemies",
-   "ic": "📊"
+   "ic": "table-2"
   },
   {
    "id": 244,
@@ -933,7 +933,7 @@
     }
    ],
    "text": "Draw 2 cards",
-   "ic": "📦"
+   "ic": "package"
   },
   {
    "id": 245,
@@ -953,7 +953,7 @@
     }
    ],
    "text": "Heal 35; remove all debuffs",
-   "ic": "🧘"
+   "ic": "heart-pulse"
   },
   {
    "id": 246,
@@ -976,7 +976,7 @@
     }
    ],
    "text": "Mark; Attack -10% for 2 rounds",
-   "ic": "👀"
+   "ic": "eye"
   },
   {
    "id": 247,
@@ -998,7 +998,7 @@
     }
    ],
    "text": "Jam; enemies lose 1 Energy next round",
-   "ic": "🪧"
+   "ic": "megaphone"
   },
   {
    "id": 248,
@@ -1020,7 +1020,7 @@
     }
    ],
    "text": "70 damage; defeat if HP below 20%",
-   "ic": "📉"
+   "ic": "trending-down"
   },
   {
    "id": 249,
@@ -1044,7 +1044,7 @@
     }
    ],
    "text": "Heal 40; remove all debuffs; draw 2 cards (all allies)",
-   "ic": "💰"
+   "ic": "banknote"
   },
   {
    "id": 250,
@@ -1061,7 +1061,7 @@
     }
    ],
    "text": "Play one cost-1 card for free",
-   "ic": "🤝"
+   "ic": "handshake"
   }
  ]
 }
