@@ -69,11 +69,11 @@
     return team;
   }
   // ---- adventure and daily gauntlet ---------------------------------------------------------------------------
-  const ADV_PAY = [40, 40, 50, 60, 150, 70, 80, 90, 100, 300], DAILY_PAY = [0, 20, 50, 90, 140, 220];
+  const ADV_PAY = [40, 40, 50, 60, 150, 70, 80, 90, 100, 300, 110, 120, 130, 140, 400, 150, 160, 170, 180, 500], DAILY_PAY = [0, 20, 50, 90, 140, 220];
   async function advClear(stage) {
     const s = state();
     if (online) { try { const r = await rpc('cb_adv_clear', { stage }, 1); if (r && r.ok) { s.coins = r.coins; s.adv = r.adv; return { ok: true, first: r.first, gain: r.gain }; } return { ok: false, error: (r && r.error) || 'failed' }; } catch (e) { return { ok: false, error: 'network' }; } }
-    if (stage < 1 || stage > 10 || stage > s.adv + 1) return { ok: false, error: 'locked' };
+    if (stage < 1 || stage > ADV_PAY.length || stage > s.adv + 1) return { ok: false, error: 'locked' };
     if (Date.now() - (s.lastAdv || 0) < 20000) return { ok: false, error: 'too_fast' };
     const first = stage === s.adv + 1, gain = first ? ADV_PAY[stage - 1] : 0; if (first) { s.adv = stage; s.coins += gain; } s.lastAdv = Date.now(); saveLocal(); return { ok: true, first, gain };
   }

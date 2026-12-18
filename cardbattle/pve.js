@@ -7,8 +7,14 @@
     { name: 'Cubicle Maze', cls: 'Caster', lv: 'easy', hp: 1 }, { name: 'Break Room Brawl', cls: 'Brawler', lv: 'normal', hp: 1 },
     { name: 'BOSS: Middle Manager', cls: 'Tank', lv: 'normal', hp: 1.15, boss: 1 }, { name: 'HR Department', cls: 'Caster', lv: 'normal', hp: 1 },
     { name: 'Server Closet', cls: 'Rusher', lv: 'normal', hp: 1.05 }, { name: 'Finance Floor', cls: 'Tank', lv: 'hard', hp: 1 },
-    { name: 'Executive Suite', cls: 'Caster', lv: 'hard', hp: 1.1 }, { name: 'BOSS: The CEO', cls: 'Brawler', lv: 'hard', hp: 1.3, boss: 1 }];
-  const PAY = [40, 40, 50, 60, 150, 70, 80, 90, 100, 300], DAILY = [0, 20, 50, 90, 140, 220];
+    { name: 'Executive Suite', cls: 'Caster', lv: 'hard', hp: 1.1 }, { name: 'BOSS: The CEO', cls: 'Brawler', lv: 'hard', hp: 1.3, boss: 1 },
+    { name: 'Stairwell', cls: 'Rusher', lv: 'hard', hp: 1.12 }, { name: 'Copy Room', cls: 'Caster', lv: 'hard', hp: 1.15 },
+    { name: 'Payroll Office', cls: 'Tank', lv: 'hard', hp: 1.18 }, { name: 'Loading Dock', cls: 'Brawler', lv: 'hard', hp: 1.2 },
+    { name: 'BOSS: Regional Director', cls: 'Tank', lv: 'hard', hp: 1.4, boss: 1 },
+    { name: 'Legal Wing', cls: 'Caster', lv: 'hard', hp: 1.25 }, { name: 'Server Room', cls: 'Rusher', lv: 'hard', hp: 1.27 },
+    { name: 'Boardroom Hallway', cls: 'Brawler', lv: 'hard', hp: 1.3 }, { name: 'Rooftop Garden', cls: 'Tank', lv: 'hard', hp: 1.35 },
+    { name: 'BOSS: The Founder', cls: 'Caster', lv: 'hard', hp: 1.6, boss: 1 }];
+  const PAY = [40, 40, 50, 60, 150, 70, 80, 90, 100, 300, 110, 120, 130, 140, 400, 150, 160, 170, 180, 500], DAILY = [0, 20, 50, 90, 140, 220];
   const rng = seed => { let s = seed >>> 0 || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
   const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 

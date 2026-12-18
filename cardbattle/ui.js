@@ -553,9 +553,9 @@
   function enemyRow(team) { const w = el('div', 'cb-erow'); team.forEach(f => w.appendChild(el('img', '', '')) && (w.lastChild.src = sprite(f.id), w.lastChild.title = f.cls)); return w; }
   function advTab(box) {
     const sel = G && G.sel && G.sel.length === 3 ? G.sel.slice() : randomIds(Date.now() & 0xffff, 3); G = Object.assign(G || {}, { sel });
-    const s = CBS.state(), P = CBPVE, done = Math.min(10, s.adv | 0);
+    const s = CBS.state(), P = CBPVE, NS = P.STAGES.length, done = Math.min(NS, s.adv | 0);
     box.appendChild(hdr('Adventure', 'Climb the Office Tower with the squad from the Battle tab.'));
-    box.appendChild(el('div', 'cb-prog', `<span>FLOOR ${Math.min(done + 1, 10)} / 10</span><div class="bar"><i style="width:${done * 10}%"></i></div><span>${done} CLEARED</span>`));
+    box.appendChild(el('div', 'cb-prog', `<span>FLOOR ${Math.min(done + 1, NS)} / ${NS}</span><div class="bar"><i style="width:${done / NS * 100}%"></i></div><span>${done} CLEARED</span>`));
     const daily = el('div', 'dg');
     const d = s.daily && s.daily.day === CBS.today() ? s.daily : null, left = d ? d.wins : 0;
     daily.innerHTML = `<div class="dh"><b>🔥 DAILY GAUNTLET</b><span>${d && d.done ? 'Finished: +' + d.reward + ' 🪙' : left + ' / 5 wins'}</span></div><div class="dsub">5 battles in a row, one run a day, the same enemies for everyone. A loss ends the run, and you keep what you earned.</div>`;
@@ -578,7 +578,7 @@
     if (P.kind === 'adv') {
       let res = null; if (win) res = await CBS.advClear(P.stage);
       const d = t(); if (d) d.innerHTML = !win ? 'Try a different team or hands.' : !res.ok ? (res.error === 'too_fast' ? 'No reward: stages cleared too quickly.' : 'Could not record the clear (' + res.error + ').') : res.first ? `Stage cleared! +${res.gain} 🪙` : 'Cleared again (rewards are for the first clear).';
-      if (win && P.stage < 10) btn('Next stage', 'go', () => startStage(sel, P.stage + 1)); btn(win ? 'Replay' : 'Retry', win ? '' : 'go', () => startStage(sel, P.stage)); btn('Map', '', () => { tab = 'adventure'; setup(); });
+      if (win && P.stage < CBPVE.STAGES.length) btn('Next stage', 'go', () => startStage(sel, P.stage + 1)); btn(win ? 'Replay' : 'Retry', win ? '' : 'go', () => startStage(sel, P.stage)); btn('Map', '', () => { tab = 'adventure'; setup(); });
     } else {
       const res = await CBS.dailyEnd2(win), d = t();
       if (!res.ok) { d && (d.textContent = 'Could not record this battle (' + res.error + ').'); btn('Back', '', () => { tab = 'adventure'; setup(); }); return; }
@@ -641,7 +641,8 @@
     if (!NET) return; NET.wait = null;
     if (!NET.inbox[r]) { busy = false; return oppLeft(); }
     let theirs; try { theirs = cleanPicks(NET.inbox[r]); CB.checkPicks(B, 1 - ME, theirs); } catch (e) { busy = false; return oppLeft(); }
-    let evs; try { evs = CB.resolveRound(B, ME === 0 ? mine : theirs, ME === 0 ? theirs : mine); } catch (e) { busy = false; return oppLeft(); }
+    enemyPlan = theirs; lockedMine = mine; refresh({ live: true }); await new Promise(res => setTimeout(res, 1200));
+    let evs; try { evs = CB.resolveRound(B, ME === 0 ? mine : theirs, ME === 0 ? theirs : mine); } catch (e) { busy = false; enemyPlan = null; return oppLeft(); } enemyPlan = null; lockedMine = [];
     const h = sig(); NET.m.send({ t: 'h', r, h });
     refresh({ live: true }); await playback(evs); busy = false; sync(); refresh();
     for (let i = 0; i < 20 && NET && NET.hashes[r] === undefined && !NET.oppGone; i++) await new Promise(res => setTimeout(res, 150));
@@ -672,7 +673,7 @@
   let lastPlayed = [], fly = null, dealt = null;
   let B = null, view = null, queued = [], pending = null, busy = false, level = 'normal', skip = false, mySel = [];
   // ---- turn order strip (PvE): enemy plan is fixed before you pick, so both sides' order can be shown ----
-  let enemyPlan = null;
+  let enemyPlan = null, lockedMine = [];
   function planEnemy() {
     if (!B || NET || B.winner) return [];
     if (!enemyPlan) { try { enemyPlan = CPU.pick(CB.clone(B), 1, level); } catch (e) { enemyPlan = CB.autoPick(CB.clone(B), 1); } }
@@ -689,10 +690,11 @@
     const q = document.getElementById('cbqs'); if (!q) return;
     let el = document.getElementById('cbto');
     if (!el) { el = document.createElement('div'); el.id = 'cbto'; q.parentNode.insertBefore(el, q); }
-    if (!B || NET || busy || B.winner) { el.style.display = 'none'; return; }
+    const show = B && !B.winner && (NET ? (busy && enemyPlan) : !busy);
+    if (!show) { el.style.display = 'none'; return; }
     el.style.display = '';
-    planEnemy();
-    const items = orderList(queued);
+    if (!NET) planEnemy();
+    const items = orderList(NET ? lockedMine : queued);
     el.innerHTML = '<span class="to-h">TURN ORDER</span>' + (items.length ? items.map((x, n) => {
       const cid = typeof x.h.card === 'number' ? x.h.card : x.h.card.id, c = BY[cid];
       const f = B.teams[x.side].fighters[x.fi];

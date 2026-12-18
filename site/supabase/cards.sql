@@ -464,11 +464,11 @@ grant execute on function public.cb_history(int)                                
 create or replace function public.cb_adv_clear(stage int)
 returns json language plpgsql security definer set search_path = public as $$
 declare c public.card_state; gain int := 0; first boolean := false;
-  pay int[] := array[40, 40, 50, 60, 150, 70, 80, 90, 100, 300];
+  pay int[] := array[40, 40, 50, 60, 150, 70, 80, 90, 100, 300, 110, 120, 130, 140, 400, 150, 160, 170, 180, 500];
 begin
   select * into c from public.card_state where user_id = auth.uid() for update;
   if not found then return json_build_object('ok', false, 'error', 'no_state'); end if;
-  if stage not between 1 and 10 then return json_build_object('ok', false, 'error', 'bad_stage'); end if;
+  if stage not between 1 and 20 then return json_build_object('ok', false, 'error', 'bad_stage'); end if;
   if stage > c.adv + 1 then return json_build_object('ok', false, 'error', 'locked'); end if;
   if now() - c.last_adv < interval '20 seconds' then return json_build_object('ok', false, 'error', 'too_fast'); end if;
   if stage = c.adv + 1 then first := true; gain := pay[stage]; end if;
