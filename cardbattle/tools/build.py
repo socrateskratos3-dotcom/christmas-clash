@@ -11,6 +11,8 @@ chaos = json.dumps(json.load(open(CB + 'chaoscards.json'))['cards'], separators=
 sig = json.dumps(json.load(open(CB + 'sigcards.json'))['cards'], separators=(',', ':'), ensure_ascii=False)
 fighters = json.dumps(json.load(open(CB + 'fighters.json')), separators=(',', ':'))
 bundle = '<!--CB:START--><script id="cardbattle">window.CC_CARDS=%s;window.CC_SKIN=%s;window.CC_CHAOS=%s;window.CC_SIG=%s;window.CC_FIGHTERS=%s;\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s</script><!--CB:END-->' % (cards, skin, chaos, sig, fighters, rd(CB + 'engine.js'), rd(CB + 'cpu.js'), rd(CB + 'fx.js'), rd(CB + 'store.js'), rd(CB + 'net.js'), rd(CB + 'pve.js'), rd(CB + 'wiki.js'), rd(CB + 'ui.js'))
+recs = open(CB + 'recs.json', encoding='utf8').read() if os.path.exists(CB + 'recs.json') else 'null'
+bundle = bundle.replace('window.CC_CARDS=', 'window.CC_RECS=%s;window.CC_CARDS=' % recs, 1)
 s = rd(R + 'christmas-clash.html')
 if '<!--CB:START-->' in s:
     a = s.index('<!--CB:START-->'); b = s.index('<!--CB:END-->') + len('<!--CB:END-->'); s = s[:a] + bundle + s[b:]

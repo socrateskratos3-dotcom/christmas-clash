@@ -649,6 +649,14 @@
 @media (max-width:700px){#cbx.hub>.cb-nav{margin:0;border-radius:0;border-width:1px 0 0;padding:6px}#cbx.hub .cb-nav button{padding:6px 2px;font-size:10px}}
 @media (max-height:520px) and (orientation:landscape) and (min-width:700px){#cbx.hub>.cb-nav{margin:4px 0 8px 8px;padding:6px 4px}#cbx.hub .cb-nav button{padding:7px 2px;font-size:10px}#cbx.hub>.cb-top{padding:6px 14px 2px}#cbx.hub .cb-logo b{font-size:18px}#cbx.hub>.cb-setup{margin:0 8px 8px 0}}
 
+#cbx .cb-sets h5,.cb-sets h5{margin:10px 0 2px;font:800 12px Inter,system-ui,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9b86ff}
+.cb-sets .bd{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#ffffff0a;border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.cb-sets .bd.in{background:#7c5cff22;border-color:#7c5cff}.cb-sets .bd.na{opacity:.5}
+.cb-sets .bd>div{text-align:left;min-width:0}.cb-sets .bd i{width:26px;height:26px;border-radius:50%;background:#7c5cff;color:#fff;font:800 13px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;font-style:normal}
+.cb-sets .bd b{display:block;font:700 14px Inter,system-ui,sans-serif;color:#fff}.cb-sets .bd small{display:block;font:500 12px Inter,system-ui,sans-serif;color:#b5addb;line-height:1.3}
+.cb-sets .bd em{font:800 14px Inter,system-ui,sans-serif;color:#6bff9a;font-style:normal}
+.cb-sets .bd button,.cb-sets .go{padding:7px 14px;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;font:700 12px Inter,system-ui,sans-serif;cursor:pointer}
+.cb-sets .go{background:linear-gradient(90deg,#7c5cff,#ff4d8d);border:0;padding:12px;font-size:14px;margin-top:4px}
 #cbx .cb-setb{background:#ffffff14;border:1px solid #ffffff30;color:#fff;border-radius:12px;padding:9px 16px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 .cb-sets{position:fixed;inset:0;z-index:100000;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
 .cb-sets>div{width:min(100%,560px);max-height:100%;overflow:auto;background:#14102c;border:1px solid #ffffff26;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 24px 60px #000}
@@ -796,7 +804,19 @@
     const slots = el('div', 'cb-slots'), pg = pager({ w: innerWidth < 520 || innerHeight < 520 ? 66 : 92, r: 1 / 0.7, gap: 8, items: [], count: 'cards' }), msg = el('div', 'cb-note', '');
     const top = el('div', 'dk-top'); top.innerHTML = '<div class="dk-h"><img src="' + sprite(fid) + '" alt=""><div><small>BUILD THE HAND · 4 + SIGNATURE</small><b style="color:' + CLS[fi.cls] + '">' + fi.cls.toUpperCase() + ' FIGHTER</b></div></div>'; top.append(slots); m.appendChild(top);
     const bar = filterBar(f, drawPool); m.appendChild(bar); m.appendChild(pg.el);
-    const save = el('button', 'go', 'Save hand'), cancel = el('button', 'x', 'Cancel'), setb = el('button', 'cb-setb', 'Saved sets'), row = el('div', 'cb-bar2'); row.append(cancel, setb, save); top.append(row, msg);
+    const save = el('button', 'go', 'Save hand'), cancel = el('button', 'x', 'Cancel'), setb = el('button', 'cb-setb', 'Saved sets'), bsb = el('button', 'cb-setb', 'Builds'), row = el('div', 'cb-bar2'); row.append(cancel, setb, bsb, save); top.append(row, msg);
+    bsb.onclick = () => { const RC = window.CC_RECS, R = RC && RC.fighters && RC.fighters[fid]; sfx('ok'); const sh = el('div', 'cb-sets'), pn = el('div', ''); sh.appendChild(pn); sh.onclick = e => { if (e.target === sh) sh.remove(); };
+      const ok = id => { const c = BY[id]; return !!c && !c.sig && (c.only === undefined ? CBS.own(id) > 0 : c.only === fid) && Math.min(2, CBS.own(id)) - (use[id] || 0) >= 1; };
+      const rowEl = (id, wr, n) => { const c = BY[id], inn = cur.includes(id), r = el('div', 'bd' + (inn ? ' in' : '') + (ok(id) || inn ? '' : ' na')); r.style.setProperty('--c', RARCOL[c.rarity] || '#ff5c7a');
+        r.innerHTML = '<i>' + c.cost + '</i><div><b>' + c.name + '</b><small>' + c.text + '</small></div><em>' + (wr != null ? wr + '%' : '') + '</em>'; const b = el('button', '', inn ? 'Remove' : ok(id) ? 'Add' : 'Locked');
+        b.onclick = () => { if (inn) cur.splice(cur.indexOf(id), 1); else if (ok(id) && cur.length < 4) cur.push(id); else { msg.textContent = cur.length >= 4 && ok(id) ? 'Your hand is full. Remove a card first.' : 'You do not have a free copy of that card yet.'; return; } msg.textContent = ''; drawSlots(); drawPool(); draw(); }; r.appendChild(b); return r; };
+      const draw = () => { pn.innerHTML = '<h4>Builds · ' + fi.cls + ' fighter</h4><p>Win rates come from ' + (RC ? RC.battles.toLocaleString() : 0) + ' simulated battles against the CPU, not from live players.</p>';
+        if (!R) { pn.appendChild(el('p', '', 'No build data in this version.')); } else {
+          pn.appendChild(el('h5', '', 'Recommended build · cards average ' + R.wr + '% win rate')); R.build.forEach(id => pn.appendChild(rowEl(id)));
+          const ap = el('button', 'go', 'Use this build'); ap.onclick = () => { const want = R.build.filter(ok), rest = R.top.map(t => t.id).filter(id => !want.includes(id) && ok(id)), pick = want.concat(rest).slice(0, 4); cur.splice(0, cur.length, ...pick); drawSlots(); drawPool(); msg.textContent = want.length < 4 ? 'Some recommended cards are not unlocked yet, so I filled in the next best you own.' : ''; sfx('ok'); sh.remove(); }; pn.appendChild(ap);
+          pn.appendChild(el('h5', '', 'Top cards by win rate · tap to add')); R.top.forEach(t => pn.appendChild(rowEl(t.id, t.wr))); }
+        const cl = el('button', 'cb-ghost', 'Close'); cl.onclick = () => sh.remove(); pn.appendChild(cl); };
+      draw(); m.appendChild(sh); };
     setb.onclick = () => { sfx('ok'); const sh = el('div', 'cb-sets'), pn = el('div', ''); sh.appendChild(pn); sh.onclick = e => { if (e.target === sh) sh.remove(); };
       const draw = () => { pn.innerHTML = '<h4>Saved sets · ' + fi.cls + '</h4><p>Keep up to 5 hands for this fighter and swap between them.</p>';
         CBS.sets(fid).forEach((st, i) => { const r = el('div', 'ss' + (st ? ' full' : '')); const nm = st ? st.map(c => BY[c] ? BY[c].name : '?').join(' · ') : 'Empty slot';
