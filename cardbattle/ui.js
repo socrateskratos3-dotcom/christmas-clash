@@ -417,11 +417,10 @@
 .cb-chaos .cc-t b{display:block;font:900 17px system-ui;letter-spacing:1.5px;color:#fff;text-shadow:0 0 10px #6bff7a}.cb-chaos .cc-t small{font:700 11px system-ui;color:#c8f0d0}
 .cb-chaos .cc-o{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.cb-chaos .cc-o span{font:900 10px system-ui;padding:3px 8px;border-radius:10px;border:1.5px solid var(--c);color:var(--c)}
 .sq .mini img,.cb-tf .mini img{width:19%}.sq .mini img:nth-child(5),.cb-tf .mini img:nth-child(5){border-color:#6bffd8;box-shadow:0 0 6px #6bffd8}
-.cb-flip .backc.bk-base{background:repeating-linear-gradient(45deg,#c4162f 0 14px,#8a0f22 14px 28px);border-color:#ffd24a}
-.cb-flip .backc.bk-party{background:radial-gradient(circle at 30% 20%,#ff7ad9,transparent 45%),radial-gradient(circle at 80% 80%,#4af2ff,transparent 45%),linear-gradient(145deg,#6a2cff,#1fd18a);border-color:#fff}
-.cb-flip .backc.bk-party::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/26px 26px,radial-gradient(circle,#ffe27a 0 3px,transparent 4px) 13px 13px/26px 26px;opacity:.35}
-.cb-flip .backc.bk-base::before{content:'';position:absolute;inset:14px;border:3px solid #ffd24a;border-radius:8px;opacity:.7}
-.backc .bkc{position:absolute;left:0;right:0;top:50%;margin-top:-14px;font-size:14px!important;text-align:center;font:900 11px/1.1 system-ui;letter-spacing:1px;color:#fff;text-shadow:0 2px 0 #000a;transform:rotate(-5deg)}
+.cb-flip .backc.bk-base,.cb-flip .backc.bk-party{background:center/100% 100% no-repeat;border:0;border-radius:12px}
+.cb-flip .backc.bk-base{background-image:url(cards/back-starter.webp)}
+.cb-flip .backc.bk-party{background-image:url(cards/back-party.webp)}
+.backc .bkc{display:none}
 .cb-reveal.party .cb-pk2 .half{background:linear-gradient(145deg,#6a2cff,#ff7ad9 55%,#1fd18a)}
 .cb-forge{width:min(100%,460px);margin:6px auto 10px;padding:12px 14px;border:2px solid #ff9f1a88;border-radius:14px;background:linear-gradient(135deg,#3a1f08dd,#1a0a2add);box-shadow:0 0 22px #ff9f1a33;display:flex;flex-direction:column;gap:8px}
 .cb-forge .fg-t b{display:block;font:900 17px system-ui;letter-spacing:2px;color:#ffd24a;text-align:center}.cb-forge .fg-t small{display:block;text-align:center;font:700 11px system-ui;color:#e0c8a0}
@@ -559,8 +558,8 @@
   function tone(f0, f1, d, type, vol, when) { try { if (typeof mus !== 'undefined' && !mus) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + Math.min(0.05, d / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) {} }
   const thud = (v) => { tone(120, 40, 0.25, 'sine', v || 0.3); tone(60, 30, 0.3, 'triangle', (v || 0.3) * 0.7); };
   const chime = (base, n) => { for (let i = 0; i < n; i++) tone(base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), base * Math.pow(1.5, i % 3) * (i > 2 ? 2 : 1), 0.5, 'triangle', 0.1, i * 0.07); };
-  const BACK_BASE = '<div class="bkc">MONDAY<br>AGAIN?!</div>';
-  const BACK_PARTY = '<div class="bkc">MANDATORY<br>FUN</div>';
+  const BACK_BASE = '';
+  const BACK_PARTY = '';
   const RANK = { Common: 0, Rare: 1, Epic: 2, Legendary: 3 };
   function reveal(r) {
     const order = r.cards.map((id, k) => ({ id, isNew: r.isNew[k] })).sort((x, y) => RANK[BY[x.id].rarity] - RANK[BY[y.id].rarity]);
