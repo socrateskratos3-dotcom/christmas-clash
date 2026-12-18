@@ -27,7 +27,7 @@
         case 'status': v += { stun: 35, silence: 14, mark: 14, burnout: 12 * o.dur, jam: 10, noheal: 8 }[o.name] * (o.chance || 1) * (card.tgt === 'EA' ? foes.length : 1); break;
         case 'atkmod': v += Math.abs(o.pct) * 0.5 * o.dur * (o.pct > 0 ? 1 : 1) * (card.tgt === 'EA' || card.tgt === 'AA' ? 2 : 1); break;
         case 'energynext': v += 18 * o.n; break; case 'energylose': v += 16 * o.n; break;
-        case 'evade': v += 22; break; case 'intercept': v += 20; break; case 'taunt': v += 14; break; case 'reflect': v += 10; break;
+        case 'evade': v += 22; break; case 'intercept': v += 20; break; case 'taunt': v += 14; break; case 'reflect': v += 10; break; case 'retaliate': v += 14 * (o.pct / 100); break; case 'anger': v += 8 + 4 * (o.stacks || 0); break;
         case 'incomingreduce': v += o.pct * 0.6 * grp; break; case 'dmgoutmod': v += Math.abs(o.pct) * 0.5; break;
         case 'removeshield': { const s = tgtF ? sh(tgtF) : 0; v += Math.min(s, o.v === 'all' ? 99 : o.v) * 0.7; break; }
         case 'removebuffs': v += 12; break; case 'cleanse': v += f.st.length ? 14 : 2; break; case 'critimmune': v += 4; break;

@@ -19,12 +19,13 @@
   }
   const state = () => S || (loadLocal(), S), isOnline = () => online, notice = () => note;
   const skinOwned = fid => { try { return typeof unl === 'function' && !!unl(fid); } catch (e) { return false; } };   // mastery skin unlocked in the main game
-  const own = id => { const c = BY[id]; return c && c.only !== undefined ? (skinOwned(c.only) ? 1 : 0) : (state().own[id] | 0); };
-  const roll = () => {
-    const r = Math.random(); let rar = 'Common'; let acc = 0; for (const [n, p] of SLOT_ODDS) { acc += p; if (r < acc) { rar = n; break; } }
+  const own = id => { const c = BY[id]; if (c && c.sig) return 1; return c && c.only !== undefined ? (skinOwned(c.only) ? 1 : 0) : (state().own[id] | 0); };
+  const CHAOS_PACK = 150, CHAOS_ODDS = [['Legendary', .03], ['Epic', .14], ['Rare', .33]];
+  const roll = (odds) => {
+    const r = Math.random(); let rar = 'Common'; let acc = 0; for (const [n, p] of (odds || SLOT_ODDS)) { acc += p; if (r < acc) { rar = n; break; } }
     return rar;
   };
-  const pickOf = rar => { const pool = CARDS.filter(c => c.rarity === rar); return pool[Math.floor(Math.random() * pool.length)].id; };
+  const pickOf = (rar, src) => { const pool = (src || CARDS).filter(c => c.rarity === rar); return pool[Math.floor(Math.random() * pool.length)].id; };
 
   async function openPack() {
     const s = state(); if (s.coins < PACK) return { ok: false, error: 'coins' }; const before = Object.assign({}, s.own);
@@ -32,6 +33,13 @@
     const got = []; for (let i = 0; i < 5; i++) { let rar = roll(); if (i === 4 && !got.some(c => BY[c].rarity !== 'Common') && rar === 'Common') rar = 'Rare'; got.push(pickOf(rar)); }
     s.coins -= PACK; s.packs++; got.forEach(c => s.own[c] = (s.own[c] | 0) + 1); saveLocal();
     return { ok: true, cards: got, isNew: got.map((c, i) => !before[c] && got.indexOf(c) === i) };
+  }
+  async function openChaos() {
+    const s = state(); if (s.coins < CHAOS_PACK) return { ok: false, error: 'coins' }; const before = Object.assign({}, s.own);
+    if (online) { try { const r = await rpc('cb_open_chaos', {}, 1); if (!r || !r.ok) return { ok: false, error: (r && r.error) || 'failed' }; s.coins = r.coins; s.own = r.own; s.packs++; return { ok: true, chaos: true, cards: r.cards, isNew: r.cards.map(c => !before[c]) }; } catch (e) { return { ok: false, error: 'network' }; } }
+    const got = []; for (let i = 0; i < 5; i++) { let rar = roll(CHAOS_ODDS); if (i === 4 && !got.some(c => BY[c].rarity !== 'Common') && rar === 'Common') rar = 'Rare'; got.push(pickOf(rar, CB.CHAOS_CARDS)); }
+    s.coins -= CHAOS_PACK; s.packs++; got.forEach(c => s.own[c] = (s.own[c] | 0) + 1); saveLocal();
+    return { ok: true, chaos: true, cards: got, isNew: got.map((c, i) => !before[c] && got.indexOf(c) === i) };
   }
   async function reward(level, won, rounds) {
     const s = state(), gain0 = { easy: 8, normal: 15, hard: 25 }[level] || 8;
@@ -92,5 +100,5 @@
     saveLocal(); return Object.assign({ ok: true }, d);
   }
   const dailyWin = () => dailyFinish(true), dailyEnd = () => dailyFinish(false), dailyEnd2 = won => won ? dailyFinish(true) : dailyFinish(false);
-  window.CBS = { init, state, isOnline, notice, own, openPack, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
+  window.CBS = { init, state, isOnline, notice, own, openPack, openChaos, CHAOS_PACK, reward, saveDeck, deckFor, fixTeam, PACK, advClear, dailyStart, dailyWin, dailyEnd, dailyEnd2, today, ADV_PAY, DAILY_PAY };
 })();

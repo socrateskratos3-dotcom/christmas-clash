@@ -105,7 +105,57 @@ insert into public.card_rarity (id, rarity) values
   (97,'Legendary'),
   (98,'Epic'),
   (99,'Legendary'),
-  (100,'Legendary')
+  (100,'Legendary'),
+  (201,'Common'),
+  (202,'Common'),
+  (203,'Rare'),
+  (204,'Rare'),
+  (205,'Common'),
+  (206,'Epic'),
+  (207,'Rare'),
+  (208,'Epic'),
+  (209,'Epic'),
+  (210,'Legendary'),
+  (211,'Common'),
+  (212,'Common'),
+  (213,'Common'),
+  (214,'Rare'),
+  (215,'Rare'),
+  (216,'Epic'),
+  (217,'Rare'),
+  (218,'Common'),
+  (219,'Common'),
+  (220,'Common'),
+  (221,'Epic'),
+  (222,'Legendary'),
+  (223,'Legendary'),
+  (224,'Rare'),
+  (225,'Rare'),
+  (226,'Common'),
+  (227,'Rare'),
+  (228,'Rare'),
+  (229,'Common'),
+  (230,'Epic'),
+  (231,'Epic'),
+  (232,'Rare'),
+  (233,'Common'),
+  (234,'Common'),
+  (235,'Rare'),
+  (236,'Legendary'),
+  (237,'Common'),
+  (238,'Common'),
+  (239,'Rare'),
+  (240,'Epic'),
+  (241,'Common'),
+  (242,'Rare'),
+  (243,'Epic'),
+  (244,'Rare'),
+  (245,'Epic'),
+  (246,'Rare'),
+  (247,'Epic'),
+  (248,'Legendary'),
+  (249,'Legendary'),
+  (250,'Epic')
 on conflict (id) do update set rarity = excluded.rarity;
 -- RARITY:END
 
@@ -160,7 +210,7 @@ begin
   if auth.uid() is null or not exists (select 1 from public.profiles where id = auth.uid()) then return null; end if;
   select * into c from public.card_state where user_id = auth.uid();
   if not found then
-    select coalesce(jsonb_object_agg(id::text, 2), '{}'::jsonb) into st from public.card_rarity where rarity = 'Common';
+    select coalesce(jsonb_object_agg(id::text, 2), '{}'::jsonb) into st from public.card_rarity where rarity = 'Common' and id <= 100;
     insert into public.card_state (user_id, own) values (auth.uid(), st) returning * into c;
   end if;
   return json_build_object('coins', c.coins, 'own', c.own, 'decks', c.decks, 'wins', c.wins, 'losses', c.losses, 'packs', c.packs,
@@ -182,7 +232,7 @@ begin
     r := random();
     rar := case when r < 0.02 then 'Legendary' when r < 0.12 then 'Epic' when r < 0.40 then 'Rare' else 'Common' end;
     if i = 5 and rar = 'Common' and not exists (select 1 from unnest(got) g join public.card_rarity cr on cr.id = g where cr.rarity <> 'Common') then rar := 'Rare'; end if;
-    select id into pick from public.card_rarity where rarity = rar order by random() limit 1;
+    select id into pick from public.card_rarity where rarity = rar and id <= 100 order by random() limit 1;
     got := got || pick;
     o := jsonb_set(o, array[pick::text], to_jsonb(coalesce((o ->> pick::text)::int, 0) + 1));
   end loop;
@@ -225,6 +275,28 @@ grant execute on function public.cb_state()                       to authenticat
 grant execute on function public.cb_open_pack()                   to authenticated;
 grant execute on function public.cb_reward(text, boolean, int)    to authenticated;
 grant execute on function public.cb_save_deck(int, int[])         to authenticated;
+
+-- Christmas Chaos pack: 5 cards from the 50-card Christmas Chaos set (ids 201-250), 150 coins, at least one Rare or better
+create or replace function public.cb_open_chaos()
+returns json language plpgsql security definer set search_path = public as $$
+declare c public.card_state; got int[] := '{}'; i int; r float; rar text; pick int; o jsonb;
+begin
+  select * into c from public.card_state where user_id = auth.uid() for update;
+  if not found then return json_build_object('ok', false, 'error', 'no_state'); end if;
+  if c.coins < 150 then return json_build_object('ok', false, 'error', 'coins'); end if;
+  o := c.own;
+  for i in 1..5 loop
+    r := random();
+    rar := case when r < 0.03 then 'Legendary' when r < 0.17 then 'Epic' when r < 0.50 then 'Rare' else 'Common' end;
+    if i = 5 and rar = 'Common' and not exists (select 1 from unnest(got) g join public.card_rarity cr on cr.id = g where cr.rarity <> 'Common') then rar := 'Rare'; end if;
+    select id into pick from public.card_rarity where rarity = rar and id between 201 and 250 order by random() limit 1;
+    got := got || pick;
+    o := jsonb_set(o, array[pick::text], to_jsonb(coalesce((o ->> pick::text)::int, 0) + 1));
+  end loop;
+  update public.card_state set coins = coins - 150, own = o, packs = packs + 1 where user_id = auth.uid();
+  return json_build_object('ok', true, 'cards', got, 'coins', c.coins - 150, 'own', o);
+end $$;
+grant execute on function public.cb_open_chaos() to authenticated;
 
 -- =====================================================================
 -- RANKED: matchmaking queue, Elo ratings, result confirmation, leaderboard

@@ -1,0 +1,1169 @@
+{
+ "version": 1,
+ "note": "One locked signature card per fighter. Added to that fighter automatically as a 5th card; no other fighter can use it.",
+ "cards": [
+  {
+   "id": 300,
+   "name": "Archangel's Descent",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Angel",
+   "rarity": "Signature",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 20
+    },
+    {
+     "k": "shield",
+     "v": 15
+    },
+    {
+     "k": "cleanse",
+     "n": 1
+    }
+   ],
+   "text": "Heal 20; 15 Shield; remove 1 debuff (all allies)",
+   "ic": "👼",
+   "only": 0,
+   "sig": true
+  },
+  {
+   "id": 301,
+   "name": "Iron Stocking",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 30
+    },
+    {
+     "k": "retaliate",
+     "pct": 50,
+     "dur": 1
+    }
+   ],
+   "text": "30 Shield; Retaliate 50%",
+   "ic": "🧦",
+   "only": 1,
+   "sig": true
+  },
+  {
+   "id": 306,
+   "name": "Gingerbread Wall",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 40
+    },
+    {
+     "k": "taunt",
+     "dur": 1
+    }
+   ],
+   "text": "40 Shield; Taunt for 1 round",
+   "ic": "🧱",
+   "only": 6,
+   "sig": true
+  },
+  {
+   "id": 309,
+   "name": "Big Boss Belly",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "incomingreduce",
+     "pct": 40,
+     "dur": 1
+    },
+    {
+     "k": "heal",
+     "v": 20
+    }
+   ],
+   "text": "Take 40% less damage this round; Heal 20",
+   "ic": "🎅",
+   "only": 9,
+   "sig": true
+  },
+  {
+   "id": 318,
+   "name": "Frosty Reflexes",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "evade"
+    },
+    {
+     "k": "shield",
+     "v": 15
+    }
+   ],
+   "text": "Evade the next attack; 15 Shield",
+   "ic": "❄️",
+   "only": 18,
+   "sig": true
+  },
+  {
+   "id": 322,
+   "name": "Heavy Metal Carol",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 28,
+     "hits": 1
+    },
+    {
+     "k": "shield",
+     "v": 20,
+     "on": "self"
+    }
+   ],
+   "text": "28 damage; 20 Shield on self",
+   "ic": "🎸",
+   "only": 22,
+   "sig": true
+  },
+  {
+   "id": 323,
+   "name": "Passive-Aggressive Wrap",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "retaliate",
+     "pct": 100,
+     "dur": 1
+    },
+    {
+     "k": "hype",
+     "v": 10,
+     "on": "self"
+    }
+   ],
+   "text": "Retaliate 100%; gain 10 Hype",
+   "ic": "🎁",
+   "only": 23,
+   "sig": true
+  },
+  {
+   "id": 326,
+   "name": "Snow Angel Guard",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "intercept",
+     "scope": "any"
+    },
+    {
+     "k": "shield",
+     "v": 20
+    }
+   ],
+   "text": "Intercept; 20 Shield",
+   "ic": "😇",
+   "only": 26,
+   "sig": true
+  },
+  {
+   "id": 328,
+   "name": "Cold Shoulder",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "atkmod",
+     "pct": -20,
+     "dur": 2
+    },
+    {
+     "k": "shield",
+     "v": 15,
+     "on": "self"
+    }
+   ],
+   "text": "Attack -20% for 2 rounds; 15 Shield on self",
+   "ic": "🥶",
+   "only": 28,
+   "sig": true
+  },
+  {
+   "id": 330,
+   "name": "Wreath Armor",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 15
+    }
+   ],
+   "text": "15 Shield (all allies)",
+   "ic": "💚",
+   "only": 30,
+   "sig": true
+  },
+  {
+   "id": 333,
+   "name": "Grumpy Uncle's Rant",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "anger",
+     "stacks": 2,
+     "dur": 2
+    },
+    {
+     "k": "taunt",
+     "dur": 1
+    }
+   ],
+   "text": "Gain Anger with 2 stacks for 2 rounds; Taunt for 1 round",
+   "ic": "😤",
+   "only": 33,
+   "sig": true
+  },
+  {
+   "id": 340,
+   "name": "Stuffing Slam",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 36,
+     "hits": 1
+    },
+    {
+     "k": "push"
+    }
+   ],
+   "text": "36 damage; target acts last",
+   "ic": "🥘",
+   "only": 40,
+   "sig": true
+  },
+  {
+   "id": 344,
+   "name": "Candy Cane Cudgel",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 20,
+     "hits": 1
+    },
+    {
+     "k": "shield",
+     "v": 15,
+     "on": "self"
+    }
+   ],
+   "text": "20 damage; 15 Shield on self",
+   "ic": "🍬",
+   "only": 44,
+   "sig": true
+  },
+  {
+   "id": 345,
+   "name": "Ho Ho Hold the Line",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "incomingreduce",
+     "pct": 25,
+     "dur": 1
+    }
+   ],
+   "text": "Take 25% less damage this round (all allies)",
+   "ic": "🛡️",
+   "only": 45,
+   "sig": true
+  },
+  {
+   "id": 346,
+   "name": "Lump of Coal Retort",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "retaliate",
+     "pct": 75,
+     "dur": 1
+    },
+    {
+     "k": "nexthitreduce",
+     "v": 15
+    }
+   ],
+   "text": "Retaliate 75%; next hit -15 damage",
+   "ic": "⚫",
+   "only": 46,
+   "sig": true
+  },
+  {
+   "id": 302,
+   "name": "Aurora Memo",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "draw",
+     "n": 2
+    }
+   ],
+   "text": "Draw 2 cards",
+   "ic": "📝",
+   "only": 2,
+   "sig": true
+  },
+  {
+   "id": 303,
+   "name": "Frost Spell Check",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 18,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "jam",
+     "dur": 1
+    }
+   ],
+   "text": "18 damage; Jam",
+   "ic": "🧊",
+   "only": 3,
+   "sig": true
+  },
+  {
+   "id": 305,
+   "name": "Hot Cocoa Hex",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 25
+    },
+    {
+     "k": "cleanse",
+     "n": 1
+    }
+   ],
+   "text": "Heal 25; remove 1 debuff",
+   "ic": "🍫",
+   "only": 5,
+   "sig": true
+  },
+  {
+   "id": 310,
+   "name": "Tinsel Tangle",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 10,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "stun",
+     "dur": 1
+    }
+   ],
+   "text": "10 damage; Stun",
+   "ic": "🪢",
+   "only": 10,
+   "sig": true
+  },
+  {
+   "id": 311,
+   "name": "Snowstorm Presentation",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 15,
+     "hits": 1
+    },
+    {
+     "k": "spdmod",
+     "pct": -15,
+     "dur": 1
+    }
+   ],
+   "text": "15 damage to all enemies; Speed -15% for 1 round",
+   "ic": "📊",
+   "only": 11,
+   "sig": true
+  },
+  {
+   "id": 312,
+   "name": "Chimney Smoke Screen",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "accmod",
+     "pct": -30,
+     "dur": 2
+    },
+    {
+     "k": "evade",
+     "on": "self"
+    }
+   ],
+   "text": "Accuracy -30% for 2 rounds; Evade the next attack on self",
+   "ic": "💨",
+   "only": 12,
+   "sig": true
+  },
+  {
+   "id": 317,
+   "name": "Elf Magic Overload",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 40,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "silence",
+     "dur": 1
+    }
+   ],
+   "text": "40 damage; Silence",
+   "ic": "🪄",
+   "only": 17,
+   "sig": true
+  },
+  {
+   "id": 320,
+   "name": "Mistletoe Meeting",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 1
+    },
+    {
+     "k": "atkmod",
+     "pct": -10,
+     "dur": 2
+    }
+   ],
+   "text": "Mark; Attack -10% for 2 rounds",
+   "ic": "🌿",
+   "only": 20,
+   "sig": true
+  },
+  {
+   "id": 325,
+   "name": "Santa's Spreadsheet",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 34,
+     "hits": 1
+    },
+    {
+     "k": "hype",
+     "v": 20,
+     "on": "self"
+    }
+   ],
+   "text": "34 damage; gain 20 Hype",
+   "ic": "📈",
+   "only": 25,
+   "sig": true
+  },
+  {
+   "id": 327,
+   "name": "Blue Christmas",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "atkmod",
+     "pct": -15,
+     "dur": 2
+    }
+   ],
+   "text": "Attack -15% for 2 rounds",
+   "ic": "💙",
+   "only": 27,
+   "sig": true
+  },
+  {
+   "id": 334,
+   "name": "Eggnog Mirage",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "evade"
+    },
+    {
+     "k": "heal",
+     "v": 15
+    }
+   ],
+   "text": "Evade the next attack; Heal 15",
+   "ic": "🥛",
+   "only": 34,
+   "sig": true
+  },
+  {
+   "id": 335,
+   "name": "Gift Tag Curse",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 15,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 1
+    },
+    {
+     "k": "energylose",
+     "n": 1
+    }
+   ],
+   "text": "15 damage; Mark; enemies lose 1 Energy next round",
+   "ic": "🏷️",
+   "only": 35,
+   "sig": true
+  },
+  {
+   "id": 336,
+   "name": "Fireplace Fairy",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 12,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "burnout",
+     "dur": 2
+    }
+   ],
+   "text": "12 damage; Burnout",
+   "ic": "🧚",
+   "only": 36,
+   "sig": true
+  },
+  {
+   "id": 339,
+   "name": "Tinsel Time Warp",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "energynext",
+     "n": 1
+    },
+    {
+     "k": "draw",
+     "n": 1
+    }
+   ],
+   "text": "Gain 1 Energy next round; draw 1 card",
+   "ic": "⏳",
+   "only": 39,
+   "sig": true
+  },
+  {
+   "id": 342,
+   "name": "Wishing Star",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 20
+    },
+    {
+     "k": "atkmod",
+     "pct": 20,
+     "dur": 2
+    }
+   ],
+   "text": "20 Shield; Attack +20% for 2 rounds",
+   "ic": "⭐",
+   "only": 42,
+   "sig": true
+  },
+  {
+   "id": 347,
+   "name": "Jester's Jingle",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Signature",
+   "tgt": "ER",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 16,
+     "hits": 2
+    },
+    {
+     "k": "status",
+     "name": "jam",
+     "dur": 1,
+     "chance": 0.5
+    }
+   ],
+   "text": "16 damage × 2 hits to a random enemy; 50% chance to Jam",
+   "ic": "🃏",
+   "only": 47,
+   "sig": true
+  },
+  {
+   "id": 304,
+   "name": "Gingerbread Gut Punch",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 34,
+     "hits": 1
+    },
+    {
+     "k": "anger",
+     "stacks": 1,
+     "dur": 2,
+     "on": "self"
+    }
+   ],
+   "text": "34 damage; gain Anger with 1 stack for 2 rounds",
+   "ic": "🍪",
+   "only": 4,
+   "sig": true
+  },
+  {
+   "id": 308,
+   "name": "Mob Boss Bonus",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 24,
+     "hits": 1
+    },
+    {
+     "k": "hype",
+     "v": 20,
+     "on": "self"
+    }
+   ],
+   "text": "24 damage; gain 20 Hype",
+   "ic": "💰",
+   "only": 8,
+   "sig": true
+  },
+  {
+   "id": 313,
+   "name": "Rudolph's Red Rage",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "anger",
+     "stacks": 3,
+     "dur": 2
+    },
+    {
+     "k": "atkmod",
+     "pct": 10,
+     "dur": 2
+    }
+   ],
+   "text": "Gain Anger with 3 stacks for 2 rounds; Attack +10% for 2 rounds",
+   "ic": "🦌",
+   "only": 13,
+   "sig": true
+  },
+  {
+   "id": 315,
+   "name": "Fruitcake Brick",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 30,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "stun",
+     "dur": 1,
+     "chance": 0.35
+    }
+   ],
+   "text": "30 damage; 35% chance to Stun",
+   "ic": "🧈",
+   "only": 15,
+   "sig": true
+  },
+  {
+   "id": 321,
+   "name": "Pinecone Barrage",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 8,
+     "hits": 3
+    }
+   ],
+   "text": "8 damage × 3 hits",
+   "ic": "🌲",
+   "only": 21,
+   "sig": true
+  },
+  {
+   "id": 324,
+   "name": "Wrapping Wrestler",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "removeshield",
+     "v": 30
+    },
+    {
+     "k": "dmg",
+     "v": 22,
+     "hits": 1
+    }
+   ],
+   "text": "Remove 30 Shield; 22 damage",
+   "ic": "🤼",
+   "only": 24,
+   "sig": true
+  },
+  {
+   "id": 329,
+   "name": "Glass Cannon Cracker",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 34,
+     "hits": 1
+    },
+    {
+     "k": "selfhp",
+     "v": -10
+    }
+   ],
+   "text": "34 damage; lose 10 HP",
+   "ic": "💥",
+   "only": 29,
+   "sig": true
+  },
+  {
+   "id": 332,
+   "name": "Evil Santa's Wrath",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "anger",
+     "stacks": 2,
+     "dur": 2
+    },
+    {
+     "k": "retaliate",
+     "pct": 50,
+     "dur": 1
+    }
+   ],
+   "text": "Gain Anger with 2 stacks for 2 rounds; Retaliate 50%",
+   "ic": "😈",
+   "only": 32,
+   "sig": true
+  },
+  {
+   "id": 338,
+   "name": "Snowplow Shove",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 26,
+     "hits": 1
+    },
+    {
+     "k": "push"
+    }
+   ],
+   "text": "26 damage; target acts last",
+   "ic": "🚜",
+   "only": 38,
+   "sig": true
+  },
+  {
+   "id": 341,
+   "name": "Boxing Day Brawl",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 14,
+     "hits": 1
+    }
+   ],
+   "text": "14 damage to all enemies",
+   "ic": "🥊",
+   "only": 41,
+   "sig": true
+  },
+  {
+   "id": 343,
+   "name": "Sledgehammer Sleigh",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 48,
+     "hits": 1
+    }
+   ],
+   "text": "48 damage",
+   "ic": "🛷",
+   "only": 43,
+   "sig": true
+  },
+  {
+   "id": 348,
+   "name": "Tipsy Tumble",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Signature",
+   "tgt": "ER",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 14,
+     "hits": 2
+    },
+    {
+     "k": "evade",
+     "on": "self"
+    }
+   ],
+   "text": "14 damage × 2 hits to a random enemy; Evade the next attack on self",
+   "ic": "🥴",
+   "only": 48,
+   "sig": true
+  },
+  {
+   "id": 307,
+   "name": "Last-Second Delivery",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 16,
+     "hits": 2
+    },
+    {
+     "k": "spdmod",
+     "pct": 20,
+     "dur": 1,
+     "on": "self"
+    }
+   ],
+   "text": "16 damage × 2 hits; Speed +20% for 1 round on self",
+   "ic": "📦",
+   "only": 7,
+   "sig": true
+  },
+  {
+   "id": 314,
+   "name": "Dasher's Dash",
+   "cost": 0,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "draw",
+     "n": 1
+    },
+    {
+     "k": "spdmod",
+     "pct": 25,
+     "dur": 1
+    }
+   ],
+   "text": "Draw 1 card; Speed +25% for 1 round",
+   "ic": "🦌",
+   "only": 14,
+   "sig": true
+  },
+  {
+   "id": 316,
+   "name": "Icicle Throw",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 22,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 1
+    }
+   ],
+   "text": "22 damage; Mark",
+   "ic": "🧊",
+   "only": 16,
+   "sig": true
+  },
+  {
+   "id": 319,
+   "name": "Quick Wrap",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 12,
+     "hits": 2
+    },
+    {
+     "k": "shield",
+     "v": 12,
+     "on": "self"
+    }
+   ],
+   "text": "12 damage × 2 hits; 12 Shield on self",
+   "ic": "🎀",
+   "only": 19,
+   "sig": true
+  },
+  {
+   "id": 331,
+   "name": "Express Elf",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Signature",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "bonusaction",
+     "maxCost": 1
+    }
+   ],
+   "text": "Play one cost-1 card for free",
+   "ic": "🧝",
+   "only": 31,
+   "sig": true
+  },
+  {
+   "id": 337,
+   "name": "Peppermint Pounce",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Signature",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 22,
+     "hits": 1
+    },
+    {
+     "k": "nextattackbonus",
+     "v": 10
+    }
+   ],
+   "text": "22 damage; next attack +10 damage",
+   "ic": "🍭",
+   "only": 37,
+   "sig": true
+  }
+ ]
+}

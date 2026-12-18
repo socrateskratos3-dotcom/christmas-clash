@@ -1,0 +1,1067 @@
+{
+ "version": 1,
+ "set": "Christmas Chaos",
+ "cards": [
+  {
+   "id": 201,
+   "name": "Snowball Snipe",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 24,
+     "hits": 1
+    }
+   ],
+   "text": "24 damage",
+   "ic": "❄️"
+  },
+  {
+   "id": 202,
+   "name": "Tinsel Whip",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 12,
+     "hits": 2
+    }
+   ],
+   "text": "12 damage × 2 hits",
+   "ic": "🎀"
+  },
+  {
+   "id": 203,
+   "name": "Sleigh Bell Barrage",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 10,
+     "hits": 5
+    }
+   ],
+   "text": "10 damage × 5 hits",
+   "ic": "🔔"
+  },
+  {
+   "id": 204,
+   "name": "Mistletoe Ambush",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 14,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 1
+    }
+   ],
+   "text": "14 damage; Mark",
+   "ic": "🌿"
+  },
+  {
+   "id": 205,
+   "name": "Reindeer Dash",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "spdmod",
+     "pct": 30,
+     "dur": 2
+    },
+    {
+     "k": "draw",
+     "n": 1
+    }
+   ],
+   "text": "Speed +30% for 2 rounds; draw 1 card",
+   "ic": "🦌"
+  },
+  {
+   "id": 206,
+   "name": "Eggnog Fury",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 30,
+     "hits": 1
+    },
+    {
+     "k": "anger",
+     "stacks": 1,
+     "dur": 2,
+     "on": "self"
+    }
+   ],
+   "text": "30 damage; gain Anger with 1 stack for 2 rounds",
+   "ic": "🥛"
+  },
+  {
+   "id": 207,
+   "name": "Grinch Grab",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Rusher",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 10,
+     "hits": 1
+    },
+    {
+     "k": "stealshield",
+     "v": 25
+    }
+   ],
+   "text": "10 damage; stealshield",
+   "ic": "🧤"
+  },
+  {
+   "id": 208,
+   "name": "Last-Minute Gift Run",
+   "cost": 0,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Epic",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "energynext",
+     "n": 1
+    },
+    {
+     "k": "selfhp",
+     "v": -10
+    }
+   ],
+   "text": "Gain 1 Energy next round; lose 10 HP",
+   "ic": "🎁"
+  },
+  {
+   "id": 209,
+   "name": "Candy Cane Combo",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 18,
+     "hits": 3
+    },
+    {
+     "k": "hype",
+     "v": 10,
+     "on": "self"
+    }
+   ],
+   "text": "18 damage × 3 hits; gain 10 Hype",
+   "ic": "🍭"
+  },
+  {
+   "id": 210,
+   "name": "Blizzard Blitz",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Rusher",
+   "rarity": "Legendary",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 30,
+     "hits": 1
+    },
+    {
+     "k": "spdmod",
+     "pct": -25,
+     "dur": 2
+    }
+   ],
+   "text": "30 damage to all enemies; Speed -25% for 2 rounds",
+   "ic": "🌨️"
+  },
+  {
+   "id": 211,
+   "name": "Humbug Hustle",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "spdmod",
+     "pct": 15,
+     "dur": 1
+    }
+   ],
+   "text": "Speed +15% for 1 round (all allies)",
+   "ic": "🏃"
+  },
+  {
+   "id": 212,
+   "name": "Wrapping Paper Cut",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Rusher",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 15,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "burnout",
+     "dur": 2,
+     "chance": 0.5
+    }
+   ],
+   "text": "15 damage; 50% chance to Burnout",
+   "ic": "🧻"
+  },
+  {
+   "id": 213,
+   "name": "Fruitcake Fist",
+   "cost": 1,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 22,
+     "hits": 1
+    },
+    {
+     "k": "hype",
+     "v": 10,
+     "on": "self"
+    }
+   ],
+   "text": "22 damage; gain 10 Hype",
+   "ic": "🍰"
+  },
+  {
+   "id": 214,
+   "name": "Turkey Tackle",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 42,
+     "hits": 1
+    },
+    {
+     "k": "push"
+    }
+   ],
+   "text": "42 damage; target acts last",
+   "ic": "🦃"
+  },
+  {
+   "id": 215,
+   "name": "Angry Elf Rage",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "anger",
+     "stacks": 2,
+     "dur": 2
+    }
+   ],
+   "text": "Gain Anger with 2 stacks for 2 rounds",
+   "ic": "🧝"
+  },
+  {
+   "id": 216,
+   "name": "Return to Sender",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "retaliate",
+     "pct": 100,
+     "dur": 1
+    },
+    {
+     "k": "shield",
+     "v": 15
+    }
+   ],
+   "text": "Retaliate 100%; 15 Shield",
+   "ic": "↩️"
+  },
+  {
+   "id": 217,
+   "name": "Grudge Match",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 38,
+     "hits": 1
+    },
+    {
+     "k": "anger",
+     "stacks": 1,
+     "dur": 2,
+     "on": "self"
+    }
+   ],
+   "text": "38 damage; gain Anger with 1 stack for 2 rounds",
+   "ic": "🥊"
+  },
+  {
+   "id": 218,
+   "name": "Coal in the Stocking",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Brawler",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 10,
+     "hits": 1
+    },
+    {
+     "k": "atkmod",
+     "pct": -15,
+     "dur": 2
+    }
+   ],
+   "text": "10 damage; Attack -15% for 2 rounds",
+   "ic": "🪨"
+  },
+  {
+   "id": 219,
+   "name": "Snowman Smash",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 46,
+     "hits": 1
+    }
+   ],
+   "text": "46 damage",
+   "ic": "⛄"
+  },
+  {
+   "id": 220,
+   "name": "Yule Log Roast",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Brawler",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 22
+    },
+    {
+     "k": "retaliate",
+     "pct": 50,
+     "dur": 1
+    }
+   ],
+   "text": "22 Shield; Retaliate 50%",
+   "ic": "🔥"
+  },
+  {
+   "id": 221,
+   "name": "Holiday Hangover",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Brawler",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 20,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "stun",
+     "dur": 1
+    }
+   ],
+   "text": "20 damage; Stun",
+   "ic": "🥴"
+  },
+  {
+   "id": 222,
+   "name": "Krampus Mode",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Legendary",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "anger",
+     "stacks": 4,
+     "dur": 3
+    },
+    {
+     "k": "atkmod",
+     "pct": 25,
+     "dur": 2
+    },
+    {
+     "k": "shield",
+     "v": 30
+    }
+   ],
+   "text": "Gain Anger with 4 stacks for 3 rounds; Attack +25% for 2 rounds; 30 Shield",
+   "ic": "👹"
+  },
+  {
+   "id": 223,
+   "name": "Family Feud",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Brawler",
+   "rarity": "Legendary",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 28,
+     "hits": 1
+    },
+    {
+     "k": "anger",
+     "stacks": 1,
+     "dur": 2,
+     "on": "self"
+    }
+   ],
+   "text": "28 damage to all enemies; gain Anger with 1 stack for 2 rounds",
+   "ic": "🍽️"
+  },
+  {
+   "id": 224,
+   "name": "Wrath of the Wreath",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 16,
+     "hits": 3
+    }
+   ],
+   "text": "16 damage × 3 hits",
+   "ic": "🎄"
+  },
+  {
+   "id": 225,
+   "name": "Pie Fight",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Brawler",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 20
+    },
+    {
+     "k": "anger",
+     "stacks": 1,
+     "dur": 2
+    }
+   ],
+   "text": "Heal 20; gain Anger with 1 stack for 2 rounds",
+   "ic": "🥧"
+  },
+  {
+   "id": 226,
+   "name": "Cozy Sweater",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 25
+    }
+   ],
+   "text": "25 Shield",
+   "ic": "🧶"
+  },
+  {
+   "id": 227,
+   "name": "Chimney Block",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "intercept",
+     "scope": "ally"
+    },
+    {
+     "k": "shield",
+     "v": 20,
+     "on": "self"
+    }
+   ],
+   "text": "Intercept; 20 Shield on self",
+   "ic": "🧱"
+  },
+  {
+   "id": 228,
+   "name": "Snow Fort",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 18
+    }
+   ],
+   "text": "18 Shield (all allies)",
+   "ic": "⛺"
+  },
+  {
+   "id": 229,
+   "name": "Humbug Barrier",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "incomingreduce",
+     "pct": 30,
+     "dur": 1
+    }
+   ],
+   "text": "Take 30% less damage this round",
+   "ic": "🚧"
+  },
+  {
+   "id": 230,
+   "name": "Karma Cookie",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Epic",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "retaliate",
+     "pct": 75,
+     "dur": 1
+    }
+   ],
+   "text": "Retaliate 75%",
+   "ic": "🍪"
+  },
+  {
+   "id": 231,
+   "name": "Fruitcake Fortress",
+   "cost": 2,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Epic",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "taunt",
+     "dur": 1
+    },
+    {
+     "k": "retaliate",
+     "pct": 100,
+     "dur": 1
+    },
+    {
+     "k": "shield",
+     "v": 20
+    }
+   ],
+   "text": "Taunt for 1 round; Retaliate 100%; 20 Shield",
+   "ic": "🏰"
+  },
+  {
+   "id": 232,
+   "name": "Frostbite Aura",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 10,
+     "hits": 1
+    },
+    {
+     "k": "atkmod",
+     "pct": -10,
+     "dur": 2
+    }
+   ],
+   "text": "10 damage to all enemies; Attack -10% for 2 rounds",
+   "ic": "🥶"
+  },
+  {
+   "id": 233,
+   "name": "Nutcracker Stance",
+   "cost": 1,
+   "cat": "Defense",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "evade"
+    },
+    {
+     "k": "hype",
+     "v": 10,
+     "on": "self"
+    }
+   ],
+   "text": "Evade the next attack; gain 10 Hype",
+   "ic": "🪖"
+  },
+  {
+   "id": 234,
+   "name": "Ice Skating Lesson",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Tank",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 12,
+     "hits": 1
+    },
+    {
+     "k": "spdmod",
+     "pct": -25,
+     "dur": 2
+    }
+   ],
+   "text": "12 damage; Speed -25% for 2 rounds",
+   "ic": "⛸️"
+  },
+  {
+   "id": 235,
+   "name": "Grumpy Hug",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Tank",
+   "rarity": "Rare",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 25
+    },
+    {
+     "k": "cleanse",
+     "n": 1
+    }
+   ],
+   "text": "Heal 25; remove 1 debuff",
+   "ic": "🫂"
+  },
+  {
+   "id": 236,
+   "name": "Winter Solstice",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Tank",
+   "rarity": "Legendary",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "shield",
+     "v": 35
+    },
+    {
+     "k": "retaliate",
+     "pct": 75,
+     "dur": 1
+    }
+   ],
+   "text": "35 Shield; Retaliate 75% (all allies)",
+   "ic": "🌅"
+  },
+  {
+   "id": 237,
+   "name": "Mulled Cider",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Common",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 12
+    }
+   ],
+   "text": "Heal 12 (all allies)",
+   "ic": "☕"
+  },
+  {
+   "id": 238,
+   "name": "Jingle Hex",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Common",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 15,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "jam",
+     "dur": 1
+    }
+   ],
+   "text": "15 damage; Jam",
+   "ic": "🔔"
+  },
+  {
+   "id": 239,
+   "name": "Mulled Wine Miasma",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 10,
+     "hits": 1
+    },
+    {
+     "k": "status",
+     "name": "burnout",
+     "dur": 2
+    }
+   ],
+   "text": "10 damage to all enemies; Burnout",
+   "ic": "🍷"
+  },
+  {
+   "id": 240,
+   "name": "Snow Globe Prison",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "status",
+     "name": "stun",
+     "dur": 1
+    },
+    {
+     "k": "status",
+     "name": "silence",
+     "dur": 1
+    }
+   ],
+   "text": "Stun; Silence",
+   "ic": "🔮"
+  },
+  {
+   "id": 241,
+   "name": "Candle Vigil",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Common",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "atkmod",
+     "pct": 15,
+     "dur": 2
+    },
+    {
+     "k": "draw",
+     "n": 1
+    }
+   ],
+   "text": "Attack +15% for 2 rounds; draw 1 card",
+   "ic": "🕯️"
+  },
+  {
+   "id": 242,
+   "name": "Aurora Blast",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 45,
+     "hits": 1
+    },
+    {
+     "k": "hype",
+     "v": 10,
+     "on": "self"
+    }
+   ],
+   "text": "45 damage; gain 10 Hype",
+   "ic": "🌌"
+  },
+  {
+   "id": 243,
+   "name": "Fairy Lights Overload",
+   "cost": 2,
+   "cat": "Attack",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 26,
+     "hits": 1
+    }
+   ],
+   "text": "26 damage to all enemies",
+   "ic": "✨"
+  },
+  {
+   "id": 244,
+   "name": "Wishlist Whisper",
+   "cost": 1,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "S",
+   "fx": [
+    {
+     "k": "draw",
+     "n": 2
+    }
+   ],
+   "text": "Draw 2 cards",
+   "ic": "📜"
+  },
+  {
+   "id": 245,
+   "name": "Spirit of Christmas Past",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 35
+    },
+    {
+     "k": "cleanse"
+    }
+   ],
+   "text": "Heal 35; remove all debuffs",
+   "ic": "👻"
+  },
+  {
+   "id": 246,
+   "name": "Grudge Hex",
+   "cost": 1,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Rare",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "status",
+     "name": "mark",
+     "dur": 1
+    },
+    {
+     "k": "atkmod",
+     "pct": -10,
+     "dur": 2
+    }
+   ],
+   "text": "Mark; Attack -10% for 2 rounds",
+   "ic": "🧿"
+  },
+  {
+   "id": 247,
+   "name": "Elf Union Strike",
+   "cost": 2,
+   "cat": "Debuff & Control",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "EA",
+   "fx": [
+    {
+     "k": "status",
+     "name": "jam",
+     "dur": 1
+    },
+    {
+     "k": "energylose",
+     "n": 1
+    }
+   ],
+   "text": "Jam; enemies lose 1 Energy next round",
+   "ic": "🪧"
+  },
+  {
+   "id": 248,
+   "name": "Ghost of Christmas Wrath",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Legendary",
+   "tgt": "E",
+   "fx": [
+    {
+     "k": "dmg",
+     "v": 70,
+     "hits": 1
+    },
+    {
+     "k": "execute",
+     "pct": 0.2
+    }
+   ],
+   "text": "70 damage; defeat if HP below 20%",
+   "ic": "💀"
+  },
+  {
+   "id": 249,
+   "name": "Christmas Miracle",
+   "cost": 3,
+   "cat": "Ultimate",
+   "cls": "Caster",
+   "rarity": "Legendary",
+   "tgt": "AA",
+   "fx": [
+    {
+     "k": "heal",
+     "v": 40
+    },
+    {
+     "k": "cleanse"
+    },
+    {
+     "k": "draw",
+     "n": 2
+    }
+   ],
+   "text": "Heal 40; remove all debuffs; draw 2 cards (all allies)",
+   "ic": "🌟"
+  },
+  {
+   "id": 250,
+   "name": "Secret Santa Swap",
+   "cost": 2,
+   "cat": "Support",
+   "cls": "Caster",
+   "rarity": "Epic",
+   "tgt": "A",
+   "fx": [
+    {
+     "k": "bonusaction",
+     "maxCost": 1
+    }
+   ],
+   "text": "Play one cost-1 card for free",
+   "ic": "🎅"
+  }
+ ]
+}

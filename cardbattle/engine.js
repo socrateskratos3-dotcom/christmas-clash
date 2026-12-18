@@ -7,11 +7,12 @@
 //        b.winner  ('0' | '1' | 'draw' | null)
 // A pick is { uid, tgt, extra }: uid of a hand card, tgt = fighter index (0..2) of the chosen target, extra = second pick for cards 51 and 79.
 (function (root, make) {
-  if (typeof module === 'object' && module.exports) module.exports = make(require('./cards.json').cards, require('./skincards.json').cards);
-  else root.CardBattle = make(root.CC_CARDS, root.CC_SKIN || []);
-})(typeof self !== 'undefined' ? self : this, function (CARDS, SKIN_CARDS) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./cards.json').cards, require('./skincards.json').cards, require('./chaoscards.json').cards, require('./sigcards.json').cards);
+  else root.CardBattle = make(root.CC_CARDS, root.CC_SKIN || [], root.CC_CHAOS || [], root.CC_SIG || []);
+})(typeof self !== 'undefined' ? self : this, function (CARDS, SKIN_CARDS, CHAOS_CARDS, SIG_CARDS) {
   'use strict';
-  const BY_ID = {}; CARDS.forEach(c => BY_ID[c.id] = c); SKIN_CARDS.forEach(c => BY_ID[c.id] = c);
+  const BY_ID = {}; CARDS.forEach(c => BY_ID[c.id] = c); SKIN_CARDS.forEach(c => BY_ID[c.id] = c); CHAOS_CARDS.forEach(c => BY_ID[c.id] = c);
+  const SIG_BY = {}; SIG_CARDS.forEach(c => { BY_ID[c.id] = c; SIG_BY[c.only] = c; });   // every fighter carries its locked signature card as an automatic 5th card
   const DEFAULTS = { energy: 3, draw: 3, handMax: 6, classBonus: 0.10, critChance: 0.10, critMul: 1.5, markBonus: 0.20,
     burnout: 10, internHp: 50, internDmg: 10, hpScale: 1.0, maxRounds: 30, hypePerAction: 0, energyRamp: null, fatigueFrom: 14, fatigueDmg: 6 };
   const CARRY = new Set(['jam', 'silence', 'noheal', 'taunt', 'mark', 'forcetarget', 'nab', 'disable', 'dmgoutmod', 'stun']);   // these also cover the next round
@@ -36,7 +37,7 @@
     const fighters = team.map((s, i) => ({ i, side, id: s.id, name: s.name || ('#' + s.id), cls: s.cls, maxHp: Math.round(s.hp * R.hpScale), hp: Math.round(s.hp * R.hpScale),
       spd: s.spd, pow: s.pow, cards: s.cards.slice(), hype: 0, shield: 0, shieldOld: 0, st: [], alive: true }));
     const deck = [];
-    fighters.forEach(f => f.cards.forEach((id, k) => deck.push({ uid: side + '.' + f.i + '.' + k, card: id, owner: f.i })));
+    fighters.forEach(f => { f.cards.forEach((id, k) => deck.push({ uid: side + '.' + f.i + '.' + k, card: id, owner: f.i })); if (SIG_BY[f.id]) deck.push({ uid: side + '.' + f.i + '.s', card: SIG_BY[f.id].id, owner: f.i }); });
     return { side, fighters, deck, discard: [], hand: [], energy: 0, energyNext: 0, energyLose: 0, intern: null };
   }
   function create(teamA, teamB, seed, rules) {
@@ -65,7 +66,7 @@
   }
   function ev(S, e) { e.r = S.round; S.log.push(e); return e; }
   function effSpd(f) { return f.spd * Math.max(0.2, 1 + sum(f, 'spdmod') / 100); }
-  function isBuff(s) { return (s.k === 'atkmod' && s.pct > 0) || ['incomingreduce', 'reflect', 'evade', 'nab', 'critimmune'].includes(s.k); }
+  function isBuff(s) { return (s.k === 'atkmod' && s.pct > 0) || ['incomingreduce', 'reflect', 'retaliate', 'anger', 'evade', 'nab', 'critimmune'].includes(s.k); }
   function isDebuffed(f) { return f.st.some(s => DEBUFFS.has(s.k) || (['atkmod', 'spdmod'].includes(s.k) && s.pct < 0) || (s.k === 'accmod') || (s.k === 'dmgoutmod' && s.pct < 0)); }
 
   // ---- deck ---------------------------------------------------------------------------------------------
@@ -133,7 +134,8 @@
     let a = Math.max(0, Math.round(amount)); if (!a) return 0;
     const absorbed = Math.min(a, tgt.shieldOld); tgt.shieldOld -= absorbed; a -= absorbed;
     const a2 = Math.min(a, tgt.shield); tgt.shield -= a2; a -= a2;
-    tgt.hp -= a; ev(S, { t: 'dmg', side: tgt.side, f: tgt.i, amt: a, shield: absorbed + a2, hp: Math.max(0, tgt.hp) });
+    tgt.hp -= a; const ang = getSt(tgt, 'anger'); if (ang && a + absorbed + a2 > 0) ang.stacks = Math.min(10, ang.stacks + 1);   // Anger: +1 stack for every hit taken
+    ev(S, { t: 'dmg', side: tgt.side, f: tgt.i, amt: a, shield: absorbed + a2, hp: Math.max(0, tgt.hp) });
     return a + absorbed + a2;
   }
   function damage(S, src, tgt, base, card, ctx, op) {
@@ -147,11 +149,14 @@
     if (hasSt(tgt, 'mark')) { m *= 1 + R.markBonus; dropSt(tgt, 'mark'); ev(S, { t: 'markhit', side: tgt.side, f: tgt.i }); }
     if (ctx.crit) { if (hasSt(tgt, 'critimmune')) { dropSt(tgt, 'critimmune'); ev(S, { t: 'critblocked', side: tgt.side, f: tgt.i }); } else m *= R.critMul; }
     m *= Math.max(0.1, 1 - sum(tgt, 'incomingreduce') / 100);
+    if (ctx.angerMul) m *= ctx.angerMul;
     let out = v * m;
     const nh = getSt(tgt, 'nexthitreduce'); if (nh) { out -= nh.v; dropSt(tgt, 'nexthitreduce'); }
     const dealt = hit(S, src, tgt, out, ctx);
     const rf = getSt(tgt, 'reflect');
     if (rf && src.alive && dealt > 0 && !ctx.reflected) { ctx.reflected = true; hit(S, tgt, src, dealt * rf.pct / 100, ctx); ko(S, src); }
+    const rt = getSt(tgt, 'retaliate');
+    if (rt && src.alive && dealt > 0) { hit(S, tgt, src, dealt * rt.pct / 100, {}); ev(S, { t: 'retaliate', side: tgt.side, f: tgt.i, to: src.i }); ko(S, src); }   // Retaliate: every hit taken goes back at its attacker
     ko(S, tgt);
     return dealt;
   }
@@ -192,6 +197,7 @@
     const attacks = card.fx.some(o => o.k === 'dmg');
     const ctx = { crit: false, removedBuffs: 0, nabUsed: false, reflected: false };
     if (attacks) {
+      const an = getSt(src, 'anger'); if (an && an.stacks > 0) { ctx.angerMul = 1 + 0.1 * an.stacks; ev(S, { t: 'anger', side, f: src.i, n: an.stacks }); an.stacks = 0; }   // Anger: +10% per stack on the next damage, then it resets
       if (rnd(S) < R.critChance) ctx.crit = true;
       ctx.acc = Math.max(0, 1 + sum(src, 'accmod') / 100);
     }
@@ -222,7 +228,7 @@
     const R = S.rules, me = team(S, side), op = foe(S, side);
     const cb = card.cls === src.cls ? 1 + R.classBonus : 1;
     const isAll = card.tgt === 'EA';
-    const fxk = { atkmod: o.pct > 0 ? 'buff' : 'debuff', spdmod: o.pct > 0 ? 'buff' : 'debuff', accmod: 'debuff', dmgoutmod: 'debuff', incomingreduce: 'buff', nexthitreduce: 'buff', reflect: 'buff', evade: 'buff', critimmune: 'buff', taunt: 'buff', intercept: 'buff', nextattackbonus: 'buff', forcetarget: 'debuff', disablenext: 'debuff', removebuffs: 'debuff', energylose: 'debuff', energynext: 'buff', bonusaction: 'buff' }[o.k];
+    const fxk = { atkmod: o.pct > 0 ? 'buff' : 'debuff', spdmod: o.pct > 0 ? 'buff' : 'debuff', accmod: 'debuff', dmgoutmod: 'debuff', incomingreduce: 'buff', nexthitreduce: 'buff', reflect: 'buff', retaliate: 'buff', anger: 'buff', evade: 'buff', critimmune: 'buff', taunt: 'buff', intercept: 'buff', nextattackbonus: 'buff', forcetarget: 'debuff', disablenext: 'debuff', removebuffs: 'debuff', energylose: 'debuff', energynext: 'buff', bonusaction: 'buff' }[o.k];
     if (fxk) (tl.length ? tl : [src]).forEach(x => x && ev(S, { t: 'fx', kind: fxk, side: x.side, f: x.i }));        // for the battle screen's effects
     switch (o.k) {
       case 'dmg':
@@ -257,6 +263,8 @@
       case 'incomingreduce': tl.forEach(x => x.alive && addSt(S, x, { k: 'incomingreduce', pct: o.pct, d: o.dur })); break;
       case 'nexthitreduce': tl.forEach(x => x.alive && addSt(S, x, { k: 'nexthitreduce', v: o.v, d: 2 })); break;
       case 'reflect': tl.forEach(x => x.alive && addSt(S, x, { k: 'reflect', pct: o.pct, d: o.dur })); break;
+      case 'retaliate': tl.forEach(x => x.alive && addSt(S, x, { k: 'retaliate', pct: o.pct, d: o.dur })); break;
+      case 'anger': tl.forEach(x => { if (!x.alive) return; const e = getSt(x, 'anger'), n = o.stacks || 0; if (e) { e.stacks = Math.min(10, e.stacks + n); e.d = Math.max(e.d, o.dur); } else x.st.push({ k: 'anger', stacks: Math.min(10, n), d: o.dur }); }); break;
       case 'evade': tl.forEach(x => x.alive && addSt(S, x, { k: 'evade', d: 2 })); break;
       case 'critimmune': tl.forEach(x => x.alive && addSt(S, x, { k: 'critimmune', d: 2 })); break;
       case 'taunt': tl.forEach(x => x.alive && addSt(S, x, { k: 'taunt', d: o.dur })); break;
@@ -367,5 +375,5 @@
   }
 
   const clone = S => { const l = S.log; S.log = []; const c = JSON.parse(JSON.stringify(S)); S.log = l; return c; };
-  return { clone, CARDS, SKIN_CARDS, BY_ID, DEFAULTS, create, legal, checkPicks, resolveRound, autoPick, validateTeam, effSpd, rnd };
+  return { clone, CARDS, SKIN_CARDS, CHAOS_CARDS, SIG_CARDS, SIG_BY, BY_ID, DEFAULTS, create, legal, checkPicks, resolveRound, autoPick, validateTeam, effSpd, rnd };
 });

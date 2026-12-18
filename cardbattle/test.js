@@ -67,6 +67,22 @@ t('every one of the 100 cards resolves without an error', () => {
   for (const c of CB.CARDS) { const b = rig(); [0, 1, 2].forEach(i => F(b, 1, i).st.push({ k: 'burnout', d: 3 })); const p = { uid: give(b, 0, 0, c.id), tgt: 0, extra: 1 }; b.teams[0].energy = 9;
     CB.resolveRound(b, [p], []); [0, 1].forEach(s => b.teams[s].fighters.forEach(f => ok(Number.isFinite(f.hp) && f.hp <= f.maxHp && f.shield >= 0 && f.shieldOld >= 0, 'bad state after card ' + c.id))); } });
 
+t('Retaliate: each hit taken goes back at its attacker in full', () => { const b = rig({}, 'Tank'); const u = give(b, 0, 0, 230); b.teams[0].energy = 9;   // Karma Cookie 75%
+  play(b, [{ uid: u }, { uid: give(b, 1, 0, 4), tgt: 0 }].slice(0, 1), [{ uid: give(b, 1, 0, 4), tgt: 0 }]); const dealt = 1000 - F(b, 0, 0).hp; ok(dealt > 0, 'victim was hit'); eq(1000 - F(b, 1, 0).hp, Math.round(dealt * 0.75), 'attacker takes 75% back'); });
+t('Retaliate ends after the round', () => { const b = rig({}, 'Tank'); play(b, [{ uid: give(b, 0, 0, 230) }]); play(b, [], [{ uid: give(b, 1, 0, 4), tgt: 0 }]); eq(F(b, 1, 0).hp, 1000, 'no retaliate in round 2'); });
+t('Anger: each hit taken adds 10% to the next damage, then resets', () => { const b = rig(); F(b, 0, 0).st.push({ k: 'anger', stacks: 0, d: 5 });
+  play(b, [], [{ uid: give(b, 1, 0, 1), tgt: 0 }, { uid: give(b, 1, 1, 1), tgt: 0 }]); eq(F(b, 0, 0).st.find(s => s.k === 'anger').stacks, 2, 'two hits = 2 stacks');
+  const hp0 = F(b, 1, 0).hp; play(b, [{ uid: give(b, 0, 0, 1), tgt: 0 }]); eq(hp0 - F(b, 1, 0).hp, Math.round(25 * 1.1 * 1.2), 'Stapler Shot 28 x 1.2'); eq(F(b, 0, 0).st.find(s => s.k === 'anger').stacks, 0, 'stacks reset'); });
+t('every Christmas Chaos card resolves without an error', () => { ok(CB.CHAOS_CARDS.length === 50, '50 chaos cards');
+  for (const c of CB.CHAOS_CARDS) { const b = rig(); [0, 1, 2].forEach(i => F(b, 1, i).st.push({ k: 'burnout', d: 3 })); const p = { uid: give(b, 0, 0, c.id), tgt: 0, extra: 1 }; b.teams[0].energy = 9;
+    CB.resolveRound(b, [p], []); [0, 1].forEach(s => b.teams[s].fighters.forEach(f => ok(Number.isFinite(f.hp) && f.hp <= f.maxHp && f.shield >= 0 && f.shieldOld >= 0, 'bad state after chaos card ' + c.id))); } });
+t('every fighter gets its own locked signature card as a 5th card', () => { ok(CB.SIG_CARDS.length === 49 && FIGHTERS.length === 49, '49 signatures');
+  for (const f of FIGHTERS) { const sg = CB.SIG_BY[f.id]; ok(sg && sg.only === f.id, 'signature for ' + f.id); }
+  const b = CB.create(team(0), team(1), 5); eq(b.teams[0].deck.length + b.teams[0].hand.length, 12, 'rig fighters (ids 100+) have no signature');
+  const tm = team(0); tm[0].id = 7; tm[0].cls = 'Rusher'; const b2 = CB.create(tm, team(1), 5); eq(b2.teams[0].deck.length + b2.teams[0].hand.length, 13, 'fighter 7 adds its signature');
+  tm[0].cards = [CB.SIG_BY[7].id, 2, 3, 4]; let th = false; try { CB.validateTeam(tm); } catch (e) { th = true; } ok(!th, 'owner may list it'); tm[0].id = 14; th = false; try { CB.validateTeam(tm); } catch (e) { th = true; } ok(th, 'others may not'); });
+t('every signature card resolves without an error', () => { for (const c of CB.SIG_CARDS) { const b = rig(); [0, 1, 2].forEach(i => F(b, 1, i).st.push({ k: 'burnout', d: 3 })); const p = { uid: give(b, 0, 0, c.id), tgt: 0, extra: 1 }; b.teams[0].energy = 9;
+    CB.resolveRound(b, [p], []); [0, 1].forEach(s => b.teams[s].fighters.forEach(f => ok(Number.isFinite(f.hp) && f.hp <= f.maxHp && f.shield >= 0 && f.shieldOld >= 0, 'bad state after signature ' + c.id))); } });
 t('the 8 mastery skin cards resolve and only fit their own fighter', () => {
   ok(CB.SKIN_CARDS.length === 8, '8 skin cards');
   for (const c of CB.SKIN_CARDS) { const b = rig(); [0, 1, 2].forEach(i => F(b, 1, i).st.push({ k: 'burnout', d: 3 })); const p = { uid: give(b, 0, 0, c.id), tgt: 0 }; b.teams[0].energy = 9;

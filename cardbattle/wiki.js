@@ -35,6 +35,8 @@
     { id: 'intercept', n: 'Intercept', i: '🤝', col: '#4af2ff', g: 'Defense', has: hasK('intercept'), d: 'This fighter takes the hit that was meant for an ally.', t: 'Pairs well with Shield and damage reduction on the interceptor.' },
     { id: 'evade', n: 'Evade', i: '💨', col: '#9dffb0', g: 'Defense', has: hasK('evade'), d: 'The fighter dodges the next attack aimed at it.', t: 'Strongest against big single hits and Ultimates.' },
     { id: 'reflect', n: 'Reflect', i: '🪞', col: '#c8f4ff', g: 'Defense', has: hasK('reflect'), d: 'Sends a percentage of the damage taken back at the attacker.', t: 'Great against all-in attackers.' },
+    { id: 'retaliate', n: 'Retaliate', i: '↩️', col: '#c8f4ff', g: 'Defense', has: hasK('retaliate'), d: 'For the round it lasts, every hit this fighter takes goes back at its attacker for the stated percentage of the damage (Shield-absorbed damage counts). Unlike Reflect, it works on every single hit.', t: 'Play it on a sturdy fighter and the enemy has to choose between hitting it and hurting itself. Multi-hit cards suffer most.' },
+    { id: 'anger', n: 'Anger', i: '😡', col: '#ff9a3a', g: 'Modifier', has: hasK('anger'), d: 'While Anger lasts, each hit this fighter takes adds one stack. Its next damaging card deals +10% per stack (up to 10 stacks), then the stacks reset.', t: 'Pair with Shield or Retaliate so being attacked feeds your next big hit.' },
     { id: 'critimmune', n: 'Crit Immunity', i: '💎', col: '#c8f4ff', g: 'Defense', has: hasK('critimmune'), d: 'Blocks the next critical hit (crits deal 50% more damage).', t: 'Worth it when the enemy plays high-damage cards.' },
     { id: 'reduce', n: 'Damage Reduction', i: '🧱', col: '#7ad7ff', g: 'Defense', has: hasK('incomingreduce', 'nexthitreduce'), d: 'Cuts damage taken by a percentage or a flat amount for a short time.', t: 'Works on top of Shield for very sturdy fighters.' },
     { id: 'atk', n: 'Attack Up / Down', i: '⚔️', col: '#ff5a64', g: 'Modifier', has: hasK('atkmod'), d: 'Changes how much damage a fighter deals, as a percentage, for a number of rounds.', t: 'Lowering enemy Attack is like a delayed Shield for your whole team.' },
@@ -86,6 +88,8 @@
       case 'dmgoutmod': return 'Reduces damage dealt by ' + who + ' by ' + Math.abs(o.pct) + '% for ' + rnd(o.dur);
       case 'incomingreduce': return 'Reduces damage taken by ' + who + ' by ' + o.pct + '% for ' + rnd(o.dur);
       case 'nexthitreduce': return 'The next hit on ' + who + ' is reduced by ' + o.v;
+      case 'retaliate': return 'Returns ' + o.pct + '% of every hit taken by ' + who + ' to its attacker for ' + rnd(o.dur);
+      case 'anger': return (o.stacks ? 'Starts with ' + o.stacks + ' Anger stack' + (o.stacks > 1 ? 's' : '') + ' (+10% each)' : 'Anger') + ' on ' + who + ' for ' + rnd(o.dur) + ': each hit taken adds +10% to its next damage';
       case 'reflect': return 'Reflects ' + o.pct + '% of damage back at attackers for ' + rnd(o.dur);
       case 'evade': return who.charAt(0).toUpperCase() + who.slice(1) + ' dodges the next attack';
       case 'critimmune': return 'Blocks the next critical hit on ' + who;
