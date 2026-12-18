@@ -789,12 +789,12 @@
     box.append(team, roster, act); paint();
   }
   function modal(html) { const m = el('div', 'cb-ov cb-modal'); m.innerHTML = html; root.appendChild(m); return m; }
-  function filterBar(state, redraw) { return selBar([['Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster']], ['Type', 'cat', CATS], ['Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery']]], state, redraw); }
-  const passes = (c, f) => (!f.cls || f.cls === 'All' || c.cls === f.cls) && (!f.cat || f.cat === 'All' || c.cat === f.cat) && (!f.rar || f.rar === 'All' || c.rarity === f.rar);
+  function filterBar(state, redraw) { return selBar([['Set', 'set', ['Starter', 'Office Party']], ['Class', 'cls', ['Rusher', 'Brawler', 'Tank', 'Caster']], ['Type', 'cat', CATS], ['Rarity', 'rar', ['Common', 'Rare', 'Epic', 'Legendary', 'Mastery']]], state, redraw); }
+  const passes = (c, f) => (!f.set || f.set === 'All' || (f.set === 'Office Party' ? c.id >= 201 && c.id <= 250 : c.id <= 100)) && (!f.cls || f.cls === 'All' || c.cls === f.cls) && (!f.cat || f.cat === 'All' || c.cat === f.cat) && (!f.rar || f.rar === 'All' || c.rarity === f.rar);
   function collection(box) {
-    const f = {}, have = CB.CARDS.filter(c => CBS.own(c.id) > 0).length;
-    const rc = ['Common', 'Rare', 'Epic', 'Legendary'].map(r => { const all = CB.CARDS.filter(c => c.rarity === r); return `<div style="--c:${RAR[r]}"><b>${all.filter(c => CBS.own(c.id) > 0).length}/${all.length}</b><small>${r}</small></div>`; }).join('') + `<div style="--c:${RAR.Mastery}"><b>${CB.SKIN_CARDS.filter(c => CBS.own(c.id) > 0).length}/${CB.SKIN_CARDS.length}</b><small>Mastery</small></div>`;
-    const head = el('div', 'cb-col cmp', `<div class="cb-sub"><b>${have}</b> / 100 cards</div><div class="cb-rch">${rc}</div>`);
+    const f = {}, BASEP = CB.CARDS.concat(CB.CHAOS_CARDS || []), have = BASEP.filter(c => CBS.own(c.id) > 0).length;
+    const rc = ['Common', 'Rare', 'Epic', 'Legendary'].map(r => { const all = BASEP.filter(c => c.rarity === r); return `<div style="--c:${RAR[r]}"><b>${all.filter(c => CBS.own(c.id) > 0).length}/${all.length}</b><small>${r}</small></div>`; }).join('') + `<div style="--c:#ff6bd6"><b>${(CB.CHAOS_CARDS || []).filter(c => CBS.own(c.id) > 0).length}/${(CB.CHAOS_CARDS || []).length}</b><small>Office Party</small></div>` + `<div style="--c:${RAR.Mastery}"><b>${CB.SKIN_CARDS.filter(c => CBS.own(c.id) > 0).length}/${CB.SKIN_CARDS.length}</b><small>Mastery</small></div>`;
+    const head = el('div', 'cb-col cmp', `<div class="cb-sub"><b>${have}</b> / ${BASEP.length} cards</div><div class="cb-rch">${rc}</div>`);
     const pg = pager({ w: innerWidth < 520 ? 76 : 92, r: 1 / 0.7, gap: 8, items: [], count: 'cards' });
     const draw = () => { const list = ALLC().filter(c => !c.sig && passes(c, f)); pg.set(list.map(c => { const n = CBS.own(c.id), e = cardEl(c, undefined, n ? '' : 'na'); if (n > 1) e.appendChild(el('div', 'qn', '×' + n)); e.onclick = () => { wikiInit(); CBWIKI.drawer(c.id, list); }; return e; })); };
     box.append(head, filterBar(f, draw), pg.el); draw();
