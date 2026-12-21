@@ -1,5 +1,7 @@
-// Deterministic auto-battle simulator for Christmas Clash Idle RPG (Phase 0).
-// Input: two parties of 5 fighter objects (from data/fighters.json, optionally with stat multipliers).
+// Deterministic auto-battle simulator for Christmas Clash Idle RPG.
+// Input: two parties of 5 fighter objects (data/fighters.json), optional stat multipliers and levels.
+// Roles: CASTER/ANGEL cast ranged spells (E is an area spell), TANK/BRAWLER fight point-blank on the front line,
+// RUSHER (assassin) always hunts the weakest enemy. Skills unlock by fighter level.
 'use strict';
 
 function mulberry32(seed) {
@@ -24,79 +26,89 @@ function parseDamage(s) {
 const TICK = 0.1; // seconds per simulation step
 const MAX_TIME = 180; // seconds before a draw
 const KEYS = ['Q', 'W', 'E', 'R'];
+const SKILL_UNLOCK = { Q: 1, W: 5, E: 10, R: 20 }; // fighter level needed per skill
+const RANGED = { CASTER: true, ANGEL: true };
 const COMBO_WINDOW = 1.6, COMBO_BONUS = 0.5; // third cast of the combo order deals +50%
 const SPECIAL_METER = 120, SPECIAL_DMG = 25; // meter fills from damage dealt; super hits every foe
+const AOE_FACTOR = 0.6; // caster area spell damage on every enemy
 
-function makeUnit(f, side, idx, mult = {}) {
+function makeUnit(f, side, idx, mult, level) {
   const hp = f.hp * (mult.hp || 1);
   const power = f.power * (mult.power || 1);
   const skills = {};
   for (const k of KEYS) {
     const s = f.skills[k];
-    if (!s) continue;
+    if (!s || level < SKILL_UNLOCK[k]) continue;
     const d = parseDamage(s.damage);
-    skills[k] = { ...d, cd: (s.cooldown || 1) / (mult.speed || 1), ready: 0 };
+    skills[k] = { ...d, cd: (s.cooldown || 1) / (mult.speed || 1), ready: 0, type: s.type, name: s.name };
   }
   const combo = (f.extra || []).find((e) => e.type === 'Combo');
   const seq = combo ? combo.key.split('-').join('') : null;
-  return { id: f.id, name: f.name, role: f.role, side, idx, hp, maxHp: hp, power, skills, dead: false, cdTimer: 0,
-    seq, hist: [], meter: 0 };
+  return { id: f.id, name: f.name, role: f.role, side, idx, hp, maxHp: hp, power, skills, dead: false, seq, hist: [], meter: 0, level };
 }
 
-// Damage per use = total of hits * power multiplier. Cooldown timers tick each step.
+// Who a unit attacks: assassins take the weakest (lowest HP), melee take the front line, casters pick freely.
+function pickTarget(u, foes, rng) {
+  if (u.role === 'RUSHER') return foes.reduce((a, b) => (b.hp < a.hp ? b : a));
+  if (RANGED[u.role]) return foes[Math.floor(rng() * foes.length)];
+  return foes.reduce((a, b) => (b.idx < a.idx ? b : a)); // lowest idx = front row
+}
+
 function simulate(partyA, partyB, opts = {}) {
-  const seed = opts.seed ?? 1;
-  const rng = mulberry32(seed);
-  const multA = opts.multA || {};
-  const multB = opts.multB || {};
-  const A = partyA.map((f, i) => makeUnit(f, 0, i, multA));
-  const B = partyB.map((f, i) => makeUnit(f, 1, i, multB));
+  const rng = mulberry32(opts.seed ?? 1);
+  const multA = opts.multA || {}, multB = opts.multB || {};
+  const lv = (l, i) => (Array.isArray(l) ? l[i] : l) ?? 99;
+  const A = partyA.map((f, i) => makeUnit(f, 0, i, multA, lv(opts.levelsA, i)));
+  const B = partyB.map((f, i) => makeUnit(f, 1, i, multB, lv(opts.levelsB, i)));
   const log = [];
   const ev = []; // replay events (only when opts.record)
   let t = 0;
+  const hit = (u, target, k, skill, dmg, aoe, lead) => {
+    target.hp -= dmg;
+    if (opts.record) ev.push({ t: +t.toFixed(2), s: u.side, i: u.idx, k, ts: target.side, ti: target.idx, d: dmg,
+      hp: Math.max(0, target.hp), max: target.maxHp, role: u.role, ty: skill ? skill.type : 'Special', aoe: !!aoe, lead: !!lead });
+    u.meter += dmg;
+    if (target.hp <= 0 && !target.dead) {
+      target.dead = true;
+      log.push({ t: +t.toFixed(1), killer: u.name, victim: target.name });
+    }
+  };
   while (t < MAX_TIME) {
     t += TICK;
     for (const u of [...A, ...B]) {
       if (u.dead) continue;
       const foes = (u.side === 0 ? B : A).filter((x) => !x.dead);
       if (!foes.length) break;
-      // use the first ready skill, in Q-W-E-R order; basic cadence is the lowest-cd skill
+      // use the first ready skill, in Q-W-E-R order
       for (const k of KEYS) {
         const s = u.skills[k];
         if (!s || s.ready > t) continue;
-        const target = foes[Math.floor(rng() * foes.length)];
-        const dmg = s.hits * s.per * u.power * (0.9 + rng() * 0.2);
-        let total = dmg;
+        const target = pickTarget(u, foes, rng);
+        let dmg = s.hits * s.per * u.power * (0.9 + rng() * 0.2);
         u.hist.push({ k, t });
         u.hist = u.hist.filter((h) => t - h.t <= COMBO_WINDOW).slice(-3);
         if (u.seq && u.hist.length === 3 && u.hist.map((h) => h.k).join('') === u.seq) {
-          total += dmg * COMBO_BONUS; u.hist = [];
+          dmg += dmg * COMBO_BONUS; u.hist = [];
           log.push({ t: +t.toFixed(1), combo: u.name });
         }
-        target.hp -= total;
-        if (opts.record) ev.push({ t: +t.toFixed(2), s: u.side, i: u.idx, k, ts: target.side, ti: target.idx, d: total, hp: Math.max(0, target.hp), max: target.maxHp });
         s.ready = t + s.cd;
-        u.meter += total;
-        if (target.hp <= 0) {
-          target.dead = true;
-          log.push({ t: +t.toFixed(1), killer: u.name, victim: target.name });
-        }
+        if (RANGED[u.role] && k === 'E') {
+          // area spell: every enemy takes a share
+          foes.forEach((foe, n) => hit(u, foe, k, s, dmg * AOE_FACTOR, true, n === 0));
+        } else hit(u, target, k, s, dmg, false, true);
         if (u.meter >= SPECIAL_METER) {
           u.meter = 0;
           for (const foe of foes) {
             if (foe.dead) continue;
-            foe.hp -= SPECIAL_DMG * u.power;
-            if (opts.record) ev.push({ t: +t.toFixed(2), s: u.side, i: u.idx, k: 'X', ts: foe.side, ti: foe.idx, d: SPECIAL_DMG * u.power, hp: Math.max(0, foe.hp), max: foe.maxHp });
-            if (foe.hp <= 0) { foe.dead = true; log.push({ t: +t.toFixed(1), killer: u.name + ' (special)', victim: foe.name }); }
+            hit(u, foe, 'X', null, SPECIAL_DMG * u.power, true, false);
           }
+          u.meter = 0;
           log.push({ t: +t.toFixed(1), special: u.name });
         }
         break;
       }
     }
-    const aAlive = A.some((x) => !x.dead);
-    const bAlive = B.some((x) => !x.dead);
-    if (!aAlive || !bAlive) break;
+    if (!A.some((x) => !x.dead) || !B.some((x) => !x.dead)) break;
   }
   const aAlive = A.filter((x) => !x.dead).length;
   const bAlive = B.filter((x) => !x.dead).length;
@@ -106,5 +118,6 @@ function simulate(partyA, partyB, opts = {}) {
   return { winner, time: +t.toFixed(1), aAlive, bAlive, log, ev, units: { A: A.map((x) => x.maxHp), B: B.map((x) => x.maxHp) } };
 }
 
-if (typeof module !== 'undefined') module.exports = { simulate, mulberry32, parseDamage };
-else window.Sim = { simulate, mulberry32, parseDamage };
+const api = { simulate, mulberry32, parseDamage, SKILL_UNLOCK };
+if (typeof module !== 'undefined') module.exports = api;
+else window.Sim = api;

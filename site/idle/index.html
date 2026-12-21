@@ -129,7 +129,40 @@ select{max-width:100%;font-size:11px;background:#1d1442;color:#fff;border:1px so
 .q{margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
 #log{font-family:ui-monospace,monospace;font-size:11px;max-height:90px;overflow:auto;white-space:pre-wrap;opacity:.85}
 .rar{font-weight:900;text-shadow:0 1px 0 #000}
+
+.fx{transition:left .15s ease-out,top .15s ease-out,opacity .6s}
+.fx.strike,.fx.dash{z-index:60!important}
+.fx.dash img{opacity:.55;filter:blur(1.5px) brightness(1.5) drop-shadow(0 0 12px #ff3a6a)}
+.fx.casting img{filter:brightness(1.4) drop-shadow(0 0 16px #b57bff)}
+.proj{position:absolute;border-radius:50%;transform:translate(-50%,-50%);z-index:25;pointer-events:none}
+.rune{position:absolute;width:38%;aspect-ratio:2/1;border-radius:50%;border:4px solid;transform:translate(-50%,-50%);animation:runefx .95s forwards;background:radial-gradient(ellipse,#fff4,transparent 70%);z-index:4;pointer-events:none}
+.pulse{position:absolute;width:11%;aspect-ratio:1;border-radius:50%;border:3px solid;transform:translate(-50%,-50%);animation:runefx .5s forwards;z-index:24;pointer-events:none}
+@keyframes runefx{from{transform:translate(-50%,-50%) scale(.2);opacity:1}to{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+.slash{position:absolute;width:13%;height:5px;border-radius:5px;background:linear-gradient(90deg,transparent,#fff,transparent);transform:translate(-50%,-50%) rotate(-35deg);box-shadow:0 0 12px #fff,0 0 20px #ff6a3a;animation:slashfx .26s forwards;z-index:28;pointer-events:none}
+.slash.s2{transform:translate(-50%,-50%) rotate(35deg)}
+@keyframes slashfx{from{width:2%;opacity:1}to{width:15%;opacity:0}}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:200;padding:10px 22px;border-radius:30px;background:linear-gradient(#7a3cff,#3a1a8a);border:3px solid var(--gold);font-size:20px;box-shadow:0 0 30px #7a3cffcc;animation:toast 2.6s forwards;white-space:nowrap}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-20px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.sk.locked{opacity:.7}.sk.locked b{filter:grayscale(1) brightness(.6);background:#222;border-color:#666;box-shadow:none}
+#title{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 100%,#3a2a7a,transparent 60%),linear-gradient(#04081f,#161a52 55%,#2a2468);transition:opacity .6s}
+#title.out{opacity:0;pointer-events:none}
+#title .aur{position:absolute;inset:0 0 40% 0}
+.tlogo{position:relative;font-family:BSD;font-weight:900;font-size:clamp(44px,13vw,130px);line-height:.9;letter-spacing:2px;background:linear-gradient(#fff,#ffd45a 55%,#e0701a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #000) drop-shadow(0 0 24px #ff8a1a)}
+.tsub{position:relative;font-family:BSD;font-weight:800;font-size:clamp(16px,4vw,34px);letter-spacing:.5em;color:#9ff;text-shadow:0 0 14px #2cf0ff}
+#tline{position:relative;display:flex;justify-content:center;gap:2vw;margin:10px 0;min-height:clamp(90px,20vw,210px)}
+#tline img{height:clamp(90px,20vw,210px);filter:drop-shadow(0 8px 6px #000a);animation:bob 2.4s ease-in-out infinite}
+#tline img:nth-child(2n){animation-delay:-.8s}#tline img:nth-child(3n){animation-delay:-1.6s}
+.btn.big{font-size:clamp(20px,5vw,34px);padding:12px 40px;animation:bigp 1.6s ease-in-out infinite}
+@keyframes bigp{50%{transform:scale(1.06)}}
+.thint{position:relative;color:#bcd;font-size:13px}
+#tsnow{position:absolute;inset:0;pointer-events:none}
+#tsnow i{position:absolute;top:-10px;color:#fff;font-style:normal;animation:fall linear infinite;opacity:.8}
 </style></head><body>
+<div id="title"><div class="aur"></div><div id="tsnow"></div>
+  <div class="tlogo">CHRISTMAS<br>CLASH</div><div class="tsub">IDLE LEGENDS</div><div id="tline"></div>
+  <button class="btn g big" id="enter">Enter the Clash</button>
+  <div class="thint">Pick 5 heroes · level them to unlock skills · rule the arena</div></div>
 <div id="top">
   <div class="logo">CHRISTMAS CLASH<small>IDLE LEGENDS</small></div>
   <div class="chip t">🪙 <span id="coins">0</span></div>
@@ -199,7 +232,7 @@ function sfx(freqs){if(!save.sound)return;
     const t=audio.currentTime+i*0.09;o.start(t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);o.stop(t+0.13);});}catch(e){}}
 
 /* ---------- game rules ---------- */
-function enemyMult(){const m=1+0.06*(save.stage-1);return{hp:m*(isBoss()?1.4:1),power:m*(isBoss()?1.2:1)};}
+function enemyMult(){const m=1+0.05*(save.stage-1);return{hp:m*(isBoss()?1.4:1),power:m*(isBoss()?1.2:1)};}
 function enemyParty(seed){return [0,1,2,3,4].map(i=>FIGHTERS[(seed*7+i*13+save.stage*3)%FIGHTERS.length]);}
 function addItem(source,minRarity){const it=P.randomItem('i'+save.nextItem++,source,rnd,minRarity||0);save.items.push(it);return it;}
 const itemName=it=>`${R[it.rarity].id} ${it.slot}`;
@@ -215,7 +248,7 @@ function buildArena(A,B,lvA,lvB){
   h+=`<div class="hud t" id="hud"></div><div id="info" class="chip t"></div><button class="btn sm" id="spd">x${save.speed}</button><div id="banner" class="t"></div>`;
   const side=(ids,cls,lv)=>ids.map((id,i)=>{const[x,y]=POS_L[i],X=cls==='e'?100-x:x;const f=F(id);
     const au=cls==='p'?R[save.promo[id]||0].aura:null;
-    return `<div class="fx ${cls}${au?' aura-'+au:''}" data-c="${cls}" data-i="${i}" style="left:${X}%;top:${y}%;z-index:${Math.round(y)}"><span class="lv">${lv[i]}</span><div class="ring"></div><img src="${artUrl(id)}" alt=""><div class="hp"><i></i></div><div class="nm">${esc(f.name.replace('FIGHTER ','#'))}</div></div>`;}).join('');
+    return `<div class="fx ${cls}${au?' aura-'+au:''}" data-c="${cls}" data-i="${i}" data-bx="${X}" data-by="${y}" style="left:${X}%;top:${y}%;z-index:${Math.round(y)}"><span class="lv">${lv[i]}</span><div class="ring"></div><img src="${artUrl(id)}" alt=""><div class="hp"><i></i></div><div class="nm">${esc(f.name.replace('FIGHTER ','#'))}</div></div>`;}).join('');
   h+=side(A,'p',lvA)+side(B,'e',lvB);
   a.innerHTML=h;
   const sn=$('snow');for(let i=0;i<34;i++){const e=document.createElement('i');e.textContent='❄';e.style.left=(i*3.1)%100+'%';e.style.fontSize=(8+i%4*4)+'px';e.style.animationDuration=(4+i%5)+'s';e.style.animationDelay=(-i%7)+'s';sn.appendChild(e);}
@@ -225,39 +258,77 @@ const unit=(c,i)=>$('arena').querySelector(`.fx[data-c="${c}"][data-i="${i}"]`);
 function hpBar(c,i,frac){const u=unit(c,i);if(u)u.querySelector('.hp i').style.width=Math.max(0,frac*100)+'%';}
 function showIdleArena(){
   const ids=save.party.length?save.party:[1,2,3,4,5],B=enemyParty(save.battles+1);
-  buildArena(ids,B.map(f=>f.id),ids.map(id=>save.levels[id]||1),B.map(()=>save.stage*3));
+  buildArena(ids,B.map(f=>f.id),ids.map(id=>save.levels[id]||1),B.map(()=>save.stage*2));
   $('hud').innerHTML=`<span class="chip" style="display:inline-flex">STAGE ${chapter()}-${((save.stage-1)%STAGES_PER_CHAPTER)+1}${isBoss()?' · BOSS':''} · Round ${step()}/10</span>`;
   $('info').textContent=save.party.length?'Ready':'Pick 5 heroes in Heroes';
 }
 function clearPending(){pending.forEach(clearTimeout);pending=[];}
-function playBattle(res,A,B,stage,boss,label){
+const SK_COL={Q:'#5ad1ff',W:'#b57bff',E:'#ff9a3c',R:'#ff3cc8',X:'#ff8ad8'};
+const MELEE={TANK:1,BRAWLER:1};
+const pos=u=>[parseFloat(u.style.left),parseFloat(u.style.top)];
+function fxEl(cls,x,y,txt,ms,css){const d=document.createElement('div');d.className=cls;if(txt)d.textContent=txt;d.style.left=x+'%';d.style.top=y+'%';
+  if(css)Object.assign(d.style,css);$('arena').appendChild(d);setTimeout(()=>d.remove(),ms);return d;}
+function proj(ax,ay,tx,ty,col,size,ms){
+  const p=fxEl('proj',ax,ay,'',ms+60,{width:size+'px',height:size+'px',background:`radial-gradient(circle,#fff,${col} 50%,transparent 72%)`,boxShadow:`0 0 ${size}px ${col}`});
+  p.animate([{left:ax+'%',top:ay+'%'},{left:tx+'%',top:ty+'%'}],{duration:ms,easing:'ease-in',fill:'forwards'});
+}
+// Spell effects scale with the damage (power) of the cast. Returns ms until impact.
+function castFx(e,au,tu){
+  const [ax,ay]=pos(au),[tx,ty]=pos(tu),col=SK_COL[e.k]||'#fff',size=Math.max(18,Math.min(72,16+e.d*DISP/120));
+  au.classList.add('casting');setTimeout(()=>au.classList.remove('casting'),400);
+  fxEl('pulse',ax,ay,'',500,{borderColor:col,boxShadow:`0 0 16px ${col}`});
+  if(e.aoe&&e.k!=='X'){
+    if(e.lead){fxEl('rune',e.ts===0?26:74,52,'',950,{borderColor:col,boxShadow:`0 0 36px ${col}, inset 0 0 30px ${col}`});
+      for(let n=0;n<5;n++)setTimeout(()=>proj(ax,ay,e.ts===0?26+(n-2)*4:74+(n-2)*4,52+(n%2?8:-8),col,size*0.7,260),n*40);}
+    return 320;
+  }
+  if(e.k==='R'){for(let n=0;n<4;n++)setTimeout(()=>proj(ax+(n-1.5)*2,ay-18,tx,ty,col,size*0.8,260),n*90);return 460;}
+  if(e.k==='X'){return 120;}
+  proj(ax,ay,tx,ty,col,size,e.k==='W'?200:300);return e.k==='W'?210:310;
+}
+function meleeFx(e,au,tu){
+  const [tx,ty]=pos(tu),bx=+au.dataset.bx,by=+au.dataset.by,away=e.s===0?-7:7;
+  const rush=e.role==='RUSHER';
+  au.classList.add(rush?'dash':'strike');
+  au.style.left=(rush?tx-away:tx+away)+'%';au.style.top=(ty+(rush?-2:0))+'%';   // assassins slip behind, melee stand point-blank
+  const t=rush?90:150;
+  setTimeout(()=>{fxEl('slash',tx,ty,'',260,{});if(rush)fxEl('slash s2',tx,ty,'',260,{});},t);
+  setTimeout(()=>{au.style.left=bx+'%';au.style.top=by+'%';au.classList.remove('strike','dash');},rush?380:430);
+  return t;
+}
+function applyHit(e,tu,tc){
+  tu.classList.add('hit');setTimeout(()=>tu.classList.remove('hit'),140);
+  hpBar(tc,e.ti,e.hp/e.max);const [x,y]=pos(tu);
+  fxEl('dmg'+(e.k==='X'?' sp':''),x,y-6,(e.k==='X'?'✨':'-')+fmt(e.d*DISP),1000);
+  fxEl('spark',x,y,e.k==='X'?'💥':'✦',350);
+  if(e.k==='X'&&e.ti===0||e.k==='X'&&!$('arena').classList.contains('shake')){const a=$('arena');a.classList.add('shake');setTimeout(()=>a.classList.remove('shake'),350);const fl=document.createElement('div');fl.className='flash';a.appendChild(fl);setTimeout(()=>fl.remove(),300);}
+  if(e.hp<=0)tu.classList.add('dead');
+}
+function playBattle(res,A,B,stage,boss,label,lvE){
   clearPending();
-  buildArena(A,B,A.map(id=>save.levels[id]||1),B.map(()=>stage*3));
+  buildArena(A,B,A.map(id=>save.levels[id]||1),B.map(()=>lvE||stage*2));
   $('hud').innerHTML=`<span class="chip" style="display:inline-flex">${label||`STAGE ${chapter()}-${((stage-1)%STAGES_PER_CHAPTER)+1}${boss?' · BOSS':''} · Round 1`}</span>`;
   $('info').textContent='Battle';
-  const dur=Math.min(res.time*1000*1.6,3800),k=dur/Math.max(res.time*1000,1),sp=save.speed;
+  const dur=Math.min(res.time*1000*1.6,4200),k=dur/Math.max(res.time*1000,1),sp=save.speed;
   res.ev.forEach(e=>{
     pending.push(setTimeout(()=>{
       const ac=e.s===0?'p':'e',tc=e.ts===0?'p':'e',au=unit(ac,e.i),tu=unit(tc,e.ti);if(!au||!tu)return;
-      au.classList.add('atk');setTimeout(()=>au.classList.remove('atk'),180);
-      tu.classList.add('hit');setTimeout(()=>tu.classList.remove('hit'),140);
-      hpBar(tc,e.ti,e.hp/e.max);
-      const d=document.createElement('div');d.className='dmg'+(e.k==='X'?' sp':'');d.textContent=(e.k==='X'?'✨':'-')+fmt(e.d*DISP);
-      d.style.left=tu.style.left;d.style.top=`calc(${tu.style.top} - 6%)`;$('arena').appendChild(d);setTimeout(()=>d.remove(),1000);
-      const sp2=document.createElement('div');sp2.className='spark';sp2.textContent=e.k==='X'?'💥':'✦';sp2.style.left=tu.style.left;sp2.style.top=tu.style.top;$('arena').appendChild(sp2);setTimeout(()=>sp2.remove(),350);
-      if(e.k==='X'){const a=$('arena');a.classList.add('shake');setTimeout(()=>a.classList.remove('shake'),350);const fl=document.createElement('div');fl.className='flash';a.appendChild(fl);setTimeout(()=>fl.remove(),300);}
-      if(e.hp<=0)tu.classList.add('dead');
+      let delay=0;
+      if(e.k==='X')delay=castFx(e,au,tu);
+      else if(MELEE[e.role]||e.role==='RUSHER'){if(e.lead||!e.aoe)delay=meleeFx(e,au,tu);else delay=150;}
+      else delay=castFx(e,au,tu);
+      setTimeout(()=>applyHit(e,tu,tc),delay/sp);
     },e.t*1000*k/sp));
   });
   pending.push(setTimeout(()=>{const b=$('banner');if(!b)return;
-    b.style.display='flex';b.innerHTML=res.winner==='A'?'<span>VICTORY!</span>':'<span class="lose">DEFEAT</span>';},dur/sp+150));
+    b.style.display='flex';b.innerHTML=res.winner==='A'?'<span>VICTORY!</span>':'<span class="lose">DEFEAT</span>';},dur/sp+500));
 }
 
 /* ---------- adventure ---------- */
 function fightOnce(){
   if(!save.party.length)return;
   const seed=save.battles+1,boss=isBoss(),stage=save.stage,A=save.party.slice(),Bf=enemyParty(seed);
-  const res=Sim.simulate(A.map(F),Bf,{seed,record:true,multA:partyMult(),multB:enemyMult()});
+  const res=Sim.simulate(A.map(F),Bf,{seed,record:true,multA:partyMult(),multB:enemyMult(),levelsA:A.map(id=>save.levels[id]||1),levelsB:stage*2});
   save.battles++;
   if(res.winner==='A'){
     const c=10+stage*2*(boss?3:1);save.wins++;save.coins+=c;save.quests.wins++;
@@ -298,8 +369,14 @@ function renderCampaign(light){
 }
 
 /* ---------- heroes ---------- */
+function autoTeam(){
+  const pick=['TANK','BRAWLER','CASTER','RUSHER','ANGEL'].map(r=>FIGHTERS.filter(f=>f.role===r).sort((a,b)=>b.hp*b.power-a.hp*a.power)[0]).filter(Boolean).map(f=>f.id);
+  save.party=pick.slice(0,5);store();renderHeroes();renderTop();
+}
+function toast(msg){const d=document.createElement('div');d.className='toast t';d.textContent='🔓 '+msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);sfx([784,1047]);}
 function toggleParty(id){const i=save.party.indexOf(id);if(i>=0)save.party.splice(i,1);else if(save.party.length<5)save.party.push(id);else log('Party is full (5).');store();renderHeroes();renderTop();}
-function levelUp(id){const l=save.levels[id]||1,c=P.levelCost(l);if(save.coins<c)return;save.coins-=c;save.levels[id]=l+1;save.quests.levels++;store();renderHeroes();renderTop();}
+function levelUp(id){const l=save.levels[id]||1,c=P.levelCost(l);if(save.coins<c)return;save.coins-=c;save.levels[id]=l+1;save.quests.levels++;
+  for(const k of Object.keys(Sim.SKILL_UNLOCK))if(Sim.SKILL_UNLOCK[k]===l+1&&F(id).skills[k])toast(`Skill unlocked: ${k} · ${F(id).skills[k].name}`);store();renderHeroes();renderTop();}
 function promote(id){const t=save.promo[id]||0,l=save.levels[id]||1;
   if(t>=R.length-1||l<P.promoLevelReq(t)||save.coins<P.promoCost(t))return;
   save.coins-=P.promoCost(t);save.promo[id]=t+1;store();renderHeroes();renderTop();}
@@ -312,9 +389,10 @@ function renderHeroes(){
     const opts=save.items.filter(it=>it.slot===sl&&(!it.owner||it.owner===id)),cur=save.items.find(it=>it.slot===sl&&it.owner===id);
     return `<div><div class="slot" style="border-color:${cur?rcolor(cur.rarity):'#fff4'}"><span style="font-size:22px">${SLOT_ICON[sl]}</span>${cur?`<span class="rar" style="color:${rcolor(cur.rarity)}">${R[cur.rarity].id}</span>`:sl}</div>
       <select data-eq="${id}" data-slot="${sl}" style="width:64px"><option value="">none</option>${opts.map(it=>`<option value="${it.id}" ${cur&&cur.id===it.id?'selected':''}>${R[it.rarity].id}</option>`).join('')}</select></div>`;}).join('');
-  const sk=['Q','W','E','R'].map(k=>f.skills[k]?`<div class="sk"><b>${k}</b>${esc(f.skills[k].name)}</div>`:'').join('');
+  const sk=['Q','W','E','R'].map(k=>{const sd=f.skills[k];if(!sd)return '';const need=Sim.SKILL_UNLOCK[k],on=l>=need;
+    return `<div class="sk ${on?'':'locked'}"><b>${on?k:'🔒'}</b>${esc(sd.name)}<br><small>${on?esc(sd.type):'Unlocks Lv '+need}</small></div>`;}).join('');
   const party=Array.from({length:5},(_,i)=>{const pid=save.party[i];return pid?`<div class="tile ${pid===id?'sel':''}" data-view="${pid}"><img src="${artUrl(pid)}" alt=""><span class="t">Lv${save.levels[pid]||1}</span></div>`:'<div class="tile" style="opacity:.4;min-height:60px">empty</div>';}).join('');
-  $('s-heroes').innerHTML=`<div class="party">${party}</div>
+  $('s-heroes').innerHTML=`<div class="party">${party}</div><div style="margin-bottom:6px"><button class="btn sm g" data-auto="1">Auto team (one of each role)</button></div>
   <div class="wood panel hero">
     <div class="pedestal ${aura?'aura-'+aura:''}"><img src="${artUrl(id)}" alt=""><div class="t" style="font-size:18px;margin-top:6px">${esc(f.name)}</div>
       <div class="t">${ROLE_ICON[f.role]||''} ${f.role} · ${aura||'no'} aura</div></div>
@@ -415,13 +493,13 @@ async function showBoard(){try{const rows=await rpc('idle_lb',{lim:10});log('Lea
 async function pvpFight(i){
   const o=save.pvp.opps[i];if(!o||save.party.length!==5){log('Pick a full party of 5 first.');return;}
   const seed=save.pvp.seed++,A=save.party.slice();
-  const res=Sim.simulate(A.map(F),o.party.map(F),{seed,record:true,multA:partyMult(),multB:{hp:o.hp,power:o.power,speed:o.speed}});
+  const res=Sim.simulate(A.map(F),o.party.map(F),{seed,record:true,multA:partyMult(),multB:{hp:o.hp,power:o.power,speed:o.speed},levelsA:A.map(id=>save.levels[id]||1),levelsB:o.lv||20});
   const won=res.winner==='A';
   if(o.uid&&auth){
     try{const r=await rpc('idle_submit_result',{p_opp:o.uid,p_won:won});if(r.ok)save.pvp.rating=r.rating;else{log('Result not counted: '+r.error);return;}}
     catch(e){log('Server unreachable. Result not counted.');return;}
   }else save.pvp.rating=Math.max(0,save.pvp.rating+P.ratingDelta(won));
-  mountArena($('arena-slot2'));playBattle(res,A,o.party.slice(),Math.round(o.hp*10),false,'PVP ARENA vs '+esc(o.name));
+  mountArena($('arena-slot2'));playBattle(res,A,o.party.slice(),1,false,'PVP ARENA vs '+esc(o.name),o.lv||20);
   if(won){save.pvp.wins++;const it=addItem('pvp');save.coins+=30;log(`PvP vs ${o.name}: WIN, rating ${save.pvp.rating}, +30 🪙, ${itemName(it)}`);}
   else{save.pvp.losses++;log(`PvP vs ${o.name}: LOSE, rating ${save.pvp.rating}`);}
   save.pvp.opps.splice(i,1);store();renderTop();
@@ -457,9 +535,10 @@ function show(name){
   if(name==='arena'){mountArena($('arena-slot2'));showIdleArena();renderArena();}
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-s],[data-view],[data-lv],[data-promo],[data-tp],[data-pull],[data-sell],[data-q],[data-pvp]');if(!t)return;
+  const t=e.target.closest('[data-s],[data-auto],[data-view],[data-lv],[data-promo],[data-tp],[data-pull],[data-sell],[data-q],[data-pvp]');if(!t)return;
   const d=t.dataset;
   if(d.s)show(d.s);
+  else if(d.auto)autoTeam();
   else if(d.view){view.hero=+d.view;renderHeroes();}
   else if(d.lv)levelUp(+d.lv);else if(d.promo)promote(+d.promo);else if(d.tp)toggleParty(+d.tp);
   else if(d.pull)pull(+d.pull);else if(d.sell!==undefined)sell();else if(d.q)claim(d.q);else if(d.pvp!==undefined)pvpFight(+d.pvp);
@@ -473,4 +552,7 @@ if(!save.pvp.opps.length)save.pvp.opps=P.ghostOpponents(save.pvp.rating,rnd,FIGH
 applyOffline();
 if(save.wasRunning&&save.party.length){running=true;timer=setInterval(fightOnce,BATTLE_SEC*1000/save.speed);log('Adventure resumed.');}
 store();renderTop();show('campaign');
+(function(){const tl=$('tline');const ids=[1,6,12,20,33].map(x=>x);tl.innerHTML=ids.map(i=>`<img src="${artUrl(i)}" alt="">`).join('');
+  const sn=$('tsnow');for(let i=0;i<40;i++){const e=document.createElement('i');e.textContent='❄';e.style.left=(i*2.6)%100+'%';e.style.fontSize=(8+i%5*4)+'px';e.style.animationDuration=(5+i%6)+'s';e.style.animationDelay=(-i%8)+'s';sn.appendChild(e);}
+  $('enter').onclick=()=>{if(!save.soundSet){save.sound=true;save.soundSet=true;store();renderTop();}sfx([523,659,784,1047]);$('title').classList.add('out');setTimeout(()=>$('title').remove(),700);};})();
 </script></body></html>
