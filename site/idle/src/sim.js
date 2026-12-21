@@ -52,6 +52,7 @@ function simulate(partyA, partyB, opts = {}) {
   const A = partyA.map((f, i) => makeUnit(f, 0, i, multA));
   const B = partyB.map((f, i) => makeUnit(f, 1, i, multB));
   const log = [];
+  const ev = []; // replay events (only when opts.record)
   let t = 0;
   while (t < MAX_TIME) {
     t += TICK;
@@ -73,6 +74,7 @@ function simulate(partyA, partyB, opts = {}) {
           log.push({ t: +t.toFixed(1), combo: u.name });
         }
         target.hp -= total;
+        if (opts.record) ev.push({ t: +t.toFixed(2), s: u.side, i: u.idx, k, ts: target.side, ti: target.idx, d: total, hp: Math.max(0, target.hp), max: target.maxHp });
         s.ready = t + s.cd;
         u.meter += total;
         if (target.hp <= 0) {
@@ -84,6 +86,7 @@ function simulate(partyA, partyB, opts = {}) {
           for (const foe of foes) {
             if (foe.dead) continue;
             foe.hp -= SPECIAL_DMG * u.power;
+            if (opts.record) ev.push({ t: +t.toFixed(2), s: u.side, i: u.idx, k: 'X', ts: foe.side, ti: foe.idx, d: SPECIAL_DMG * u.power, hp: Math.max(0, foe.hp), max: foe.maxHp });
             if (foe.hp <= 0) { foe.dead = true; log.push({ t: +t.toFixed(1), killer: u.name + ' (special)', victim: foe.name }); }
           }
           log.push({ t: +t.toFixed(1), special: u.name });
@@ -100,7 +103,7 @@ function simulate(partyA, partyB, opts = {}) {
   let winner = 'draw';
   if (aAlive && !bAlive) winner = 'A';
   else if (bAlive && !aAlive) winner = 'B';
-  return { winner, time: +t.toFixed(1), aAlive, bAlive, log };
+  return { winner, time: +t.toFixed(1), aAlive, bAlive, log, ev, units: { A: A.map((x) => x.maxHp), B: B.map((x) => x.maxHp) } };
 }
 
 if (typeof module !== 'undefined') module.exports = { simulate, mulberry32, parseDamage };

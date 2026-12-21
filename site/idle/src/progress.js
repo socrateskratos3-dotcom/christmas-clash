@@ -65,7 +65,7 @@
   function ghostOpponents(rating, rng, nFighters, n) {
     const out = [];
     for (let i = 0; i < n; i++) {
-      const m = 0.7 + rating / 1000 + i * 0.1;
+      const m = 0.5 + rating / 2000 + i * 0.1;
       const party = [];
       while (party.length < 5) { const id = 1 + Math.floor(rng() * nFighters); if (!party.includes(id)) party.push(id); }
       out.push({ name: NAMES[Math.floor(rng() * NAMES.length)], party, hp: m, power: m, speed: 1 + (m - 1) * 0.1 });
