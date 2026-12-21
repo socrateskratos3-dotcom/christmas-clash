@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Clash Idle RPG (prototype)</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0d1b2a;color:#eef;}
+header{padding:12px 16px;background:#1b263b;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+button{background:#c1121f;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;margin:2px}
+button:disabled{background:#555;cursor:default}
+select{max-width:100%}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+section{background:#1b263b;border-radius:8px;padding:12px}
+h2{margin:0 0 8px;font-size:18px}
+#roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-height:50vh;overflow:auto}
+.card{background:#263a57;border:3px solid transparent;border-radius:6px;padding:6px;font-size:12px;margin-bottom:6px}
+#roster .card{cursor:pointer;margin:0}
+.card.on{border-color:#ffd166}
+.card small{display:block;color:#9fb3c8}
+.aura-green{box-shadow:0 0 10px #4caf50}.aura-blue{box-shadow:0 0 10px #2196f3}
+.aura-violet{box-shadow:0 0 12px #9c27b0}.aura-yellow{box-shadow:0 0 14px #ffc107}
+.aura-red{box-shadow:0 0 16px #f44336}.aura-black{box-shadow:0 0 16px #000,0 0 4px #888}
+#log{font-family:monospace;font-size:12px;max-height:200px;overflow:auto;white-space:pre-wrap}
+.q{font-size:13px;margin:4px 0}
+.art{width:100%;height:84px;object-fit:cover;border-radius:4px;display:block;margin-bottom:4px}
+.pa{width:56px;height:56px;object-fit:cover;border-radius:4px;float:left;margin-right:8px}
+</style></head><body>
+<header>
+  <div><b>Christmas Clash Idle RPG</b> &middot; Chapter <span id="chapter">1</span> &middot; Stage <span id="stage">1</span> &middot; Battle <span id="step">1</span>/10<span id="boss"></span></div>
+  <div>Coins: <span id="coins">0</span> &middot; Wins: <span id="wins">0</span></div>
+  <div><label style="font-size:12px"><input type="checkbox" id="mute"> Sound</label> <button id="go">Start adventure</button> <button id="reset">Reset save</button></div>
+</header>
+<main>
+  <section><h2>Party (<span id="pcount">0</span>/5)</h2><div id="party"></div></section>
+  <section><h2>Roster (49)</h2><div id="roster"></div></section>
+  <section><h2>Gacha</h2>
+    <button id="pull1"></button><button id="pull10"></button>
+    <button id="sell">Sell unequipped common/uncommon</button>
+    <div id="pulls" style="font-size:13px;margin-top:6px"></div></section>
+  <section><h2>PvP arena (saved teams)</h2>
+    <div>Rating: <b id="rating">1000</b> &middot; <span id="pvprec"></span>
+    <button id="refresh">Refresh opponents</button></div>
+    <div id="acct" style="margin:6px 0"></div>
+    <div id="opps"></div>
+    <div style="margin-top:6px"><button id="export">Copy my team code</button>
+    <button id="import">Add opponent from code</button></div></section>
+  <section><h2>Daily quests</h2><div id="quests"></div></section>
+  <section style="grid-column:1/-1"><h2>Battle log</h2><div id="log"></div></section>
+</main>
+<script src="config.js"></script>
+<script src="data/fighters.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/progress.js"></script>
+<script>
+const P=Progress,R=P.RARITIES,KEY='cc-idle-rpg-v2',BATTLE_SEC=5,OFFLINE_CAP=8*3600,WINS_PER_STAGE=10,STAGES_PER_CHAPTER=10;
+const today=()=>new Date().toISOString().slice(0,10);
+const fresh=()=>({party:[],stage:1,wins:0,coins:0,ts:Date.now(),battles:0,levels:{},promo:{},items:[],nextItem:1,pity:0,
+  quests:{day:today(),wins:0,pulls:0,levels:0,claimed:[]},pvp:{rating:1000,wins:0,losses:0,opps:[],seed:1,uid:Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8),name:'Player'}});
+let save=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null')||{});
+if(!save.pvp.uid)save.pvp.uid=Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8);
+if(!save.pvp.name)save.pvp.name='Player';
+if(save.quests.day!==today())save.quests={day:today(),wins:0,pulls:0,levels:0,claimed:[]};
+let running=false,timer=null;
+const $=id=>document.getElementById(id),F=id=>FIGHTERS.find(f=>f.id===id);
+const store=()=>{save.ts=Date.now();localStorage.setItem(KEY,JSON.stringify(save));};
+const log=t=>{$('log').textContent=t+'\n'+$('log').textContent;};
+const rnd=Math.random;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const artUrl=id=>`assets/fighters/${String(id).padStart(2,'0')}.webp`;
+let audio=null;
+function sfx(freqs){ if(!$('mute')||!$('mute').checked)return;
+  try{audio=audio||new AudioContext();freqs.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain();
+    o.frequency.value=f;g.gain.value=0.05;o.connect(g);g.connect(audio.destination);
+    const t=audio.currentTime+i*0.09;o.start(t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);o.stop(t+0.13);});}catch(e){} }
+const step=()=>save.wins%WINS_PER_STAGE+1, isBoss=()=>step()===WINS_PER_STAGE;
+const chapter=()=>Math.floor((save.stage-1)/STAGES_PER_CHAPTER)+1;
+
+function enemyMult(){const m=1+0.06*(save.stage-1);const b=isBoss()?1.4:1;return{hp:m*b,power:m*(isBoss()?1.2:1)};}
+function enemyParty(seed){return [0,1,2,3,4].map(i=>FIGHTERS[(seed*7+i*13+save.stage*3)%FIGHTERS.length]);}
+function addItem(source,minRarity){const it=P.randomItem('i'+save.nextItem++,source,rnd,minRarity||0);save.items.push(it);return it;}
+const itemName=it=>`${R[it.rarity].id} ${it.slot}`;
+
+function fightOnce(){
+  const seed=save.battles+1,boss=isBoss(),stage=save.stage;
+  const mult={};save.party.forEach(id=>mult[id]=P.statsFor(save,id));
+  const A=save.party.map(id=>Object.assign({},F(id)));
+  // simulator takes one multiplier set per side; use the party average for A
+  const avg=k=>save.party.reduce((s,id)=>s+mult[id][k],0)/save.party.length;
+  const res=Sim.simulate(A,enemyParty(seed),{seed,multA:{hp:avg('hp'),power:avg('power'),speed:avg('speed')},multB:enemyMult()});
+  save.battles++;
+  if(res.winner==='A'){
+    const c=10+stage*2*(boss?3:1);save.wins++;save.coins+=c;save.quests.wins++;
+    let drop='';
+    if(boss||rnd()<0.15){const it=addItem(boss?'boss':'enemy');drop=`  drop: ${itemName(it)}`;}
+    sfx(boss?[523,659,784]:[660]);log(`Stage ${stage}${boss?' BOSS':''}: WIN ${res.time}s +${c} coins${drop}`);
+    if(boss)log(`Stage ${stage} cleared!`);
+  }else log(`Stage ${stage}${boss?' BOSS':''}: ${res.winner==='B'?'LOSE':'DRAW'} ${res.time}s`);
+  save.stage=Math.floor(save.wins/WINS_PER_STAGE)+1;
+  store();render();
+}
+
+function applyOffline(){
+  if(!save.party.length||!save.wasRunning)return;
+  const away=Math.min((Date.now()-save.ts)/1000,OFFLINE_CAP),n=Math.floor(away/BATTLE_SEC);
+  if(n<=0)return;
+  let coins=0,wins=0,drops=0;
+  for(let i=0;i<n;i++){
+    const chance=Math.max(0.2,1-(save.stage-1)*0.05);
+    if(rnd()<chance){wins++;coins+=10+save.stage*2;save.wins++;save.stage=Math.floor(save.wins/WINS_PER_STAGE)+1;
+      if(rnd()<0.15){addItem('enemy');drops++;}}
+  }
+  save.coins+=coins;save.battles+=n;save.quests.wins+=wins;
+  log(`While you were away (${Math.floor(away/60)} min): ${wins}/${n} wins, +${coins} coins, ${drops} gear drops`);
+}
+
+function toggleParty(id){
+  const i=save.party.indexOf(id);
+  if(i>=0)save.party.splice(i,1);else if(save.party.length<5)save.party.push(id);
+  store();render();
+}
+function levelUp(id){const l=save.levels[id]||1,c=P.levelCost(l);if(save.coins<c)return;save.coins-=c;save.levels[id]=l+1;save.quests.levels++;store();render();}
+function promote(id){const t=save.promo[id]||0,l=save.levels[id]||1;
+  if(t>=R.length-1||l<P.promoLevelReq(t)||save.coins<P.promoCost(t))return;
+  save.coins-=P.promoCost(t);save.promo[id]=t+1;log(`${F(id).name} promoted: ${R[t+1].aura} aura`);store();render();}
+function equip(id,slot,itemId){
+  save.items.forEach(it=>{if(it.owner===id&&it.slot===slot)it.owner=null;});
+  const it=save.items.find(x=>x.id===itemId);if(it)it.owner=id;
+  store();render();
+}
+function pull(n){
+  const cost=n===10?P.GACHA_COST*9:P.GACHA_COST;
+  if(save.coins<cost){log('Not enough coins.');return;}
+  save.coins-=cost;const got=[];
+  for(let i=0;i<n;i++){
+    save.pity++;const min=save.pity>=P.GACHA_PITY?3:0;
+    const it=addItem('gacha',min);if(it.rarity>=3)save.pity=0;got.push(it);save.quests.pulls++;
+  }
+  sfx(got.some(i=>i.rarity>=4)?[523,659,784,1047]:got.some(i=>i.rarity>=3)?[523,659]:[440]);
+  $('pulls').innerHTML=got.map(it=>`<span style="color:${R[it.rarity].color==='#111111'?'#888':R[it.rarity].color}">${itemName(it)}</span>`).join(', ');
+  store();render();
+}
+function sell(){
+  let n=0;save.items=save.items.filter(it=>{if(!it.owner&&it.rarity<=1){n++;return false;}return true;});
+  save.coins+=n*5;log(`Sold ${n} items for ${n*5} coins.`);store();render();
+}
+const QUESTS=[{id:'wins',label:'Win 20 battles',need:20,key:'wins',reward:150},
+  {id:'pulls',label:'Do 3 gacha pulls',need:3,key:'pulls',reward:100},
+  {id:'levels',label:'Level up 2 times',need:2,key:'levels',reward:80}];
+function claim(id){const q=QUESTS.find(x=>x.id===id);
+  if(save.quests[q.key]<q.need||save.quests.claimed.includes(id))return;
+  save.quests.claimed.push(id);save.coins+=q.reward;log(`Quest done: +${q.reward} coins`);store();render();}
+
+async function pvpFight(i){
+  const o=save.pvp.opps[i];if(!o||save.party.length!==5){log('Pick a full party of 5 first.');return;}
+  const mult={};save.party.forEach(id=>mult[id]=P.statsFor(save,id));
+  const avg=k=>save.party.reduce((s,id)=>s+mult[id][k],0)/5;
+  const seed=save.pvp.seed++;
+  const res=Sim.simulate(save.party.map(F),o.party.map(F),{seed,multA:{hp:avg('hp'),power:avg('power'),speed:avg('speed')},multB:{hp:o.hp,power:o.power,speed:o.speed}});
+  const won=res.winner==='A';
+  if(o.uid&&auth){
+    try{const r=await rpc('idle_submit_result',{p_opp:o.uid,p_won:won});
+      if(r.ok)save.pvp.rating=r.rating;else{log('Result not counted: '+r.error);return;}
+    }catch(e){log('Server unreachable. Result not counted.');return;}
+  }else save.pvp.rating=Math.max(0,save.pvp.rating+P.ratingDelta(won));
+  if(won){save.pvp.wins++;const it=addItem('pvp');save.coins+=30;log(`PvP vs ${o.name}: WIN, rating ${save.pvp.rating}, +30 coins, drop: ${itemName(it)}`);}
+  else{save.pvp.losses++;log(`PvP vs ${o.name}: LOSE, rating ${save.pvp.rating}`);}
+  save.pvp.opps.splice(i,1);store();render();
+  if(save.pvp.opps.length<3){if(auth)refreshOpps(false);else refreshLocal(true);}
+}
+const CFG=window.CCLASH_CONFIG||{},EM=u=>u+'@clash.player',UOK=/^[a-z0-9_]{3,16}$/;
+const online=()=>!!(CFG.url&&CFG.key);
+let auth=JSON.parse(localStorage.getItem('cc-idle-auth')||'null');
+async function authCall(path,body){const r=await fetch(CFG.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json();}
+function setAuth(j,user){auth={user,access:j.access_token,refresh:j.refresh_token};localStorage.setItem('cc-idle-auth',JSON.stringify(auth));}
+function clearAuth(){auth=null;localStorage.removeItem('cc-idle-auth');}
+async function rpc(fn,args,retried){
+  const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json',Authorization:'Bearer '+(auth?auth.access:CFG.key)},body:JSON.stringify(args||{})});
+  if(r.status===401&&auth&&!retried){
+    const j=await authCall('token?grant_type=refresh_token',{refresh_token:auth.refresh});
+    if(j.access_token){setAuth(j,auth.user);return rpc(fn,args,true);}clearAuth();renderAuth();}
+  if(!r.ok)throw new Error('http '+r.status);return r.json();
+}
+async function signIn(create){
+  const u=$('un').value.trim().toLowerCase(),p=$('pw').value;
+  if(!UOK.test(u)||p.length<6){log('Username: 3-16 letters, numbers or _. Password: 6+ characters.');return;}
+  try{
+    const j=await authCall(create?'signup':'token?grant_type=password',{email:EM(u),password:p});
+    if(!j.access_token){log(create?'Could not create the account (the name may be taken).':'Wrong username or password.');return;}
+    setAuth(j,u);
+    if(create){const c=await rpc('claim_username',{name:u});if(c!=='ok'&&c!=='already')log('Username problem: '+c);}
+    $('pw').value='';log('Signed in as '+u+'. Upload your team to join the arena.');renderAuth();
+  }catch(e){log('Could not reach the server.');}
+}
+async function uploadTeam(){
+  if(!auth){log('Sign in first.');return;}
+  if(save.party.length!==5){log('Pick a full party first.');return;}
+  const t=JSON.parse(P.exportTeam(save,auth.user));
+  try{const r=await rpc('idle_upload_team',{p_team:t.party,p_hp:t.hp,p_power:t.power,p_speed:t.speed});
+    if(r.ok){save.pvp.rating=r.rating;store();render();log('Team uploaded. Rating '+r.rating);}else log('Upload failed: '+r.error);
+  }catch(e){log('Upload failed.');}
+}
+async function refreshOpps(keep){
+  if(auth){
+    try{
+      const r=await rpc('idle_opponents',{lim:5});
+      if(!r.ok){log(r.error==='upload_team_first'?'Upload your team first.':'Could not load opponents.');}
+      else{
+        save.pvp.rating=r.rating;const list=[];
+        for(const o of r.opponents||[]){try{const t=P.importTeam(JSON.stringify(o),FIGHTERS.length);t.name=String(o.name||'Player').slice(0,16);t.uid=String(o.uid);t.rating=+o.rating||0;list.push(t);}catch(e){}}
+        save.pvp.opps=list.concat(P.ghostOpponents(save.pvp.rating,rnd,FIGHTERS.length,Math.max(0,5-list.length)));
+        store();render();return;
+      }
+    }catch(e){log('Server unreachable, using local opponents.');}
+  }
+  refreshLocal(keep);
+}
+async function showBoard(){
+  try{const rows=await rpc('idle_lb',{lim:10});log('Leaderboard:\n'+rows.map(r=>`${r.rank}. ${r.username} ${r.rating} (${r.wins}W/${r.losses}L)`).join('\n'));}
+  catch(e){log('Leaderboard unavailable.');}
+}
+function renderAuth(){
+  const box=$('acct');if(!online()){box.innerHTML='<small>Online arena not set up yet (fill in config.js). Local ghost teams work offline.</small>';return;}
+  box.innerHTML=auth?`Signed in as <b>${esc(auth.user)}</b> <button id="out">Sign out</button> <button id="upload">Upload my team</button> <button id="board">Leaderboard</button>`
+    :`<input id="un" placeholder="username" maxlength="16" style="width:110px"> <input id="pw" type="password" placeholder="password" style="width:110px"> <button id="si">Sign in</button> <button id="su">Create account</button>`;
+  if(auth){$('out').onclick=()=>{clearAuth();renderAuth();};$('upload').onclick=uploadTeam;$('board').onclick=showBoard;}
+  else{$('si').onclick=()=>signIn(false);$('su').onclick=()=>signIn(true);}
+}
+function refreshLocal(keep){
+  const fresh=P.ghostOpponents(save.pvp.rating,rnd,FIGHTERS.length,5-(keep?save.pvp.opps.length:0));
+  save.pvp.opps=(keep?save.pvp.opps:[]).concat(fresh);store();render();
+}
+function partyCard(id){
+  const f=F(id),l=save.levels[id]||1,t=save.promo[id]||0,aura=R[t].aura,s=P.statsFor(save,id);
+  const slots=P.SLOTS.map(sl=>{
+    const opts=save.items.filter(it=>it.slot===sl&&(!it.owner||it.owner===id));
+    const cur=save.items.find(it=>it.slot===sl&&it.owner===id);
+    return `<div>${sl}: <select data-eq="${id}" data-slot="${sl}"><option value="">none</option>`+
+      opts.map(it=>`<option value="${it.id}" ${cur&&cur.id===it.id?'selected':''}>${R[it.rarity].id}</option>`).join('')+`</select></div>`;
+  }).join('');
+  return `<div class="card on ${aura?'aura-'+aura:''}"><img class="pa" src="${artUrl(id)}" alt=""><b>${f.name}</b> Lv${l} &middot; ${aura||'no'} aura
+    <small>${f.role} &middot; HP x${s.hp.toFixed(2)} &middot; Power x${s.power.toFixed(2)} &middot; Speed x${s.speed.toFixed(2)}</small>
+    ${slots}
+    <button data-lv="${id}" ${save.coins<P.levelCost(l)?'disabled':''}>Level up (${P.levelCost(l)})</button>
+    <button data-promo="${id}" ${t>=R.length-1||l<P.promoLevelReq(t)||save.coins<P.promoCost(t)?'disabled':''}>Promote (${t>=R.length-1?'max':P.promoCost(t)+', Lv'+P.promoLevelReq(t)})</button></div>`;
+}
+function render(){
+  $('chapter').textContent=chapter();$('stage').textContent=save.stage;$('step').textContent=step();
+  $('boss').textContent=isBoss()?' · BOSS':'';
+  $('coins').textContent=save.coins;$('wins').textContent=save.wins;$('pcount').textContent=save.party.length;
+  $('party').innerHTML=save.party.map(partyCard).join('')||'<small>Pick 5 fighters from the roster.</small>';
+  $('roster').innerHTML=FIGHTERS.map(f=>`<div class="card ${save.party.includes(f.id)?'on':''}" data-id="${f.id}"><img class="art" loading="lazy" src="${artUrl(f.id)}" alt="">${f.name}<small>${f.role} · HP ${f.hp} · PW ${f.power}</small></div>`).join('');
+  $('go').textContent=running?'Stop adventure':'Start adventure';$('go').disabled=!save.party.length&&!running;
+  $('pull1').textContent=`Pull x1 (${P.GACHA_COST})`;$('pull10').textContent=`Pull x10 (${P.GACHA_COST*9})`;
+  $('pull1').disabled=save.coins<P.GACHA_COST;$('pull10').disabled=save.coins<P.GACHA_COST*9;
+  $('rating').textContent=save.pvp.rating;$('pvprec').textContent=`${save.pvp.wins}W / ${save.pvp.losses}L`;
+  $('opps').innerHTML=save.pvp.opps.map((o,i)=>`<div class="q">${esc(o.name)} (power x${o.power.toFixed(2)}): ${o.party.map(id=>F(id).name.replace('FIGHTER ','#')).join(' ')} <button data-pvp="${i}" ${save.party.length!==5?'disabled':''}>Fight</button></div>`).join('')||'<small>No opponents yet.</small>';
+  $('quests').innerHTML=QUESTS.map(q=>{const v=Math.min(save.quests[q.key],q.need),done=save.quests.claimed.includes(q.id);
+    return `<div class="q">${q.label}: ${v}/${q.need} (+${q.reward}) <button data-q="${q.id}" ${done||v<q.need?'disabled':''}>${done?'Claimed':'Claim'}</button></div>`;}).join('')
+    +`<div class="q">Gear owned: ${save.items.length}</div>`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('#roster .card'))toggleParty(+t.closest('#roster .card').dataset.id);
+  else if(t.dataset.lv)levelUp(+t.dataset.lv);
+  else if(t.dataset.promo)promote(+t.dataset.promo);
+  else if(t.dataset.q)claim(t.dataset.q);
+  else if(t.dataset.pvp)pvpFight(+t.dataset.pvp);
+});
+document.addEventListener('change',e=>{const s=e.target;if(s.dataset.eq)equip(+s.dataset.eq,s.dataset.slot,s.value);});
+$('refresh').onclick=()=>refreshOpps(false);
+$('export').onclick=()=>{if(save.party.length!==5){log('Pick a full party first.');return;}
+  const code=P.exportTeam(save,'My team');(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>log('Team code copied.'),()=>log(code));};
+$('import').onclick=()=>{const text=prompt('Paste a team code');if(!text)return;
+  try{save.pvp.opps.push(P.importTeam(text,FIGHTERS.length));log('Opponent added.');store();render();}catch(e){log('Invalid team code.');}};
+$('pull1').onclick=()=>pull(1);$('pull10').onclick=()=>pull(10);$('sell').onclick=sell;
+$('go').onclick=()=>{running=!running;save.wasRunning=running;store();
+  if(running){timer=setInterval(fightOnce,BATTLE_SEC*1000);log('Adventure started.');}else{clearInterval(timer);log('Adventure stopped.');}render();};
+$('reset').onclick=()=>{if(confirm('Erase save?')){localStorage.removeItem(KEY);location.reload();}};
+window.addEventListener('beforeunload',()=>{store();});
+if(!save.pvp.opps.length)save.pvp.opps=P.ghostOpponents(save.pvp.rating,rnd,FIGHTERS.length,5);
+renderAuth();
+applyOffline();
+if(save.wasRunning&&save.party.length){running=true;timer=setInterval(fightOnce,BATTLE_SEC*1000);log('Adventure resumed.');}
+store();render();
+</script></body></html>
