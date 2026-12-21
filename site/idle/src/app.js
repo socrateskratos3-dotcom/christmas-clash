@@ -57,7 +57,8 @@ const log = (t) => { logs.unshift(t); logs.length = Math.min(logs.length, 30); c
 const RN = (r) => R[r].id;
 const SLOT_ICON = { main_hand: 'sword', off_hand: 'shield', head: 'helmet', chest: 'armor', shoulders: 'armor', hands: 'fist', legs: 'boot', feet: 'boot', back: 'wings', accessory: 'star', artifact: 'orb' };
 const itemName = (it) => (it.cid ? EQ.BY_ID[it.cid].name : `${RN(it.rarity)} ${it.slot}`);
-const itemStatText = (it) => (it.cid ? Object.entries(EQ.BY_ID[it.cid].stats).map(([k, v]) => `+${v}% ${k}`).join(' · ') : '');
+const itemStatText = (it) => (it.cid ? Object.entries(EQ.BY_ID[it.cid].stats).map(([k, v]) => `+${+(v * EQ.starMult(it)).toFixed(1)}% ${k}`).join(' · ') : '');
+const starsTxt = (it) => (it.stars ? '★'.repeat(it.stars) : '');
 let audio = null;
 function sfx(freqs) {
   if (!save.sound) return;
@@ -216,7 +217,7 @@ function renderHeroes() {
     <div class="tc" style="margin-bottom:10px"><button class="btn go" data-lv="${id}" ${save.coins < cost ? 'disabled' : ''}>${ic('up')}Level up ${ic('coin')}${cost}</button>
       <button class="btn" data-promo="${id}" ${t >= R.length - 1 || l < pl || save.coins < pc ? 'disabled' : ''}>${t >= R.length - 1 ? 'Max tier' : `Promote ${ic('coin')}${pc} · Lv ${pl}`}</button>
       <button class="btn ${inP ? 'no' : 'go'}" data-tp="${id}">${inP ? 'Remove from squad' : 'Add to squad'}</button></div>
-    <div class="panel-h">Equipment</div><div class="slots" style="margin-bottom:10px">${slots}</div>${combat ? `<div class="panel-h">Combat</div><div style="margin-bottom:10px">${combat}</div>` : ''}${setRows ? `<div class="panel-h">Set bonuses</div><div style="margin-bottom:10px">${setRows}</div>` : ''}<div class="panel-h">Skills</div>${sk}</div></div>`;
+    <div class="panel-h">Equipment</div><div style="margin-bottom:8px"><button class="btn sm go" data-autoeq="${id}">Auto equip this hero</button> <button class="btn sm ghost" data-autoeq="all">Auto equip whole squad</button></div><div class="slots" style="margin-bottom:10px">${slots}</div>${combat ? `<div class="panel-h">Combat</div><div style="margin-bottom:10px">${combat}</div>` : ''}${setRows ? `<div class="panel-h">Set bonuses</div><div style="margin-bottom:10px">${setRows}</div>` : ''}<div class="panel-h">Skills</div>${sk}</div></div>`;
 }
 
 /* ---------- squad formation ---------- */
@@ -267,7 +268,7 @@ function pull(n) {
   store(); renderSummon(); renderTop();
 }
 const iimg = (it) => `<img class="iart" src="${itemArt(it).src}" alt="">`;
-const icard = (it, delay) => `<div class="icard ${rcls(it.rarity)} ${delay !== undefined ? 'new' : ''}" ${delay !== undefined ? `style="animation-delay:${delay}ms"` : ''}>${iimg(it)}<b class="iname">${esc(itemArt(it).name)}</b><span class="rtxt">${RN(it.rarity)}</span><span>${EQ.SLOT_NAME[it.slot] || it.slot}</span><span class="muted">${itemStatText(it)}</span>${it.cid && EQ.BY_ID[it.cid].effect ? `<span class="muted sm">${esc(EQ.BY_ID[it.cid].effect)}</span>` : ''}${it.owner ? `<span class="tag">${esc(dname(F(it.owner)))}</span>` : ''}</div>`;
+const icard = (it, delay) => `<div class="icard ${rcls(it.rarity)} ${delay !== undefined ? 'new' : ''}" ${delay !== undefined ? `style="animation-delay:${delay}ms"` : ''}>${iimg(it)}<b class="iname">${esc(itemArt(it).name)} <span class="stars">${starsTxt(it)}</span></b><span class="rtxt">${RN(it.rarity)}</span><span>${EQ.SLOT_NAME[it.slot] || it.slot}</span><span class="muted">${itemStatText(it)}</span>${it.cid && EQ.BY_ID[it.cid].effect ? `<span class="muted sm">${esc(EQ.BY_ID[it.cid].effect)}</span>` : ''}${it.owner ? `<span class="tag">${esc(dname(F(it.owner)))}</span>` : ''}</div>`;
 function renderSummon() {
   const tot = P.DROP.gacha.reduce((a, b) => a + b, 0);
   $('s-summon').innerHTML = `<div class="panel tc"><div class="panel-h" style="justify-content:center">${ic('chest')}Summon</div>
@@ -278,12 +279,42 @@ function renderSummon() {
     <div class="panel"><div class="panel-h">Drop rates</div><table class="odds"><tr><th>Rarity</th><th>Chance</th></tr>${P.DROP.gacha.map((w, i) => `<tr class="${rcls(i)}"><td class="rtxt">${RN(i)}</td><td>${(w / tot * 100).toFixed(1)}%</td></tr>`).join('')}</table></div>`;
 }
 function sell() { let n = 0; save.items = save.items.filter((it) => { if (!it.owner && it.rarity <= 1) { n++; return false; } return true; }); save.coins += n * 5; log(`Sold ${n} items for ${n * 5} coins`); store(); renderBag(); renderTop(); }
+// ---- Auto-equip and star forging ----
+function autoEquip(only) {
+  const squad = only ? [only] : save.party.slice(); if (!squad.length) { toast('Build a squad first', 'lock'); return; }
+  const pool = save.items.filter((it) => it.cid && (!it.owner || squad.includes(it.owner)));
+  pool.forEach((it) => { it.owner = null; });
+  const val = (it, id) => { const b = EQ.itemBonus(it, F(id).role); return b.hp + b.power + b.speed * 2; };
+  let n = 0;
+  for (const slot of EQ.SLOTS) {
+    const pairs = [];
+    for (const it of pool) if (EQ.BY_ID[it.cid].slot === slot) for (const id of squad) if (EQ.canEquip(it, slot, F(id).role)) pairs.push([val(it, id), it, id]);
+    pairs.sort((a, b) => b[0] - a[0]); const usedI = new Set(), usedH = new Set();
+    for (const [, it, id] of pairs) if (!usedI.has(it) && !usedH.has(id)) { it.owner = id; usedI.add(it); usedH.add(id); n++; }
+  }
+  log(`Auto-equipped ${n} items`); toast(`Equipped ${n} best items`, 'check'); store(); refresh();
+}
+function forgeGroups() {
+  const g = {};
+  for (const it of save.items) if (it.cid && (it.stars || 0) < EQ.MAX_STARS) (g[it.cid + ':' + (it.stars || 0)] = g[it.cid + ':' + (it.stars || 0)] || []).push(it);
+  return Object.values(g).filter((l) => l.length >= 3);
+}
+function forgeOne(list) {
+  const base = list.find((x) => x.owner) || list[0], others = list.filter((x) => x !== base && !x.owner).slice(0, 2);
+  if (others.length < 2) return false;
+  base.stars = (base.stars || 0) + 1; save.items = save.items.filter((x) => !others.includes(x)); return true;
+}
+function forge(key) { const l = forgeGroups().find((g) => g[0].cid + ':' + (g[0].stars || 0) === key); if (l && forgeOne(l)) { toast('Forged +1 star', 'check'); store(); renderBag(); } }
+function forgeAll() { let n = 0, again = true; while (again) { again = false; for (const l of forgeGroups()) if (forgeOne(l)) { n++; again = true; break; } } log(`Forged ${n} times`); toast(n ? `Forged ${n} times` : 'Nothing to forge', n ? 'check' : 'x'); store(); renderBag(); }
+function forgePanel() {
+  const gs = forgeGroups(); return `<div class="panel" style="margin-bottom:10px"><div class="panel-h">Forge</div><p class="muted sm">Merge 3 copies of the same item and star level into 1 with +1 star (+${EQ.STAR_PCT * 100}% stats per star, max ${EQ.MAX_STARS}). Keeps an equipped copy.</p>${gs.length ? gs.map((l) => `<div class="quest" style="border:0;padding:2px 0"><div class="body"><b>${esc(itemArt(l[0]).name)}</b> <span class="stars">${starsTxt(l[0])}</span> <span class="muted sm">x${l.length}</span></div><button class="btn sm go" data-forge="${l[0].cid}:${l[0].stars || 0}">Forge</button></div>`).join('') + '<button class="btn sm" data-forgeall="1">Forge all</button>' : '<p class="muted sm">No item has 3 copies yet.</p>'}</div>`;
+}
 function renderBag() {
   const items = save.items.filter((it) => view.bagf === 'all' || it.slot === view.bagf).sort((a, b) => b.rarity - a.rarity);
   $('s-bag').innerHTML = `<div class="panel"><div class="panel-h">${ic('bag')}Bag (${save.items.length}) · Codex ${new Set(save.items.map((i) => i.cid)).size}/${EQ.ITEMS.length}</div>
     <div class="tabs">${['all', ...EQ.SLOTS].map((s) => `<button class="tab ${view.bagf === s ? 'on' : ''}" data-bagf="${s}">${s === 'all' ? 'All' : ic(SLOT_ICON[s]) + EQ.SLOT_NAME[s]}</button>`).join('')}</div>
     <div class="grid" style="margin-bottom:10px">${items.map((it) => icard(it)).join('') || '<p class="muted">No gear here yet. Win battles or summon.</p>'}</div>
-    <button class="btn sm ghost" data-sell="1">Sell unequipped common and uncommon (${ic('coin')}5 each)</button></div>`;
+    ${forgePanel()}<button class="btn sm ghost" data-sell="1">Sell unequipped common and uncommon (${ic('coin')}5 each)</button></div>`;
 }
 const QUESTS = [{ id: 'wins', label: 'Win 20 battles', need: 20, key: 'wins', reward: 150 }, { id: 'pulls', label: 'Do 3 summons', need: 3, key: 'pulls', reward: 100 }, { id: 'levels', label: 'Level up 2 times', need: 2, key: 'levels', reward: 80 }];
 function claim(id) { const q = QUESTS.find((x) => x.id === id); if (save.quests[q.key] < q.need || save.quests.claimed.includes(id)) return; save.quests.claimed.push(id); save.coins += q.reward; store(); renderQuests(); renderTop(); }
@@ -434,7 +465,7 @@ const ACT = {
   refresh: () => refreshOpps(false),
 };
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-s],[data-act],[data-auto],[data-clear],[data-view],[data-nav],[data-lv],[data-promo],[data-tp],[data-pull],[data-sell],[data-q],[data-pvp],[data-rf],[data-sort],[data-fs],[data-fput],[data-fremove],[data-bagf],[data-at],[data-ch]'); if (!t) return;
+  const t = e.target.closest('[data-s],[data-act],[data-auto],[data-clear],[data-view],[data-nav],[data-lv],[data-promo],[data-tp],[data-pull],[data-sell],[data-autoeq],[data-forge],[data-forgeall],[data-q],[data-pvp],[data-rf],[data-sort],[data-fs],[data-fput],[data-fremove],[data-bagf],[data-at],[data-ch]'); if (!t) return;
   const d = t.dataset;
   if (d.s) show(d.s); else if (d.act) ACT[d.act](); else if (d.auto) autoTeam();
   else if (d.clear) { save.party = []; view.fsel = null; store(); refresh(); }
@@ -447,7 +478,7 @@ document.addEventListener('click', (e) => {
   else if (d.bagf) { view.bagf = d.bagf; renderBag(); }
   else if (d.at) { view.at = d.at; renderArena(); if (d.at === 'ranks') loadBoard(); }
   else if (d.ch) challenge(d.ch);
-  else if (d.pull) pull(+d.pull); else if (d.sell !== undefined) sell(); else if (d.q) claim(d.q); else if (d.pvp !== undefined) pvpFight(+d.pvp);
+  else if (d.pull) pull(+d.pull); else if (d.sell !== undefined) sell(); else if (d.autoeq) autoEquip(d.autoeq === 'all' ? 0 : +d.autoeq); else if (d.forge) forge(d.forge); else if (d.forgeall) forgeAll(); else if (d.q) claim(d.q); else if (d.pvp !== undefined) pvpFight(+d.pvp);
 });
 document.addEventListener('change', (e) => { const s = e.target; if (s.dataset && s.dataset.eq) equip(+s.dataset.eq, s.dataset.slot, s.value); });
 $('snd').onclick = () => { save.sound = !save.sound; store(); renderTop(); sfx([660, 880]); };

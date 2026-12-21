@@ -58,7 +58,7 @@
     const role = root.Progress && root.Progress.roleOf ? root.Progress.roleOf(fighterId) : null, worn = [];
     for (const it of save.items || []) {
       if (it.owner !== fighterId) continue;
-      if (it.cid && EQ) { worn.push(it); const b = role ? EQ.itemBonus(it, role) : EQ.toMult(EQ.BY_ID[it.cid].stats, 1); s.hp += b.hp; s.power += b.power; s.speed += b.speed; continue; }
+      if (it.cid && EQ) { worn.push(it); const b = role ? EQ.itemBonus(it, role) : EQ.toMult(EQ.BY_ID[it.cid].stats, EQ.starMult(it)); s.hp += b.hp; s.power += b.power; s.speed += b.speed; continue; }
       const st = itemStats(it);
       s.hp += st.hp || 0; s.power += st.power || 0; s.speed += st.speed || 0;
     }

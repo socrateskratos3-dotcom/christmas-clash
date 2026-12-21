@@ -47,7 +47,8 @@
     }
     return o;
   }
-  function itemBonus(item, role) { const o = BY_ID[item.cid]; return o ? toMult(o.stats, efficiency(item, role)) : { hp: 0, power: 0, speed: 0 }; }
+  const STAR_PCT = 0.2, MAX_STARS = 5, starMult = (item) => 1 + STAR_PCT * Math.min(MAX_STARS, item.stars || 0); // each forge star adds +20% to the item's stats
+  function itemBonus(item, role) { const o = BY_ID[item.cid]; return o ? toMult(o.stats, efficiency(item, role) * starMult(item)) : { hp: 0, power: 0, speed: 0 }; }
   function canEquip(item, slot, role) { const o = BY_ID[item.cid]; return !!o && o.slot === slot && efficiency(item, role) > 0; }
   // Set bonuses by distinct set pieces equipped by one hero.
   function setCounts(items) {
@@ -92,7 +93,7 @@
     SETS.forEach((s) => s.pieces.forEach((p) => { if (!ids.has(p)) errs.push('set piece ' + p); }));
     return errs;
   }
-  const api = { ITEMS, SETS, BY_ID, SLOTS, SLOT_NAME, ROLE_CLASS, SET_OF, efficiency, itemBonus, canEquip, setCounts, setBonus, setStats, modsFor, PASSIVES, toMult, validate };
+  const api = { STAR_PCT, MAX_STARS, starMult, ITEMS, SETS, BY_ID, SLOTS, SLOT_NAME, ROLE_CLASS, SET_OF, efficiency, itemBonus, canEquip, setCounts, setBonus, setStats, modsFor, PASSIVES, toMult, validate };
   root.Equipment = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

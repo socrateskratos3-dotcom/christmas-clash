@@ -322,3 +322,4 @@ table.odds td:last-child,table.odds th:last-child{text-align:right}
 .iart{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--rc,var(--line2));box-shadow:0 0 10px color-mix(in srgb,var(--rc,#000) 40%,transparent)}
 .slot .iart{width:52px;height:52px}
 .icard .iname{font:800 12px var(--font-h);letter-spacing:.3px;line-height:1.1}
+.stars{color:#ffd34d;letter-spacing:1px;font-size:11px}
