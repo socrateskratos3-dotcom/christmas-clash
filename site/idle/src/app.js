@@ -169,8 +169,8 @@ function renderHeroes() {
   const id = view.hero || save.party[0] || 1, f = F(id), l = save.levels[id] || 1, t = save.promo[id] || 0, aura = R[t].aura, inP = save.party.includes(id), list = heroList();
   const slots = P.SLOTS.map((sl) => {
     const opts = save.items.filter((it) => it.slot === sl && (!it.owner || it.owner === id)).sort((a, b) => b.rarity - a.rarity), cur = save.items.find((it) => it.slot === sl && it.owner === id);
-    return `<div class="slotbox"><div class="slot ${cur ? rcls(cur.rarity) : ''}" ${cur ? `data-tip="${esc(itemStatText(cur))}" tabindex="0"` : ''}>${ic(SLOT_IC[sl])}<span>${cur ? RN(cur.rarity) : sl}</span></div>
-      <select aria-label="${sl}" data-eq="${id}" data-slot="${sl}" style="width:84px"><option value="">${cur ? 'Unequip' : 'Empty'}</option>${opts.map((it) => `<option value="${it.id}" ${cur && cur.id === it.id ? 'selected' : ''}>${RN(it.rarity)} ${itemStatText(it)}</option>`).join('')}</select></div>`;
+    return `<div class="slotbox"><div class="slot ${cur ? rcls(cur.rarity) : ''}" ${cur ? `data-tip="${esc(itemArt(cur).name + ': ' + itemStatText(cur))}" tabindex="0"` : ''}>${cur ? iimg(cur) : ic(SLOT_IC[sl])}<span>${cur ? RN(cur.rarity) : sl}</span></div>
+      <select aria-label="${sl}" data-eq="${id}" data-slot="${sl}" style="width:84px"><option value="">${cur ? 'Unequip' : 'Empty'}</option>${opts.map((it) => `<option value="${it.id}" ${cur && cur.id === it.id ? 'selected' : ''}>${esc(itemArt(it).name)} (${RN(it.rarity)}) ${itemStatText(it)}</option>`).join('')}</select></div>`;
   }).join('');
   const sk = ['Q', 'W', 'E', 'R'].map((k) => { const sd = f.skills[k]; if (!sd) return ''; const need = Sim.SKILL_UNLOCK[k], on = l >= need;
     return `<div class="skill ${on ? '' : 'locked'}"><div class="key">${on ? k : ic('lock')}</div><div><b>${esc(sd.name)}</b><span class="muted sm">${on ? `${esc(sd.type)} · Damage ${esc(sd.damage)} · Cooldown ${Sim.TURN_CD[k]} rounds` : `Unlocks at level ${need}`}</span></div></div>`; }).join('');
@@ -232,7 +232,8 @@ function pull(n) {
   lastPulls = got; sfx(got.some((i) => i.rarity >= 4) ? [523, 659, 784, 1047] : got.some((i) => i.rarity >= 3) ? [523, 659] : [440]);
   store(); renderSummon(); renderTop();
 }
-const icard = (it, delay) => `<div class="icard ${rcls(it.rarity)} ${delay !== undefined ? 'new' : ''}" ${delay !== undefined ? `style="animation-delay:${delay}ms"` : ''}>${ic(SLOT_IC[it.slot])}<span class="rtxt">${RN(it.rarity)}</span><span style="text-transform:capitalize">${it.slot}</span><span class="muted">${itemStatText(it)}</span>${it.owner ? `<span class="tag">${esc(dname(F(it.owner)))}</span>` : ''}</div>`;
+const iimg = (it) => `<img class="iart" src="${itemArt(it).src}" alt="">`;
+const icard = (it, delay) => `<div class="icard ${rcls(it.rarity)} ${delay !== undefined ? 'new' : ''}" ${delay !== undefined ? `style="animation-delay:${delay}ms"` : ''}>${iimg(it)}<b class="iname">${esc(itemArt(it).name)}</b><span class="rtxt">${RN(it.rarity)}</span><span style="text-transform:capitalize">${it.slot}</span><span class="muted">${itemStatText(it)}</span>${it.owner ? `<span class="tag">${esc(dname(F(it.owner)))}</span>` : ''}</div>`;
 function renderSummon() {
   const tot = P.DROP.gacha.reduce((a, b) => a + b, 0);
   $('s-summon').innerHTML = `<div class="panel tc"><div class="panel-h" style="justify-content:center">${ic('chest')}Summon</div>
