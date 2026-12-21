@@ -34,7 +34,8 @@ P.roleOf = (id) => (F(id) || {}).role;
     if (it.owner && F(it.owner) && !EQ.canEquip(it, o.slot, F(it.owner).role)) it.owner = null;
   });
 })();
-const store = () => { save.ts = Date.now(); localStorage.setItem(KEY, JSON.stringify(save)); };
+let syncHook = null;
+const store = () => { save.ts = Date.now(); localStorage.setItem(KEY, JSON.stringify(save)); if (syncHook) syncHook(); };
 const rnd = Math.random;
 const artUrl = (id) => `assets/fighters/${String(id).padStart(2, '0')}.webp`;
 const dname = (f) => (f.name === 'ARCHANGEL' ? 'Archangel' : f.name.replace('FIGHTER ', 'Hero '));
@@ -315,62 +316,98 @@ async function signIn(create) {
     store(); location.reload(); // reload so this account loads its own progress
   } catch (e) { log('Could not reach the server.'); toast('Could not reach the server', 'x'); }
 }
-async function uploadTeam() {
-  if (!auth) { log('Sign in first.'); return; } if (save.party.length !== 5) { log('Pick a full squad first.'); toast('Squad needs 5 heroes', 'lock'); return; }
-  const t = JSON.parse(P.exportTeam(save, auth.user));
-  try { const r = await rpc('idle_upload_team', { p_team: t.party, p_hp: t.hp, p_power: t.power, p_speed: t.speed });
-    if (r.ok) { save.pvp.rating = r.rating; store(); renderArena(); renderTop(); log('Team uploaded. Rating ' + r.rating); toast('Team uploaded', 'check'); } else log('Upload failed: ' + r.error);
-  } catch (e) { log('Upload failed.'); }
+// ---- Saved builds: your squad (levels, tiers, gear stats) is uploaded automatically while signed in, so anyone can fight it, even offline. ----
+function myBuild() {
+  const heroes = save.party.map((id) => { const st = P.statsFor(save, id), m = P.modsFor(save, id);
+    return { id, lv: save.levels[id] || 1, tier: save.promo[id] || 0, hp: +st.hp.toFixed(4), power: +st.power.toFixed(4), speed: +st.speed.toFixed(4), ...(m ? { mods: m } : {}) }; });
+  return { v: 1, score: Math.round(save.party.reduce((x, id) => x + heroPower(id), 0)), heroes };
+}
+let lastSynced = '', syncTimer = null, syncState = '';
+function syncSoon() { if (!auth || save.party.length !== 5) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncBuild, 2500); }
+async function syncBuild() {
+  if (!auth || save.party.length !== 5) return;
+  const b = myBuild(), j = JSON.stringify(b); if (j === lastSynced) return;
+  try { const r = await rpc('idle_save_build', { p_build: b }); if (r.ok) { lastSynced = j; save.pvp.rating = r.rating; syncState = 'Saved build online'; renderTop(); if (view.screen === 'arena') renderArena(); } else syncState = 'Build not saved: ' + r.error; }
+  catch (e) { syncState = 'Could not reach the server'; }
+}
+syncHook = syncSoon;
+// Turns a server opponent (with a saved build) into the arguments of Sim.simulate. Values are clamped again on this side.
+function oppFromServer(o) {
+  const num = (v, lo, hi, d) => { const x = +v; return x >= lo && x <= hi ? x : d; };
+  const hs = (o.build && o.build.heroes) || [];
+  const t = { name: String(o.name || 'Player').slice(0, 16), uid: String(o.uid), rating: +o.rating || 0, party: hs.map((h) => h.id), hp: num(o.hp, 0.1, 30, 1), power: num(o.power, 0.1, 30, 1), speed: num(o.speed, 0.1, 30, 1) };
+  if (hs.length === 5 && new Set(t.party).size === 5 && t.party.every((id) => Number.isInteger(id) && id >= 1 && id <= FIGHTERS.length)) {
+    t.multB = hs.map((h) => ({ hp: num(h.hp, 0.1, 60, 1), power: num(h.power, 0.1, 60, 1), speed: num(h.speed, 0.5, 5, 1) }));
+    t.levelsB = hs.map((h) => Math.max(1, Math.min(500, Math.floor(+h.lv) || 1)));
+    t.modsB = hs.map((h) => (h.mods && typeof h.mods === 'object' ? h.mods : null));
+    t.score = +(o.build && o.build.score) || 0;
+  } else t.party = (o.party || []).slice(0, 5);
+  return t;
 }
 function refreshLocal(keep) { save.pvp.opps = (keep ? save.pvp.opps : []).concat(P.ghostOpponents(save.pvp.rating, rnd, FIGHTERS.length, 5 - (keep ? save.pvp.opps.length : 0))); store(); renderArena(); }
 async function refreshOpps(keep) {
   if (auth) {
-    try { const r = await rpc('idle_opponents', { lim: 5 });
-      if (!r.ok) log(r.error === 'upload_team_first' ? 'Upload your team first.' : 'Could not load opponents.');
-      else { save.pvp.rating = r.rating; const list = [];
-        for (const o of r.opponents || []) { try { const t = P.importTeam(JSON.stringify(o), FIGHTERS.length); t.name = String(o.name || 'Player').slice(0, 16); t.uid = String(o.uid); t.rating = +o.rating || 0; list.push(t); } catch (e) { /* skip bad entry */ } }
+    try {
+      await syncBuild();
+      const r = await rpc('idle_opponents', { lim: 5 });
+      if (!r.ok) log(r.error === 'upload_team_first' ? 'Fill your squad of 5 first so players can fight your build.' : 'Could not load opponents.');
+      else { save.pvp.rating = r.rating; const list = (r.opponents || []).map(oppFromServer).filter((t) => t.party.length === 5);
         save.pvp.opps = list.concat(P.ghostOpponents(save.pvp.rating, rnd, FIGHTERS.length, Math.max(0, 5 - list.length))); store(); renderArena(); renderTop(); return; }
-    } catch (e) { log('Server unreachable, using local opponents.'); }
+    } catch (e) { log('Server unreachable, using practice teams.'); }
   }
   refreshLocal(keep);
 }
-async function showBoard() {
-  try { const rows = await rpc('idle_lb', { lim: 10 });
-    openModal({ title: 'Leaderboard', body: `<table class="odds"><tr><th>#</th><th>Player</th><th>Rating</th></tr>${rows.map((r) => `<tr><td>${r.rank}</td><td>${esc(r.username)} <span class="muted sm">${r.wins}W/${r.losses}L</span></td><td>${r.rating}</td></tr>`).join('')}</table>` });
-  } catch (e) { log('Leaderboard unavailable.'); toast('Leaderboard unavailable', 'x'); }
+let lbRows = null, lbBusy = false;
+async function loadBoard() {
+  if (!online() || lbBusy) return; lbBusy = true;
+  try { lbRows = await rpc('idle_lb', { lim: 50 }); } catch (e) { lbRows = null; toast('Leaderboard unavailable', 'x'); }
+  lbBusy = false; if (view.screen === 'arena') renderArena();
 }
-async function pvpFight(i) {
-  const o = save.pvp.opps[i]; if (!o || save.party.length !== 5) { log('Pick a full squad of 5 first.'); return; }
-  const seed = save.pvp.seed++, A = save.party.slice();
-  const res = Sim.simulate(A.map(F), o.party.map(F), { seed, record: true, multA: partyMult(), multB: { hp: o.hp, power: o.power, speed: o.speed }, levelsA: A.map((id) => save.levels[id] || 1), levelsB: o.lv || 20, modsA: A.map((id) => P.modsFor(save, id)) });
+// Fights one opponent. Server opponents use their saved build; practice teams use the old averaged stats.
+async function pvpRun(o, afterWin) {
+  if (!o || save.party.length !== 5) { log('Pick a full squad of 5 first.'); toast('Squad needs 5 heroes', 'lock'); return; }
+  const seed = save.pvp.seed++, A = save.party.slice(), build = !!o.multB;
+  const simOpts = build
+    ? { multA: A.map((id) => { const st = P.statsFor(save, id); return { hp: st.hp, power: st.power, speed: st.speed }; }), multB: o.multB, levelsA: A.map((id) => save.levels[id] || 1), levelsB: o.levelsB, modsA: A.map((id) => P.modsFor(save, id)), modsB: o.modsB }
+    : { multA: partyMult(), multB: { hp: o.hp, power: o.power, speed: o.speed }, levelsA: A.map((id) => save.levels[id] || 1), levelsB: o.lv || 20, modsA: A.map((id) => P.modsFor(save, id)) };
+  const res = Sim.simulate(A.map(F), o.party.map(F), { seed, record: true, ...simOpts });
   const won = res.winner === 'A', before = save.pvp.rating;
   if (o.uid && auth) {
-    try { const r = await rpc('idle_submit_result', { p_opp: o.uid, p_won: won }); if (r.ok) save.pvp.rating = r.rating; else { log('Result not counted: ' + r.error); return; } }
+    try { const r = await rpc('idle_submit_result', { p_opp: o.uid, p_won: won }); if (r.ok) save.pvp.rating = r.rating; else { log('Result not counted: ' + r.error); toast(r.error === 'too_fast' ? 'Wait a few seconds between fights' : 'Result not counted', 'lock'); return; } }
     catch (e) { log('Server unreachable. Result not counted.'); return; }
   } else save.pvp.rating = Math.max(0, save.pvp.rating + P.ratingDelta(won));
-  mountArena($('arena-slot2'));
-  const info = { win: won, label: 'Arena vs ' + o.name, rows: [{ icon: 'trophy', label: 'Rating', value: `${before} → ${save.pvp.rating}`, cls: won ? 'good' : '' }], acts: [{ label: 'Back to arena', cls: 'go', fn: () => renderArena() }] };
+  show('arena'); mountArena($('arena-slot2'));
+  const info = { win: won, label: 'Arena vs ' + o.name, rows: [{ icon: 'trophy', label: 'Rating', value: `${before} → ${save.pvp.rating}`, cls: won ? 'good' : '' }], acts: [{ label: 'Back to arena', cls: 'go', fn: () => { renderArena(); if (lbRows) loadBoard(); } }] };
   if (won) { save.pvp.wins++; const it = addItem('pvp'); save.coins += 30; info.rows.push({ icon: 'coin', label: 'Coins', value: '+30', cls: 'good' }, { icon: SLOT_ICON[it.slot], label: 'Gear dropped', value: itemName(it), cls: 'r' + it.rarity }); log(`Arena vs ${o.name}: win, rating ${save.pvp.rating}, +30 coins, ${itemName(it)}`); }
   else { save.pvp.losses++; log(`Arena vs ${o.name}: defeat, rating ${save.pvp.rating}`); }
   info.rows.push({ icon: 'swords', label: 'Rounds', value: `${res.time} (${res.actions} actions)` });
-  save.pvp.opps.splice(i, 1); store(); renderTop();
-  playBattle(res, A, o.party.slice(), 'Arena vs ' + esc(o.name), o.lv || 20, () => { showResult(info); if (save.pvp.opps.length < 3) { if (auth) refreshOpps(false); else refreshLocal(true); } });
+  store(); renderTop(); if (afterWin) afterWin();
+  playBattle(res, A, o.party.slice(), 'Arena vs ' + esc(o.name), build ? Math.max(...o.levelsB) : (o.lv || 20), () => { showResult(info); if (save.pvp.opps.length < 3) { if (auth) refreshOpps(false); else refreshLocal(true); } });
 }
-function teamModal(importing) {
-  const code = importing ? '' : P.exportTeam(save, 'My team');
-  openModal({ title: importing ? 'Add opponent from code' : 'My team code', body: `<textarea id="code" rows="5" style="width:100%" ${importing ? 'placeholder="Paste a team code"' : 'readonly'}>${esc(code)}</textarea>`,
-    actions: importing ? [{ label: 'Cancel' }, { label: 'Add', cls: 'go', fn: () => { try { save.pvp.opps.push(P.importTeam($('code').value, FIGHTERS.length)); store(); renderArena(); } catch (e) { toast('Invalid team code', 'x'); return false; } } }]
-      : [{ label: 'Close' }, { label: 'Copy', cls: 'go', fn: () => { const t = $('code'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('Team code copied', 'copy'), () => document.execCommand && document.execCommand('copy')); return false; } }] });
+const pvpFight = (i) => { const o = save.pvp.opps[i]; return pvpRun(o, () => save.pvp.opps.splice(i, 1)); };
+async function challenge(uid) {
+  try { const r = await rpc('idle_get_build', { p_uid: uid }); if (!r.ok) { toast('Player not available', 'x'); return; } await pvpRun(oppFromServer(r.opponent)); }
+  catch (e) { toast('Could not load that build', 'x'); }
 }
 function renderArena() {
-  const acct = !online() ? '<span class="muted sm">Online arena is not set up yet. Local ghost teams work offline.</span>' : auth
-    ? `Signed in as <b>${esc(auth.user)}</b> <button class="btn sm ghost" data-act="out">Sign out</button> <button class="btn sm go" data-act="upload">Upload my team</button> <button class="btn sm" data-act="board">Leaderboard</button>`
-    : `<input id="un" placeholder="username" maxlength="16" aria-label="Username"> <input id="pw" type="password" placeholder="password" aria-label="Password"> <button class="btn sm" data-act="si">Sign in</button> <button class="btn sm go" data-act="su">Create account</button>`;
-  $('arena-body').innerHTML = `<div class="panel"><div class="panel-h">${ic('arena')}Arena · ${save.pvp.rating} · ${save.pvp.wins}W/${save.pvp.losses}L</div><div style="margin-bottom:8px">${acct}</div>
-    <button class="btn sm" data-act="refresh">Refresh opponents</button> <button class="btn sm ghost" data-act="export">${ic('copy')}My team code</button> <button class="btn sm ghost" data-act="import">Add opponent from code</button></div>` +
-    (save.party.length !== 5 ? `<div class="panel"><p class="muted">You need a full squad of 5 to fight in the arena.</p><button class="btn go sm" data-s="squad">Build squad</button></div>` : '') +
-    save.pvp.opps.map((o, i) => `<div class="panel"><div class="quest" style="border:0;padding:0 0 8px"><div class="body"><b class="h">${esc(o.name)}</b> <span class="tag">x${o.power.toFixed(2)} power</span>${o.rating ? ` <span class="tag">${o.rating}</span>` : ''}</div><button class="btn sm go" data-pvp="${i}" ${save.party.length !== 5 ? 'disabled' : ''}>Fight</button></div>
-      <div class="lineup">${o.party.map((id) => `<div class="mini">${roleBadge(F(id).role)}<img src="${artUrl(id)}" alt="${esc(dname(F(id)))}"></div>`).join('')}</div></div>`).join('');
+  const acct = !online() ? '<span class="muted sm">Online arena is not set up yet. Practice teams work offline.</span>' : auth
+    ? `Signed in as <b>${esc(auth.user)}</b> <button class="btn sm ghost" data-act="out">Sign out</button> <span class="muted sm">${save.party.length === 5 ? esc(syncState || 'Your squad build is saved online automatically') : 'Fill your squad of 5 to appear on the leaderboard'}</span>`
+    : `<input id="un" placeholder="username" maxlength="16" aria-label="Username"> <input id="pw" type="password" placeholder="password" aria-label="Password"> <button class="btn sm" data-act="si">Sign in</button> <button class="btn sm go" data-act="su">Create account</button><div class="muted sm" style="margin-top:6px">Sign in to fight other players' saved builds and join the leaderboard.</div>`;
+  const tab = view.at || 'fight';
+  const head = `<div class="panel"><div class="panel-h">${ic('arena')}Arena · ${save.pvp.rating} · ${save.pvp.wins}W/${save.pvp.losses}L</div><div style="margin-bottom:8px">${acct}</div>
+    <div class="tabs"><button class="tab ${tab === 'fight' ? 'on' : ''}" data-at="fight">Opponents</button>${online() ? `<button class="tab ${tab === 'ranks' ? 'on' : ''}" data-at="ranks">Leaderboard</button>` : ''}</div></div>`;
+  const noSquad = save.party.length !== 5 ? `<div class="panel"><p class="muted">You need a full squad of 5 to fight in the arena.</p><button class="btn go sm" data-s="squad">Build squad</button></div>` : '';
+  let body;
+  if (tab === 'ranks') {
+    body = `<div class="panel"><div class="panel-h">${ic('trophy')}Leaderboard <button class="btn sm ghost" data-act="board" style="margin-left:auto">Refresh</button></div>` + (!lbRows ? '<p class="muted">Loading...</p>' : lbRows.length ? `<table class="odds"><tr><th>#</th><th>Player</th><th>Rating</th><th></th></tr>${lbRows.map((r) => {
+      const me = auth && r.username === auth.user;
+      return `<tr style="${me ? 'background:#ffffff14' : ''}"><td>${r.rank}</td><td>${esc(r.username)} <span class="muted sm">${r.wins}W/${r.losses}L · power ${fmt(r.score)}</span></td><td>${r.rating}</td><td>${me || !auth ? '' : `<button class="btn sm go" data-ch="${esc(r.uid)}" ${save.party.length !== 5 ? 'disabled' : ''}>Fight</button>`}</td></tr>`; }).join('')}</table>` : '<p class="muted">No players yet. Be the first: fill a squad of 5 while signed in.</p>') + '</div>';
+  } else {
+    body = `<div class="panel"><button class="btn sm" data-act="refresh">Refresh opponents</button> <span class="muted sm">Real players are matched by rating. Their saved builds fight even when they are offline.</span></div>` + noSquad +
+      save.pvp.opps.map((o, i) => `<div class="panel"><div class="quest" style="border:0;padding:0 0 8px"><div class="body"><b class="h">${esc(o.name)}</b> ${o.uid ? '<span class="tag">Player</span>' : '<span class="tag">Practice</span>'}${o.rating ? ` <span class="tag">${o.rating}</span>` : ''}${o.score ? ` <span class="tag">power ${fmt(o.score)}</span>` : ` <span class="tag">x${o.power.toFixed(2)} power</span>`}</div><button class="btn sm go" data-pvp="${i}" ${save.party.length !== 5 ? 'disabled' : ''}>Fight</button></div>
+      <div class="lineup">${o.party.map((id, j) => `<div class="mini">${roleBadge(F(id).role)}<img src="${artUrl(id)}" alt="${esc(dname(F(id)))}">${o.levelsB ? `<small>Lv ${o.levelsB[j]}</small>` : ''}</div>`).join('')}</div></div>`).join('');
+  }
+  $('arena-body').innerHTML = head + body;
 }
 
 /* ---------- shell ---------- */
@@ -393,11 +430,11 @@ function show(name) {
 }
 function stepHero(dir) { const l = heroList(), cur = view.hero || save.party[0] || 1, i = Math.max(0, l.findIndex((f) => f.id === cur)); view.hero = l[(i + dir + l.length) % l.length].id; renderHeroes(); }
 const ACT = {
-  go: toggleRun, claim: claimIdle, out: () => { store(); clearAuth(); location.reload(); }, upload: uploadTeam, board: showBoard, si: () => signIn(false), su: () => signIn(true),
-  refresh: () => refreshOpps(false), export: () => { if (save.party.length !== 5) { toast('Squad needs 5 heroes', 'lock'); return; } teamModal(false); }, import: () => teamModal(true),
+  go: toggleRun, claim: claimIdle, out: () => { store(); clearAuth(); location.reload(); }, board: loadBoard, si: () => signIn(false), su: () => signIn(true),
+  refresh: () => refreshOpps(false),
 };
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-s],[data-act],[data-auto],[data-clear],[data-view],[data-nav],[data-lv],[data-promo],[data-tp],[data-pull],[data-sell],[data-q],[data-pvp],[data-rf],[data-sort],[data-fs],[data-fput],[data-fremove],[data-bagf]'); if (!t) return;
+  const t = e.target.closest('[data-s],[data-act],[data-auto],[data-clear],[data-view],[data-nav],[data-lv],[data-promo],[data-tp],[data-pull],[data-sell],[data-q],[data-pvp],[data-rf],[data-sort],[data-fs],[data-fput],[data-fremove],[data-bagf],[data-at],[data-ch]'); if (!t) return;
   const d = t.dataset;
   if (d.s) show(d.s); else if (d.act) ACT[d.act](); else if (d.auto) autoTeam();
   else if (d.clear) { save.party = []; view.fsel = null; store(); refresh(); }
@@ -408,6 +445,8 @@ document.addEventListener('click', (e) => {
   else if (d.fs !== undefined) fslot(+d.fs); else if (d.fput) fput(+d.fput);
   else if (d.fremove) { if (view.fsel !== null && view.fsel < save.party.length) save.party.splice(view.fsel, 1); view.fsel = null; store(); renderSquad(); renderTop(); }
   else if (d.bagf) { view.bagf = d.bagf; renderBag(); }
+  else if (d.at) { view.at = d.at; renderArena(); if (d.at === 'ranks') loadBoard(); }
+  else if (d.ch) challenge(d.ch);
   else if (d.pull) pull(+d.pull); else if (d.sell !== undefined) sell(); else if (d.q) claim(d.q); else if (d.pvp !== undefined) pvpFight(+d.pvp);
 });
 document.addEventListener('change', (e) => { const s = e.target; if (s.dataset && s.dataset.eq) equip(+s.dataset.eq, s.dataset.slot, s.value); });

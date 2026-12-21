@@ -64,8 +64,9 @@ function simulate(partyA, partyB, opts = {}) {
   const rng = mulberry32(opts.seed ?? 1);
   const multA = opts.multA || {}, multB = opts.multB || {};
   const lv = (l, i) => (Array.isArray(l) ? l[i] : l) ?? 99;
-  const A = partyA.map((f, i) => makeUnit(f, 0, i, multA, lv(opts.levelsA, i)));
-  const B = partyB.map((f, i) => makeUnit(f, 1, i, multB, lv(opts.levelsB, i)));
+  const mu = (m, i) => (Array.isArray(m) ? m[i] || {} : m); // a side multiplier, or one per unit (online builds)
+  const A = partyA.map((f, i) => makeUnit(f, 0, i, mu(multA, i), lv(opts.levelsA, i)));
+  const B = partyB.map((f, i) => makeUnit(f, 1, i, mu(multB, i), lv(opts.levelsB, i)));
   const log = [];
   const ev = []; // replay events (only when opts.record)
   const rounds = []; // acting order of each round
