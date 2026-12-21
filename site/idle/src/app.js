@@ -10,6 +10,7 @@ let save = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null'
 if (!save.pvp.uid) save.pvp.uid = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
 if (!save.pvp.name) save.pvp.name = 'Player';
 if (save.quests.day !== today()) save.quests = { day: today(), wins: 0, pulls: 0, levels: 0, claimed: [] };
+if (!save.idleTs) save.idleTs = Date.now();
 let running = false, timer = null, view = { screen: 'campaign', hero: null, rf: 'ALL', sort: 'id', fsel: null, bagf: 'all' };
 const F = (id) => FIGHTERS.find((f) => f.id === id), EQ = Equipment;
 // Formation: slots 1-2 are the front line (tank, brawler, angel/support), slots 3-5 the back line (caster, assassin).
@@ -44,6 +45,11 @@ const rcls = (r) => 'r' + r;
 const step = () => save.wins % WINS_PER_STAGE + 1, isBoss = () => step() === WINS_PER_STAGE && !(save.farm > 0); // after a lost boss fight the next battles are regular farm fights
 const chapter = () => Math.floor((save.stage - 1) / STAGES_PER_CHAPTER) + 1;
 const stageLabel = (s) => `${Math.floor((s - 1) / STAGES_PER_CHAPTER) + 1}-${((s - 1) % STAGES_PER_CHAPTER) + 1}`;
+// Idle income: coins per second grow with the campaign stage and the squad's levels; it accrues even with no fight running, up to the offline cap.
+const idleRate = () => 0.2 + 0.1 * (save.stage - 1) + 0.02 * save.party.reduce((s, id) => s + (save.levels[id] || 1), 0);
+const idleSec = () => Math.min(OFFLINE_CAP, Math.max(0, (Date.now() - (save.idleTs || Date.now())) / 1000));
+const idleStored = () => Math.floor(idleRate() * idleSec());
+function claimIdle() { const c = idleStored(); if (c <= 0) return; save.coins += c; save.idleTs = Date.now(); store(); toast('+' + fmt(c) + ' coins from idle income', 'coin'); renderTop(); renderCampaign(true); }
 const sess = { battles: 0, wins: 0, coins: 0, gear: 0, start: Date.now() };
 const logs = [];
 const log = (t) => { logs.unshift(t); logs.length = Math.min(logs.length, 30); const l = $('log'); if (l) l.textContent = logs.join('\n'); };
@@ -143,7 +149,12 @@ function renderCampaign(light) {
     return `<div class="node ${c} ${i === STAGES_PER_CHAPTER - 1 ? 'boss' : ''}" aria-label="Stage ${s}">${s < save.stage ? ic('check') : i === STAGES_PER_CHAPTER - 1 ? ic('skull') : s}</div>` + (i < STAGES_PER_CHAPTER - 1 ? '<div class="conn"></div>' : ''); }).join('');
   $('squadmini').innerHTML = `<div class="panel-h">${ic('squad')}Squad</div>` + (has ? save.party.map((id, i) => `<div class="statrow"><span>${i < 2 ? 'Front' : 'Back'} · ${esc(dname(F(id)))}</span><b>${fmt(heroPower(id))}</b></div>`).join('') : '<p class="muted">No heroes selected.</p>') +
     `<button class="btn sm ghost" data-s="squad" style="margin-top:8px">Edit squad</button>`;
-  $('idle').innerHTML = `<div class="panel-h">${ic('coin')}This session</div>${row('swords', 'Battles', sess.battles)}${row('trophy', 'Wins', sess.wins)}${row('coin', 'Coins earned', fmt(sess.coins))}${row('chest', 'Gear found', sess.gear)}
+  const cap = idleRate() * OFFLINE_CAP;
+  $('idle').innerHTML = `<div class="panel-h">${ic('coin')}Idle income</div>${row('coin', 'Per second', idleRate().toFixed(2))}${row('chest', 'Stored', `<span id="idle-amt">${fmt(idleStored())}</span>`)}
+    <div class="bar" style="margin:6px 0"><i id="idle-bar" style="width:${Math.min(100, idleStored() / cap * 100)}%"></i></div>
+    <button class="btn go sm" data-act="claim" style="width:100%" ${idleStored() < 1 ? 'disabled' : ''} id="idle-btn">Claim coins</button>
+    <p class="muted sm" style="margin:8px 0 0">Higher stage and hero levels raise it. It fills for up to 8 hours.</p>`;
+  $('sess').innerHTML = `<div class="panel-h">${ic('coin')}This session</div>${row('swords', 'Battles', sess.battles)}${row('trophy', 'Wins', sess.wins)}${row('coin', 'Coins earned', fmt(sess.coins))}${row('chest', 'Gear found', sess.gear)}
     <p class="muted sm" style="margin:8px 0 0">While away, battles continue for up to 8 hours.</p>`;
   $('log-h').innerHTML = `${ic('scroll')}Log`;
   if (!light && !running) showIdleArena();
@@ -382,7 +393,7 @@ function show(name) {
 }
 function stepHero(dir) { const l = heroList(), cur = view.hero || save.party[0] || 1, i = Math.max(0, l.findIndex((f) => f.id === cur)); view.hero = l[(i + dir + l.length) % l.length].id; renderHeroes(); }
 const ACT = {
-  go: toggleRun, out: () => { store(); clearAuth(); location.reload(); }, upload: uploadTeam, board: showBoard, si: () => signIn(false), su: () => signIn(true),
+  go: toggleRun, claim: claimIdle, out: () => { store(); clearAuth(); location.reload(); }, upload: uploadTeam, board: showBoard, si: () => signIn(false), su: () => signIn(true),
   refresh: () => refreshOpps(false), export: () => { if (save.party.length !== 5) { toast('Squad needs 5 heroes', 'lock'); return; } teamModal(false); }, import: () => teamModal(true),
 };
 document.addEventListener('click', (e) => {
@@ -403,6 +414,7 @@ document.addEventListener('change', (e) => { const s = e.target; if (s.dataset &
 $('snd').onclick = () => { save.sound = !save.sound; store(); renderTop(); sfx([660, 880]); };
 $('reset').onclick = () => openModal({ title: 'Erase save?', body: '<p>This deletes your squad, gear, coins and progress on this device. It cannot be undone.</p>', actions: [{ label: 'Cancel' }, { label: 'Erase everything', cls: 'no', fn: () => { localStorage.removeItem(KEY); location.reload(); } }] });
 window.addEventListener('beforeunload', () => store());
+setInterval(() => { const a = $('idle-amt'); if (!a) return; const st = idleStored(); a.textContent = fmt(st); $('idle-bar').style.width = Math.min(100, st / (idleRate() * OFFLINE_CAP) * 100) + '%'; $('idle-btn').disabled = st < 1; }, 1000);
 if (!save.pvp.opps.length) save.pvp.opps = P.ghostOpponents(save.pvp.rating, rnd, FIGHTERS.length, 5);
 const offline = applyOffline();
 if (save.wasRunning && save.party.length) { running = true; timer = setTimeout(loop, 800); log('Adventure resumed.'); }
