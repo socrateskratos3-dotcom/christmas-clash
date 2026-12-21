@@ -1,6 +1,7 @@
 // Progression rules: rarity, gear, gacha, fighter levels and promotion auras.
 (function (root) {
   'use strict';
+  const EQ = root.Equipment || (typeof require !== 'undefined' ? require('./equipment.js') : null);
   const RARITIES = [
     { id: 'common',    mult: 1,    aura: null,     color: '#bbbbbb' },
     { id: 'uncommon',  mult: 1.5,  aura: 'green',  color: '#4caf50' },
@@ -37,6 +38,7 @@
   function randomItem(id, source, rng, minRarity = 0) {
     let r = pickRarity(DROP[source], rng);
     if (r < minRarity) r = minRarity;
+    if (EQ) { const pool = EQ.ITEMS.filter((o) => o.rarity === r), o = pool[Math.floor(rng() * pool.length)]; return { id, cid: o.id, slot: o.slot, rarity: r, owner: null }; }
     return newItem(id, SLOTS[Math.floor(rng() * SLOTS.length)], r);
   }
   function itemStats(item) {
@@ -53,11 +55,14 @@
     const tier = (save.promo && save.promo[fighterId]) || 0;
     const base = (1 + 0.05 * (lvl - 1)) * (1 + 0.1 * tier);
     const s = { hp: base, power: base, speed: 1 };
+    const role = root.Progress && root.Progress.roleOf ? root.Progress.roleOf(fighterId) : null, worn = [];
     for (const it of save.items || []) {
       if (it.owner !== fighterId) continue;
+      if (it.cid && EQ) { worn.push(it); const b = role ? EQ.itemBonus(it, role) : EQ.toMult(EQ.BY_ID[it.cid].stats, 1); s.hp += b.hp; s.power += b.power; s.speed += b.speed; continue; }
       const st = itemStats(it);
       s.hp += st.hp || 0; s.power += st.power || 0; s.speed += st.speed || 0;
     }
+    if (EQ && worn.length) { const b = EQ.setBonus(worn); s.hp += b.hp; s.power += b.power; s.speed += b.speed; }
     return s;
   }
   // PvP: asynchronous saved teams. Opponents are snapshots { name, party, hp, power, speed }.

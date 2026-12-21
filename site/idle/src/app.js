@@ -10,7 +10,7 @@ if (!save.pvp.uid) save.pvp.uid = Math.random().toString(36).slice(2, 12) + Math
 if (!save.pvp.name) save.pvp.name = 'Player';
 if (save.quests.day !== today()) save.quests = { day: today(), wins: 0, pulls: 0, levels: 0, claimed: [] };
 let running = false, timer = null, view = { screen: 'campaign', hero: null, rf: 'ALL', sort: 'id', fsel: null, bagf: 'all' };
-const F = (id) => FIGHTERS.find((f) => f.id === id);
+const F = (id) => FIGHTERS.find((f) => f.id === id), EQ = Equipment;
 // Formation: slots 1-2 are the front line (tank, brawler, angel/support), slots 3-5 the back line (caster, assassin).
 const FRONT_ROLES = { TANK: 1, BRAWLER: 1, ANGEL: 1 };
 function normalizeParty(ids) {
@@ -20,6 +20,18 @@ function normalizeParty(ids) {
   return front.concat(back);
 }
 save.party = normalizeParty(save.party);
+P.roleOf = (id) => (F(id) || {}).role;
+// Old saves used 4 generic slots; convert each to a catalog item of the same rarity (rarity and owner are kept).
+(function migrateItems() {
+  const map = { weapon: 'main_hand', head: 'head', armor: 'chest', boots: 'feet' };
+  save.items.forEach((it) => {
+    if (it.cid) return;
+    const slot = map[it.slot] || 'main_hand', n = parseInt(String(it.id).replace(/\D/g, ''), 10) || 0;
+    const pool = EQ.ITEMS.filter((o) => o.slot === slot), d = Math.min(...pool.map((o) => Math.abs(o.rarity - it.rarity))), c = pool.filter((o) => Math.abs(o.rarity - it.rarity) === d), o = c[n % c.length];
+    it.cid = o.id; it.slot = o.slot;
+    if (it.owner && F(it.owner) && !EQ.canEquip(it, o.slot, F(it.owner).role)) it.owner = null;
+  });
+})();
 const store = () => { save.ts = Date.now(); localStorage.setItem(KEY, JSON.stringify(save)); };
 const rnd = Math.random;
 const artUrl = (id) => `assets/fighters/${String(id).padStart(2, '0')}.webp`;
@@ -35,8 +47,9 @@ const sess = { battles: 0, wins: 0, coins: 0, gear: 0, start: Date.now() };
 const logs = [];
 const log = (t) => { logs.unshift(t); logs.length = Math.min(logs.length, 30); const l = $('log'); if (l) l.textContent = logs.join('\n'); };
 const RN = (r) => R[r].id;
-const itemName = (it) => `${RN(it.rarity)} ${it.slot}`;
-const itemStatText = (it) => Object.entries(P.itemStats(it)).map(([k, v]) => `+${Math.round(v * 100)}% ${k === 'power' ? 'attack' : k}`).join(' · ');
+const SLOT_ICON = { main_hand: 'sword', off_hand: 'shield', head: 'helmet', chest: 'armor', shoulders: 'armor', hands: 'fist', legs: 'boot', feet: 'boot', back: 'wings', accessory: 'star', artifact: 'orb' };
+const itemName = (it) => (it.cid ? EQ.BY_ID[it.cid].name : `${RN(it.rarity)} ${it.slot}`);
+const itemStatText = (it) => (it.cid ? Object.entries(EQ.BY_ID[it.cid].stats).map(([k, v]) => `+${v}% ${k}`).join(' · ') : '');
 let audio = null;
 function sfx(freqs) {
   if (!save.sound) return;
@@ -77,7 +90,7 @@ function fightOnce() {
     const c = 10 + stage * 2 * (boss ? 3 : 1); save.wins++; save.coins += c; save.quests.wins++; sess.wins++; sess.coins += c;
     info.rows.push({ icon: 'coin', label: 'Coins', value: '+' + c, cls: 'good' });
     let drop = '';
-    if (boss || rnd() < 0.15) { const it = addItem(boss ? 'boss' : 'enemy'); drop = ' · ' + itemName(it); sess.gear++; info.rows.push({ icon: SLOT_IC[it.slot], label: 'Gear dropped', value: itemName(it), cls: 'r' + it.rarity }); }
+    if (boss || rnd() < 0.15) { const it = addItem(boss ? 'boss' : 'enemy'); drop = ' · ' + itemName(it); sess.gear++; info.rows.push({ icon: SLOT_ICON[it.slot], label: 'Gear dropped', value: itemName(it), cls: 'r' + it.rarity }); }
     sfx(boss ? [523, 659, 784] : [660]); log(`Stage ${stage}${boss ? ' boss' : ''}: win +${c} coins${drop}`);
   } else log(`Stage ${stage}${boss ? ' boss' : ''}: ${res.winner === 'B' ? 'defeat' : 'draw'}`);
   const prev = save.stage; save.stage = Math.floor(save.wins / WINS_PER_STAGE) + 1;
@@ -150,7 +163,7 @@ function promote(id) {
   if (t >= R.length - 1 || l < P.promoLevelReq(t) || save.coins < P.promoCost(t)) return;
   save.coins -= P.promoCost(t); save.promo[id] = t + 1; store(); refresh();
 }
-function equip(id, slot, itemId) { save.items.forEach((it) => { if (it.owner === id && it.slot === slot) it.owner = null; }); const it = save.items.find((x) => x.id === itemId); if (it) it.owner = id; store(); refresh(); }
+function equip(id, slot, itemId) { save.items.forEach((it) => { if (it.owner === id && it.slot === slot) it.owner = null; }); const it = save.items.find((x) => x.id === itemId); if (it && EQ.canEquip(it, slot, F(id).role)) it.owner = id; store(); refresh(); }
 const ROLES = ['TANK', 'BRAWLER', 'CASTER', 'RUSHER', 'ANGEL'];
 function heroList() {
   const l = FIGHTERS.filter((f) => view.rf === 'ALL' || f.role === view.rf);
@@ -167,11 +180,14 @@ function filters(on) {
 }
 function renderHeroes() {
   const id = view.hero || save.party[0] || 1, f = F(id), l = save.levels[id] || 1, t = save.promo[id] || 0, aura = R[t].aura, inP = save.party.includes(id), list = heroList();
-  const slots = P.SLOTS.map((sl) => {
-    const opts = save.items.filter((it) => it.slot === sl && (!it.owner || it.owner === id)).sort((a, b) => b.rarity - a.rarity), cur = save.items.find((it) => it.slot === sl && it.owner === id);
-    return `<div class="slotbox"><div class="slot ${cur ? rcls(cur.rarity) : ''}" ${cur ? `data-tip="${esc(itemArt(cur).name + ': ' + itemStatText(cur))}" tabindex="0"` : ''}>${cur ? iimg(cur) : ic(SLOT_IC[sl])}<span>${cur ? RN(cur.rarity) : sl}</span></div>
-      <select aria-label="${sl}" data-eq="${id}" data-slot="${sl}" style="width:84px"><option value="">${cur ? 'Unequip' : 'Empty'}</option>${opts.map((it) => `<option value="${it.id}" ${cur && cur.id === it.id ? 'selected' : ''}>${esc(itemArt(it).name)} (${RN(it.rarity)}) ${itemStatText(it)}</option>`).join('')}</select></div>`;
+  const role = f.role, worn = save.items.filter((it) => it.owner === id);
+  const slots = EQ.SLOTS.map((sl) => {
+    const opts = save.items.filter((it) => it.slot === sl && (!it.owner || it.owner === id) && EQ.canEquip(it, sl, role)).sort((a, b) => b.rarity - a.rarity), cur = worn.find((it) => it.slot === sl);
+    const eff = cur ? Math.round(EQ.efficiency(cur, role) * 100) : 0;
+    return `<div class="slotbox"><div class="slot ${cur ? rcls(cur.rarity) : ''}" ${cur ? `data-tip="${esc(itemArt(cur).name + ': ' + itemStatText(cur) + (eff < 100 ? ' (' + eff + '% efficiency)' : ''))}" tabindex="0"` : ''}>${cur ? iimg(cur) : ic(SLOT_ICON[sl])}<span>${cur ? RN(cur.rarity) : EQ.SLOT_NAME[sl]}</span></div>
+      <select aria-label="${EQ.SLOT_NAME[sl]}" data-eq="${id}" data-slot="${sl}" style="width:84px"><option value="">${cur ? 'Unequip' : 'Empty'}</option>${opts.map((it) => `<option value="${it.id}" ${cur && cur.id === it.id ? 'selected' : ''}>${esc(itemArt(it).name)} (${RN(it.rarity)})${EQ.efficiency(it, role) < 1 ? ' 85%' : ''}</option>`).join('')}</select></div>`;
   }).join('');
+  const sc = EQ.setCounts(worn), setRows = EQ.SETS.filter((st) => sc[st.id]).map((st) => `<div class="statrow"><span>${esc(st.name)}</span><b>${sc[st.id]}/${st.pieces.length}</b></div>` + st.bonuses.filter((bn) => sc[st.id] >= bn.need).map((bn) => `<div class="muted sm" style="padding:0 8px 4px">${bn.need}-piece: ${esc(bn.text)}</div>`).join('')).join('');
   const sk = ['Q', 'W', 'E', 'R'].map((k) => { const sd = f.skills[k]; if (!sd) return ''; const need = Sim.SKILL_UNLOCK[k], on = l >= need;
     return `<div class="skill ${on ? '' : 'locked'}"><div class="key">${on ? k : ic('lock')}</div><div><b>${esc(sd.name)}</b><span class="muted sm">${on ? `${esc(sd.type)} · Damage ${esc(sd.damage)} · Cooldown ${Sim.TURN_CD[k]} rounds` : `Unlocks at level ${need}`}</span></div></div>`; }).join('');
   const cost = P.levelCost(l), pc = t < R.length - 1 ? P.promoCost(t) : 0, pl = t < R.length - 1 ? P.promoLevelReq(t) : 0;
@@ -182,7 +198,7 @@ function renderHeroes() {
     <div class="tc" style="margin-bottom:10px"><button class="btn go" data-lv="${id}" ${save.coins < cost ? 'disabled' : ''}>${ic('up')}Level up ${ic('coin')}${cost}</button>
       <button class="btn" data-promo="${id}" ${t >= R.length - 1 || l < pl || save.coins < pc ? 'disabled' : ''}>${t >= R.length - 1 ? 'Max tier' : `Promote ${ic('coin')}${pc} · Lv ${pl}`}</button>
       <button class="btn ${inP ? 'no' : 'go'}" data-tp="${id}">${inP ? 'Remove from squad' : 'Add to squad'}</button></div>
-    <div class="panel-h">Equipment</div><div class="slots" style="margin-bottom:10px">${slots}</div><div class="panel-h">Skills</div>${sk}</div></div>`;
+    <div class="panel-h">Equipment</div><div class="slots" style="margin-bottom:10px">${slots}</div>${setRows ? `<div class="panel-h">Set bonuses</div><div style="margin-bottom:10px">${setRows}</div>` : ''}<div class="panel-h">Skills</div>${sk}</div></div>`;
 }
 
 /* ---------- squad formation ---------- */
@@ -233,7 +249,7 @@ function pull(n) {
   store(); renderSummon(); renderTop();
 }
 const iimg = (it) => `<img class="iart" src="${itemArt(it).src}" alt="">`;
-const icard = (it, delay) => `<div class="icard ${rcls(it.rarity)} ${delay !== undefined ? 'new' : ''}" ${delay !== undefined ? `style="animation-delay:${delay}ms"` : ''}>${iimg(it)}<b class="iname">${esc(itemArt(it).name)}</b><span class="rtxt">${RN(it.rarity)}</span><span style="text-transform:capitalize">${it.slot}</span><span class="muted">${itemStatText(it)}</span>${it.owner ? `<span class="tag">${esc(dname(F(it.owner)))}</span>` : ''}</div>`;
+const icard = (it, delay) => `<div class="icard ${rcls(it.rarity)} ${delay !== undefined ? 'new' : ''}" ${delay !== undefined ? `style="animation-delay:${delay}ms"` : ''}>${iimg(it)}<b class="iname">${esc(itemArt(it).name)}</b><span class="rtxt">${RN(it.rarity)}</span><span>${EQ.SLOT_NAME[it.slot] || it.slot}</span><span class="muted">${itemStatText(it)}</span>${it.cid && EQ.BY_ID[it.cid].effect ? `<span class="muted sm">${esc(EQ.BY_ID[it.cid].effect)}</span>` : ''}${it.owner ? `<span class="tag">${esc(dname(F(it.owner)))}</span>` : ''}</div>`;
 function renderSummon() {
   const tot = P.DROP.gacha.reduce((a, b) => a + b, 0);
   $('s-summon').innerHTML = `<div class="panel tc"><div class="panel-h" style="justify-content:center">${ic('chest')}Summon</div>
@@ -246,8 +262,8 @@ function renderSummon() {
 function sell() { let n = 0; save.items = save.items.filter((it) => { if (!it.owner && it.rarity <= 1) { n++; return false; } return true; }); save.coins += n * 5; log(`Sold ${n} items for ${n * 5} coins`); store(); renderBag(); renderTop(); }
 function renderBag() {
   const items = save.items.filter((it) => view.bagf === 'all' || it.slot === view.bagf).sort((a, b) => b.rarity - a.rarity);
-  $('s-bag').innerHTML = `<div class="panel"><div class="panel-h">${ic('bag')}Bag (${save.items.length})</div>
-    <div class="tabs">${['all', ...P.SLOTS].map((s) => `<button class="tab ${view.bagf === s ? 'on' : ''}" data-bagf="${s}">${s === 'all' ? 'All' : ic(SLOT_IC[s]) + s}</button>`).join('')}</div>
+  $('s-bag').innerHTML = `<div class="panel"><div class="panel-h">${ic('bag')}Bag (${save.items.length}) · Codex ${new Set(save.items.map((i) => i.cid)).size}/${EQ.ITEMS.length}</div>
+    <div class="tabs">${['all', ...EQ.SLOTS].map((s) => `<button class="tab ${view.bagf === s ? 'on' : ''}" data-bagf="${s}">${s === 'all' ? 'All' : ic(SLOT_ICON[s]) + EQ.SLOT_NAME[s]}</button>`).join('')}</div>
     <div class="grid" style="margin-bottom:10px">${items.map((it) => icard(it)).join('') || '<p class="muted">No gear here yet. Win battles or summon.</p>'}</div>
     <button class="btn sm ghost" data-sell="1">Sell unequipped common and uncommon (${ic('coin')}5 each)</button></div>`;
 }
@@ -317,7 +333,7 @@ async function pvpFight(i) {
   } else save.pvp.rating = Math.max(0, save.pvp.rating + P.ratingDelta(won));
   mountArena($('arena-slot2'));
   const info = { win: won, label: 'Arena vs ' + o.name, rows: [{ icon: 'trophy', label: 'Rating', value: `${before} → ${save.pvp.rating}`, cls: won ? 'good' : '' }], acts: [{ label: 'Back to arena', cls: 'go', fn: () => renderArena() }] };
-  if (won) { save.pvp.wins++; const it = addItem('pvp'); save.coins += 30; info.rows.push({ icon: 'coin', label: 'Coins', value: '+30', cls: 'good' }, { icon: SLOT_IC[it.slot], label: 'Gear dropped', value: itemName(it), cls: 'r' + it.rarity }); log(`Arena vs ${o.name}: win, rating ${save.pvp.rating}, +30 coins, ${itemName(it)}`); }
+  if (won) { save.pvp.wins++; const it = addItem('pvp'); save.coins += 30; info.rows.push({ icon: 'coin', label: 'Coins', value: '+30', cls: 'good' }, { icon: SLOT_ICON[it.slot], label: 'Gear dropped', value: itemName(it), cls: 'r' + it.rarity }); log(`Arena vs ${o.name}: win, rating ${save.pvp.rating}, +30 coins, ${itemName(it)}`); }
   else { save.pvp.losses++; log(`Arena vs ${o.name}: defeat, rating ${save.pvp.rating}`); }
   info.rows.push({ icon: 'swords', label: 'Rounds', value: `${res.time} (${res.actions} actions)` });
   save.pvp.opps.splice(i, 1); store(); renderTop();

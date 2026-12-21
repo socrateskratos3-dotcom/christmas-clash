@@ -1,8 +1,5 @@
-// Item artwork and names from the approved Equipment Armory catalog. Presentation only: game stats still come from progress.js.
-const ITEM_ART = {"weapon": [["W001", "Ironfang", 0], ["W002", "Oakwhisper", 0], ["W003", "Apprentice's Primer", 0], ["W004", "Guardwall", 0], ["W005", "Steelguard", 1], ["W006", "Windrunner", 1], ["W007", "Embercoil", 1], ["W008", "Mercy's Promise", 1], ["W009", "Frostbite", 2], ["W010", "Moonpiercer", 2], ["W011", "Nightfang", 2], ["W012", "Stormcall", 2], ["W013", "Voidbreaker", 3], ["W014", "Dragonspine", 3], ["W015", "Starfall Repeater", 3], ["W016", "Tempest Scripture", 3], ["W017", "Dragonbane", 4], ["W018", "Celestial Longbow", 4], ["W019", "Aegisfall", 4], ["W020", "Soulreaver", 4], ["W021", "Worldtree Staff", 5], ["W022", "Sunforged Verdict", 5], ["W023", "Eternity's Edge", 5], ["W024", "Seraphim's Hymn", 5], ["W025", "The First Blade", 6], ["W026", "Silence Between Stars", 6], ["W027", "Codex of Unwritten Worlds", 6], ["W028", "The Last Bastion", 6], ["W029", "Godfall Reapers", 6], ["W030", "Crown of the Tempest", 6]], "head": [["A001", "Recruit's Iron Helm", 0], ["A003", "Trailhide Hood", 0], ["A011", "Arcanist's Hood", 2], ["A017", "Immortal's Crownplate", 4], ["A021", "Abyssal Warhelm", 5], ["A024", "Astral Archmage Crown", 5], ["A027", "Crown of the Hollow King", 6]], "armor": [["A002", "Soldier's Ironplate", 0], ["A004", "Novice's Robe", 0], ["A006", "Windstalker Vest", 1], ["A008", "Pilgrim's Vestments", 1], ["A013", "Dragonhide Chestplate", 3], ["A015", "Celestial Robes", 3], ["A020", "Seraphic Vestments", 4], ["A022", "Phoenix Rebirth Armor", 5], ["A025", "The Nameless Aegis", 6], ["A028", "Worldskin Raiment", 6]], "boots": [["A009", "Frostguard Greaves", 2], ["A010", "Duskrunner Boots", 2], ["A019", "Verdant Sovereign Legguards", 4], ["A029", "Endwalker Greaves", 6]]};
+// Item artwork lookup for catalog items (presentation only).
 function itemArt(it) {
-  const pool = ITEM_ART[it.slot] || [], n = parseInt(String(it.id).replace(/\D/g, ''), 10) || 0;
-  const d = Math.min(...pool.map((p) => Math.abs(p[2] - it.rarity))), c = pool.filter((p) => Math.abs(p[2] - it.rarity) === d);
-  const p = c[n % c.length];
-  return { src: 'assets/items/' + p[0] + '.webp', name: p[1] };
+  const o = Equipment.BY_ID[it.cid];
+  return { src: 'assets/items/' + it.cid + '.webp', name: o ? o.name : it.cid };
 }
