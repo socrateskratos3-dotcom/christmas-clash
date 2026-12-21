@@ -390,10 +390,12 @@ if (offline) openModal({ title: 'Welcome back', body: `<p class="muted">Away for
 (function () {
   const ids = [1, 6, 12, 20, 33]; $('tline').innerHTML = ids.map((i) => `<img src="${artUrl(i)}" alt="">`).join('');
   const sn = $('tsnow'); for (let i = 0; i < 30; i++) { const e = document.createElement('i'); e.className = 'flake'; e.style.cssText = `left:${(i * 3.4) % 100}%;--s:${3 + (i % 4) * 2}px;animation-duration:${5 + (i % 6)}s;animation-delay:${-(i % 8)}s`; sn.appendChild(e); }
-  const urls = FIGHTERS.map((f) => artUrl(f.id)); let done = 0; const bar = $('loadbar').firstElementChild, btn = $('enter');
-  let isReady = false; const ready = () => { if (isReady) return; isReady = true; btn.disabled = false; $('loadtxt').textContent = 'Ready'; btn.focus(); };
-  const tick = () => { done++; bar.style.width = Math.round(done / urls.length * 100) + '%'; $('loadbar').setAttribute('aria-valuenow', Math.round(done / urls.length * 100)); $('loadtxt').textContent = `Loading ${done}/${urls.length}`; if (done >= urls.length) ready(); };
+  // Only the title art and fonts gate the Enter button; the rest of the roster loads in the background.
+  const urls = ids.map(artUrl); let done = 0; const bar = $('loadbar').firstElementChild, btn = $('enter');
+  let isReady = false; const ready = () => { if (isReady) return; isReady = true; bar.style.width = '100%'; btn.disabled = false; $('loadtxt').textContent = 'Ready'; btn.focus(); FIGHTERS.forEach((f) => { new Image().src = artUrl(f.id); }); };
+  const tick = () => { done++; bar.style.width = Math.round(done / (urls.length + 1) * 100) + '%'; if (done >= urls.length + 1) ready(); };
   urls.forEach((u) => { const im = new Image(); im.onload = im.onerror = tick; im.src = u; });
-  setTimeout(ready, 8000);
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(tick, tick);
+  setTimeout(ready, 2000);
   btn.onclick = () => { if (!save.soundSet) { save.sound = true; save.soundSet = true; store(); renderTop(); } sfx([523, 659, 784, 1047]); $('title').classList.add('out'); setTimeout(() => $('title').remove(), 700); };
 })();
