@@ -6,14 +6,15 @@
 <meta name="theme-color" content="#0a1030">
 <title>Christmas Clash: Idle RPG</title>
 <link rel="icon" href="data:,">
+<link rel="preload" as="image" href="assets/fighters/01.webp">
 <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
 <div id="title">
   <div class="tlogo">Christmas<br>Clash</div>
   <div class="tsub">IDLE RPG</div>
-  <div id="tline"></div>
-  <div class="bar" id="loadbar" role="progressbar" aria-label="Loading"><i style="width:0"></i></div>
+  <div id="tline"><img src="assets/fighters/01.webp" alt=""><img src="assets/fighters/06.webp" alt=""><img src="assets/fighters/12.webp" alt=""><img src="assets/fighters/20.webp" alt=""><img src="assets/fighters/33.webp" alt=""></div>
+  <div class="bar" id="loadbar" role="progressbar" aria-label="Loading"><i style="width:0;animation:ldfake 2s ease-out forwards"></i></div>
   <div id="loadtxt">Loading</div>
   <button class="btn go big" id="enter" disabled>Enter</button>
   <div id="tsnow"></div>
@@ -55,13 +56,13 @@
   </div>
 </div>
 <div id="arena" hidden></div>
-<script src="config.js"></script>
-<script src="data/fighters.js"></script>
-<script src="src/sim.js"></script>
-<script src="src/progress.js"></script>
-<script src="src/icons.js"></script>
-<script src="src/ui-kit.js"></script>
-<script src="src/battle-view.js"></script>
-<script src="src/app.js"></script>
+<script defer src="config.js"></script>
+<script defer src="data/fighters.js"></script>
+<script defer src="src/sim.js"></script>
+<script defer src="src/progress.js"></script>
+<script defer src="src/icons.js"></script>
+<script defer src="src/ui-kit.js"></script>
+<script defer src="src/battle-view.js"></script>
+<script defer src="src/app.js"></script>
 </body>
 </html>
