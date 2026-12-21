@@ -6,7 +6,6 @@ const today = () => new Date().toISOString().slice(0, 10);
 const fresh = () => ({ party: [], stage: 1, wins: 0, coins: 300, ts: Date.now(), battles: 0, levels: {}, promo: {}, items: [], nextItem: 1, pity: 0, speed: 1, sound: false,
   quests: { day: today(), wins: 0, pulls: 0, levels: 0, claimed: [] }, pvp: { rating: 1000, wins: 0, losses: 0, opps: [], seed: 1, uid: '', name: 'Player' } });
 let save = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {});
-save.party = normalizeParty(save.party);
 if (!save.pvp.uid) save.pvp.uid = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
 if (!save.pvp.name) save.pvp.name = 'Player';
 if (save.quests.day !== today()) save.quests = { day: today(), wins: 0, pulls: 0, levels: 0, claimed: [] };
@@ -20,6 +19,7 @@ function normalizeParty(ids) {
   while (front.length < 2 && back.length > 2) { const k = back.reduce((b, id, i) => (F(id).hp > F(back[b]).hp ? i : b), 0); front.push(back.splice(k, 1)[0]); }
   return front.concat(back);
 }
+save.party = normalizeParty(save.party);
 const store = () => { save.ts = Date.now(); localStorage.setItem(KEY, JSON.stringify(save)); };
 const rnd = Math.random;
 const artUrl = (id) => `assets/fighters/${String(id).padStart(2, '0')}.webp`;
