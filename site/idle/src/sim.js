@@ -70,10 +70,30 @@ function simulate(partyA, partyB, opts = {}) {
   const ev = []; // replay events (only when opts.record)
   const rounds = []; // acting order of each round
   let n = 0, round = 0;
+  // Optional per-unit mods (gear stats and passives). A separate random stream keeps units without mods bit-identical.
+  const rng2 = mulberry32((opts.seed ?? 1) ^ 0x5bd1e995);
+  const mA = opts.modsA || [], mB = opts.modsB || [];
+  A.forEach((x, i) => { x.mods = mA[i] || null; }); B.forEach((x, i) => { x.mods = mB[i] || null; });
   const hit = (u, target, k, skill, dmg, aoe, lead) => {
+    let miss = false, crit = false, surv = false;
+    if (u.mods || target.mods) {
+      const um = u.mods, tm = target.mods;
+      if (um) {
+        if (um.crit && rng2() < um.crit) { dmg *= 1 + (um.critDmg || 0.5); crit = true; }
+        if (um.boss && opts.boss && target.side === 1) dmg *= 1 + um.boss;
+        if (um.lowHp && target.hp / target.maxHp < um.lowHp.thr) dmg *= 1 + um.lowHp.bonus;
+        if (um.selfLow && u.hp / u.maxHp < um.selfLow.thr) dmg *= 1 + um.selfLow.bonus;
+        if (um.first && !u.opened) { dmg *= 1 + um.first; u.opened = true; }
+      }
+      if (tm) {
+        if (tm.evade && rng2() < tm.evade) { dmg = 0; miss = true; }
+        else { let dr = (tm.dr || 0) * (1 - ((um && um.pen) || 0)); if (tm.lowDr && target.hp / target.maxHp < tm.lowDr.thr) dr += tm.lowDr.dr; dmg *= 1 - Math.min(0.75, dr); }
+      }
+    }
     target.hp -= dmg;
+    if (target.hp <= 0 && target.mods && target.mods.survive && !target.survived) { target.survived = true; target.hp = target.maxHp * target.mods.survive; surv = true; }
     if (opts.record) ev.push({ n, r: round, k, s: u.side, i: u.idx, ts: target.side, ti: target.idx, d: dmg,
-      hp: Math.max(0, target.hp), max: target.maxHp, role: u.role, ty: skill ? skill.type : 'Special', aoe: !!aoe, lead: !!lead });
+      hp: Math.max(0, target.hp), max: target.maxHp, role: u.role, ty: skill ? skill.type : 'Special', aoe: !!aoe, lead: !!lead, ...(miss ? { miss: 1 } : {}), ...(crit ? { crit: 1 } : {}), ...(surv ? { surv: 1 } : {}) });
     u.meter += dmg;
     if (target.hp <= 0 && !target.dead) {
       target.dead = true;
@@ -102,7 +122,11 @@ function simulate(partyA, partyB, opts = {}) {
       s.ready = round + TURN_CD[k];
       if (RANGED[u.role] && k === 'E') {
         foes.forEach((foe, c) => hit(u, foe, k, s, dmg * AOE_FACTOR, true, c === 0)); // area spell: every enemy takes a share
-      } else hit(u, target, k, s, dmg, false, true);
+      } else {
+        hit(u, target, k, s, dmg, false, true);
+        const ex = u.mods && u.mods.extra;
+        if (ex && round >= (u.extraReady || 0) && !target.dead && rng2() < ex.chance) { u.extraReady = round + ex.cd; hit(u, target, k, s, dmg * ex.mult, false, false); }
+      }
       if (u.meter >= SPECIAL_METER) {
         for (const foe of foes) if (!foe.dead) hit(u, foe, 'X', null, SPECIAL_DMG * u.power * DMG_SCALE, true, false);
         u.meter = 0;

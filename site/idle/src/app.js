@@ -1,7 +1,8 @@
 'use strict';
 // Game state, rules and screens. Rules (combat, progression, rewards, saves) are unchanged from the original build;
 // only presentation and layout were redesigned. See docs/AUDIT.md.
-const P = Progress, R = P.RARITIES, KEY = 'cc-idle-rpg-v2', BATTLE_SEC = 6, OFFLINE_CAP = 8 * 3600, WINS_PER_STAGE = 10, STAGES_PER_CHAPTER = 10, DISP = 100;
+const ACCT = (JSON.parse(localStorage.getItem('cc-idle-auth') || 'null') || {}).user || ''; // progress is saved per signed-in account on this device
+const P = Progress, R = P.RARITIES, KEY = 'cc-idle-rpg-v2' + (ACCT ? ':' + ACCT : ''), BATTLE_SEC = 6, OFFLINE_CAP = 8 * 3600, WINS_PER_STAGE = 10, STAGES_PER_CHAPTER = 10, DISP = 100;
 const today = () => new Date().toISOString().slice(0, 10);
 const fresh = () => ({ party: [], stage: 1, wins: 0, coins: 300, ts: Date.now(), battles: 0, levels: {}, promo: {}, items: [], nextItem: 1, pity: 0, speed: 1, sound: false,
   quests: { day: today(), wins: 0, pulls: 0, levels: 0, claimed: [] }, pvp: { rating: 1000, wins: 0, losses: 0, opps: [], seed: 1, uid: '', name: 'Player' } });
@@ -40,7 +41,7 @@ const heroPower = (id) => F(id).power * P.statsFor(save, id).power * DISP * 10;
 const heroHp = (id) => F(id).hp * P.statsFor(save, id).hp * DISP;
 const heroSpeed = (id) => Math.round(Sim.baseSpeed(F(id)) * P.statsFor(save, id).speed);
 const rcls = (r) => 'r' + r;
-const step = () => save.wins % WINS_PER_STAGE + 1, isBoss = () => step() === WINS_PER_STAGE;
+const step = () => save.wins % WINS_PER_STAGE + 1, isBoss = () => step() === WINS_PER_STAGE && !(save.farm > 0); // after a lost boss fight the next battles are regular farm fights
 const chapter = () => Math.floor((save.stage - 1) / STAGES_PER_CHAPTER) + 1;
 const stageLabel = (s) => `${Math.floor((s - 1) / STAGES_PER_CHAPTER) + 1}-${((s - 1) % STAGES_PER_CHAPTER) + 1}`;
 const sess = { battles: 0, wins: 0, coins: 0, gear: 0, start: Date.now() };
@@ -80,19 +81,21 @@ function showIdleArena() {
 }
 function fightOnce() {
   if (!save.party.length) return 3000;
-  const seed = save.battles + 1, boss = isBoss(), stage = save.stage, A = save.party.slice(), Bf = enemyParty(seed);
-  const res = Sim.simulate(A.map(F), Bf, { seed, record: true, multA: partyMult(), multB: enemyMult(), levelsA: A.map((id) => save.levels[id] || 1), levelsB: stage * 2 });
+  const farm = save.farm > 0, seed = save.battles + 1, boss = isBoss(), stage = save.stage, A = save.party.slice(), Bf = enemyParty(seed);
+  const res = Sim.simulate(A.map(F), Bf, { seed, record: true, multA: partyMult(), multB: enemyMult(), levelsA: A.map((id) => save.levels[id] || 1), levelsB: stage * 2, modsA: A.map((id) => P.modsFor(save, id)), boss });
   save.battles++; sess.battles++;
   const info = { win: res.winner === 'A', label: `Stage ${stageLabel(stage)}${boss ? ' · Boss' : ''}`, rows: [], acts: [] };
   const dmg = A.map(() => 0); res.ev.forEach((e) => { if (e.s === 0) dmg[e.i] += e.d * DISP; });
   const mv = dmg.indexOf(Math.max(...dmg));
   if (res.winner === 'A') {
-    const c = 10 + stage * 2 * (boss ? 3 : 1); save.wins++; save.coins += c; save.quests.wins++; sess.wins++; sess.coins += c;
+    const c = 10 + stage * 2 * (boss ? 3 : 1); if (!farm) save.wins++; save.coins += c; save.quests.wins++; sess.wins++; sess.coins += c;
     info.rows.push({ icon: 'coin', label: 'Coins', value: '+' + c, cls: 'good' });
     let drop = '';
     if (boss || rnd() < 0.15) { const it = addItem(boss ? 'boss' : 'enemy'); drop = ' · ' + itemName(it); sess.gear++; info.rows.push({ icon: SLOT_ICON[it.slot], label: 'Gear dropped', value: itemName(it), cls: 'r' + it.rarity }); }
     sfx(boss ? [523, 659, 784] : [660]); log(`Stage ${stage}${boss ? ' boss' : ''}: win +${c} coins${drop}`);
   } else log(`Stage ${stage}${boss ? ' boss' : ''}: ${res.winner === 'B' ? 'defeat' : 'draw'}`);
+  if (farm) { save.farm--; info.rows.push({ icon: 'coin', label: 'Farm battle', value: save.farm ? save.farm + ' more before the boss' : 'Boss next' }); }
+  else if (boss && res.winner !== 'A') { save.farm = 5; info.rows.push({ icon: 'coin', label: 'Boss too strong', value: 'Farm 5 battles to level up' }); }
   const prev = save.stage; save.stage = Math.floor(save.wins / WINS_PER_STAGE) + 1;
   if (save.stage > prev) info.rows.push({ icon: 'star', label: 'Stage cleared', value: 'Next: ' + stageLabel(save.stage), cls: 'good' });
   info.rows.push({ icon: 'swords', label: 'Rounds', value: `${res.time} (${res.actions} actions)` }, { icon: 'bolt', label: 'Damage dealt', value: fmt(dmg.reduce((a, b) => a + b, 0)) },
@@ -187,6 +190,9 @@ function renderHeroes() {
     return `<div class="slotbox"><div class="slot ${cur ? rcls(cur.rarity) : ''}" ${cur ? `data-tip="${esc(itemArt(cur).name + ': ' + itemStatText(cur) + (eff < 100 ? ' (' + eff + '% efficiency)' : ''))}" tabindex="0"` : ''}>${cur ? iimg(cur) : ic(SLOT_ICON[sl])}<span>${cur ? RN(cur.rarity) : EQ.SLOT_NAME[sl]}</span></div>
       <select aria-label="${EQ.SLOT_NAME[sl]}" data-eq="${id}" data-slot="${sl}" style="width:84px"><option value="">${cur ? 'Unequip' : 'Empty'}</option>${opts.map((it) => `<option value="${it.id}" ${cur && cur.id === it.id ? 'selected' : ''}>${esc(itemArt(it).name)} (${RN(it.rarity)})${EQ.efficiency(it, role) < 1 ? ' 85%' : ''}</option>`).join('')}</select></div>`;
   }).join('');
+  const mods = P.modsFor(save, id), pct = (v) => Math.round(v * 100) + '%';
+  const combat = (mods ? [mods.dr && row('shield', 'Damage reduction', pct(mods.dr)), mods.evade && row('wings', 'Evade', pct(mods.evade)), mods.crit && row('bolt', 'Crit chance / damage', pct(mods.crit) + ' / +' + pct(mods.critDmg)), mods.pen && row('dagger', 'Penetration', pct(mods.pen))].filter(Boolean).join('') : '') +
+    worn.filter((it) => EQ.BY_ID[it.cid].effect).map((it) => `<div class="statrow"><span>${esc(itemArt(it).name)}</span><b style="font-size:12px;color:${EQ.PASSIVES[it.cid] ? 'var(--good)' : 'var(--muted)'}">${EQ.PASSIVES[it.cid] ? 'Active' : 'Text only'}</b></div><div class="muted sm" style="padding:0 8px 4px">${esc(EQ.BY_ID[it.cid].effect)}</div>`).join('');
   const sc = EQ.setCounts(worn), setRows = EQ.SETS.filter((st) => sc[st.id]).map((st) => `<div class="statrow"><span>${esc(st.name)}</span><b>${sc[st.id]}/${st.pieces.length}</b></div>` + st.bonuses.filter((bn) => sc[st.id] >= bn.need).map((bn) => `<div class="muted sm" style="padding:0 8px 4px">${bn.need}-piece: ${esc(bn.text)}</div>`).join('')).join('');
   const sk = ['Q', 'W', 'E', 'R'].map((k) => { const sd = f.skills[k]; if (!sd) return ''; const need = Sim.SKILL_UNLOCK[k], on = l >= need;
     return `<div class="skill ${on ? '' : 'locked'}"><div class="key">${on ? k : ic('lock')}</div><div><b>${esc(sd.name)}</b><span class="muted sm">${on ? `${esc(sd.type)} · Damage ${esc(sd.damage)} · Cooldown ${Sim.TURN_CD[k]} rounds` : `Unlocks at level ${need}`}</span></div></div>`; }).join('');
@@ -198,7 +204,7 @@ function renderHeroes() {
     <div class="tc" style="margin-bottom:10px"><button class="btn go" data-lv="${id}" ${save.coins < cost ? 'disabled' : ''}>${ic('up')}Level up ${ic('coin')}${cost}</button>
       <button class="btn" data-promo="${id}" ${t >= R.length - 1 || l < pl || save.coins < pc ? 'disabled' : ''}>${t >= R.length - 1 ? 'Max tier' : `Promote ${ic('coin')}${pc} · Lv ${pl}`}</button>
       <button class="btn ${inP ? 'no' : 'go'}" data-tp="${id}">${inP ? 'Remove from squad' : 'Add to squad'}</button></div>
-    <div class="panel-h">Equipment</div><div class="slots" style="margin-bottom:10px">${slots}</div>${setRows ? `<div class="panel-h">Set bonuses</div><div style="margin-bottom:10px">${setRows}</div>` : ''}<div class="panel-h">Skills</div>${sk}</div></div>`;
+    <div class="panel-h">Equipment</div><div class="slots" style="margin-bottom:10px">${slots}</div>${combat ? `<div class="panel-h">Combat</div><div style="margin-bottom:10px">${combat}</div>` : ''}${setRows ? `<div class="panel-h">Set bonuses</div><div style="margin-bottom:10px">${setRows}</div>` : ''}<div class="panel-h">Skills</div>${sk}</div></div>`;
 }
 
 /* ---------- squad formation ---------- */
@@ -295,7 +301,7 @@ async function signIn(create) {
     if (!j.access_token) { log(create ? 'Could not create the account (name may be taken).' : 'Wrong username or password.'); toast(create ? 'Could not create account' : 'Wrong username or password', 'x'); return; }
     setAuth(j, u);
     if (create) { const c = await rpc('claim_username', { name: u }); if (c !== 'ok' && c !== 'already') log('Username problem: ' + c); }
-    log('Signed in as ' + u + '. Upload your team to join the arena.'); renderArena();
+    store(); location.reload(); // reload so this account loads its own progress
   } catch (e) { log('Could not reach the server.'); toast('Could not reach the server', 'x'); }
 }
 async function uploadTeam() {
@@ -325,7 +331,7 @@ async function showBoard() {
 async function pvpFight(i) {
   const o = save.pvp.opps[i]; if (!o || save.party.length !== 5) { log('Pick a full squad of 5 first.'); return; }
   const seed = save.pvp.seed++, A = save.party.slice();
-  const res = Sim.simulate(A.map(F), o.party.map(F), { seed, record: true, multA: partyMult(), multB: { hp: o.hp, power: o.power, speed: o.speed }, levelsA: A.map((id) => save.levels[id] || 1), levelsB: o.lv || 20 });
+  const res = Sim.simulate(A.map(F), o.party.map(F), { seed, record: true, multA: partyMult(), multB: { hp: o.hp, power: o.power, speed: o.speed }, levelsA: A.map((id) => save.levels[id] || 1), levelsB: o.lv || 20, modsA: A.map((id) => P.modsFor(save, id)) });
   const won = res.winner === 'A', before = save.pvp.rating;
   if (o.uid && auth) {
     try { const r = await rpc('idle_submit_result', { p_opp: o.uid, p_won: won }); if (r.ok) save.pvp.rating = r.rating; else { log('Result not counted: ' + r.error); return; } }
@@ -376,7 +382,7 @@ function show(name) {
 }
 function stepHero(dir) { const l = heroList(), cur = view.hero || save.party[0] || 1, i = Math.max(0, l.findIndex((f) => f.id === cur)); view.hero = l[(i + dir + l.length) % l.length].id; renderHeroes(); }
 const ACT = {
-  go: toggleRun, out: () => { clearAuth(); renderArena(); }, upload: uploadTeam, board: showBoard, si: () => signIn(false), su: () => signIn(true),
+  go: toggleRun, out: () => { store(); clearAuth(); location.reload(); }, upload: uploadTeam, board: showBoard, si: () => signIn(false), su: () => signIn(true),
   refresh: () => refreshOpps(false), export: () => { if (save.party.length !== 5) { toast('Squad needs 5 heroes', 'lock'); return; } teamModal(false); }, import: () => teamModal(true),
 };
 document.addEventListener('click', (e) => {

@@ -65,6 +65,12 @@
     if (EQ && worn.length) { const b = EQ.setBonus(worn); s.hp += b.hp; s.power += b.power; s.speed += b.speed; }
     return s;
   }
+  // Combat modifiers (defense, crit, evade, passives) for the battle engine; null when the hero has none.
+  function modsFor(save, fighterId) {
+    const role = root.Progress && root.Progress.roleOf ? root.Progress.roleOf(fighterId) : null;
+    if (!EQ || !role) return null;
+    return EQ.modsFor((save.items || []).filter((it) => it.owner === fighterId && it.cid), role);
+  }
   // PvP: asynchronous saved teams. Opponents are snapshots { name, party, hp, power, speed }.
   const NAMES = ['Frost Guard', 'Candy Raiders', 'Holly Knights', 'Snow Syndicate', 'Ember Elves', 'Tinsel Titans'];
   function ghostOpponents(rating, rng, nFighters, n) {
@@ -90,6 +96,6 @@
     return { name: String(t.name || 'Imported team').slice(0, 24), party: t.party, hp: num(t.hp), power: num(t.power), speed: num(t.speed) };
   }
   root.Progress = { ghostOpponents, ratingDelta, exportTeam, importTeam, RARITIES, SLOTS, DROP, GACHA_COST, GACHA_PITY, pickRarity, randomItem, itemStats,
-    levelCost, promoCost, promoLevelReq, statsFor };
+    levelCost, promoCost, promoLevelReq, statsFor, modsFor };
   if (typeof module !== 'undefined') module.exports = root.Progress;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -35,8 +35,8 @@
     const v = M[t][CLS.indexOf(c)]; return v === 'P' ? 1 : v === 'A' ? 0.85 : 0;
   }
   // Document stats feed the three multipliers the battle engine understands: hp, power, speed.
-  const HP = { 'HP': 1, 'DEF': 1, 'Magic DEF': 1, 'Damage Reduction': 1, 'Block Rate': 1, 'Block': 1, 'Resistance': 0.5, 'Evasion': 0.5 };
-  const PW = { 'ATK': 1, 'Magic ATK': 1, 'Skill Damage': 1, 'Crit Rate': 0.5, 'Crit Damage': 0.5, 'Penetration': 0.5, 'Accuracy': 0.5, 'Healing': 0.5, 'Energy Regen': 0.25, 'Cooldown Reduction': 0.25 };
+  const HP = { 'HP': 1, 'Resistance': 0.5 }; // DEF, Evasion, Crit and Penetration are real combat stats now (see modsFor)
+  const PW = { 'ATK': 1, 'Magic ATK': 1, 'Skill Damage': 1, 'Accuracy': 0.5, 'Healing': 0.5, 'Energy Regen': 0.25, 'Cooldown Reduction': 0.25 };
   function toMult(stats, scale) {
     const o = { hp: 0, power: 0, speed: 0 };
     for (const [k, v] of Object.entries(stats || {})) {
@@ -55,10 +55,35 @@
     SETS.forEach((st) => { const n = st.pieces.filter((p) => have.has(p)).length; if (n) c[st.id] = n; });
     return c;
   }
-  function setBonus(items) {
-    const out = { hp: 0, power: 0, speed: 0 }, c = setCounts(items);
-    SETS.forEach((s) => (s.bonuses || []).forEach((b) => { if ((c[s.id] || 0) >= b.need) { const m = toMult(b.stats, 1); out.hp += m.hp; out.power += m.power; out.speed += m.speed; } }));
+  function setStats(items) {
+    const out = {}, c = setCounts(items);
+    SETS.forEach((st) => (st.bonuses || []).forEach((b) => { if ((c[st.id] || 0) >= b.need) for (const [k, v] of Object.entries(b.stats)) out[k] = (out[k] || 0) + v; }));
     return out;
+  }
+  function setBonus(items) { return toMult(setStats(items), 1); }
+  // Passive effects implemented by the battle engine. Values are proposals (the document gives no numbers) and live here only.
+  const PASSIVES = {
+    W017: { boss: 0.25 }, R009: { boss: 0.15 },                      // bonus damage against bosses
+    W020: { lowHp: { thr: 0.3, bonus: 0.3 } }, W011: { lowHp: { thr: 0.5, bonus: 0.15 } }, // bonus damage against low-HP enemies
+    R006: { selfLow: { thr: 0.4, bonus: 0.2 } },                      // bonus damage while own HP is low
+    W023: { extra: { chance: 0.2, mult: 0.5, cd: 2 } },               // occasional additional strike
+    A017: { lowDr: { thr: 0.4, dr: 0.15 } },                          // reduced damage below 40% HP
+    A023: { first: 0.3 },                                             // first strike bonus
+    W028: { survive: 0.15 }, A022: { survive: 0.3 }, X016: { survive: 0.1 }, // survive one lethal hit per battle
+  };
+  // Combat modifiers for one hero from equipped items (role decides efficiency) and set bonuses. null when none.
+  function modsFor(items, role) {
+    const st = {}, add = (stats, e) => { for (const [k, v] of Object.entries(stats)) st[k] = (st[k] || 0) + v * e; };
+    const m = {}, pas = [];
+    items.forEach((it) => { const o = BY_ID[it.cid], e = o ? efficiency(it, role) : 0; if (!o || !e) return; add(o.stats, e); if (PASSIVES[o.id]) pas.push(PASSIVES[o.id]); });
+    add(setStats(items), 1);
+    const def = (st['DEF'] || 0) + (st['Magic DEF'] || 0) + (st['Damage Reduction'] || 0) + (st['Block Rate'] || 0) + (st['Block'] || 0);
+    if (def) m.dr = Math.min(0.6, def / (def + 100));
+    if (st['Evasion']) m.evade = Math.min(0.5, st['Evasion'] / 100);
+    if (st['Crit Rate']) { m.crit = Math.min(0.75, st['Crit Rate'] / 100); m.critDmg = 0.5 + (st['Crit Damage'] || 0) / 100; }
+    if (st['Penetration']) m.pen = Math.min(0.5, st['Penetration'] / 100);
+    pas.forEach((p) => { for (const [k, v] of Object.entries(p)) { if (k === 'survive') m.survive = Math.max(m.survive || 0, v); else if (typeof v === 'number') m[k] = (m[k] || 0) + v; else m[k] = v; } });
+    return Object.keys(m).length ? m : null;
   }
   // Heroes can fill a slot only if the catalog has an item for it; slotless catalog entries are rejected by the validator.
   function validate() {
@@ -67,7 +92,7 @@
     SETS.forEach((s) => s.pieces.forEach((p) => { if (!ids.has(p)) errs.push('set piece ' + p); }));
     return errs;
   }
-  const api = { ITEMS, SETS, BY_ID, SLOTS, SLOT_NAME, ROLE_CLASS, SET_OF, efficiency, itemBonus, canEquip, setCounts, setBonus, toMult, validate };
+  const api = { ITEMS, SETS, BY_ID, SLOTS, SLOT_NAME, ROLE_CLASS, SET_OF, efficiency, itemBonus, canEquip, setCounts, setBonus, setStats, modsFor, PASSIVES, toMult, validate };
   root.Equipment = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

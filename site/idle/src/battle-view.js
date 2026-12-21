@@ -118,7 +118,8 @@ function applyHit(e, tu, tc) {
   tu.classList.add('hit'); setTimeout(() => tu.classList.remove('hit'), 140);
   hpBar(tc, e.ti, e.hp / e.max);
   const [x, y] = pos(tu);
-  fxEl('dmg' + (e.k === 'X' ? ' sp' : ''), x, y - 6, '-' + fmt(e.d * DISP), 1000);
+  fxEl('dmg' + (e.k === 'X' || e.crit ? ' sp' : ''), x, y - 6, e.miss ? 'Miss' : (e.crit ? 'Crit -' : '-') + fmt(e.d * DISP), 1000);
+  if (e.surv) fxEl('dmg sp', x, y - 14, 'Saved!', 1200);
   fxEl('spark' + (e.k === 'X' ? ' big' : ''), x, y, '', 350, e.k === 'X' ? null : { background: sigCol(actorId(e), e.k, 85) });
   if (e.k === 'X' && !REDUCED) {
     const a = $('arena');
