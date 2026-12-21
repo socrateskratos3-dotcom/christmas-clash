@@ -120,6 +120,6 @@ function simulate(partyA, partyB, opts = {}) {
     units: { A: A.map((x) => x.maxHp), B: B.map((x) => x.maxHp) }, speeds: { A: A.map((x) => Math.round(x.spd)), B: B.map((x) => Math.round(x.spd)) } };
 }
 
-const api = { simulate, mulberry32, parseDamage, SKILL_UNLOCK, baseSpeed };
+const api = { simulate, mulberry32, parseDamage, SKILL_UNLOCK, baseSpeed, TURN_CD };
 if (typeof module !== 'undefined') module.exports = api;
 else window.Sim = api;
