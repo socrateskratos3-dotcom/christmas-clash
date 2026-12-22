@@ -159,6 +159,7 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
  .mshow{min-height:340px}.mshow img{height:320px}.mshow .ring{width:280px;height:280px}
 }
 @media (max-width:520px){.modes{grid-template-columns:1fr}.roster{grid-template-columns:repeat(3,1fr)}.btn.xl{padding:18px 30px}}
+@media (max-width:520px){.nav .right .ghost{display:none}}
 /* ---------- patch notes ---------- */
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}.pgrid.two{grid-template-columns:1fr 1fr}
 .pcard h3,.pcard h4{margin:0 0 10px;font-family:var(--disp);letter-spacing:.04em;font-size:22px}
@@ -190,7 +191,7 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
  <div class="right" style="display:flex;gap:10px;align-items:center">
   <button class="ico" id="music" type="button" aria-pressed="false" title="Music off" aria-label="Background music"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.2l12-2.4v12.7a3 3 0 1 1-2-2.83V6.04L9 7.64z"/></svg></button>
   <a class="btn sm ghost" href="play.html?cards=1">Card Battle</a>
-  <a class="btn sm" href="play.html">Play now</a>
+  <a class="btn sm" href="v2/">Play V2</a>
  </div>
 </div></nav>
 
@@ -204,9 +205,9 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
   <h1><span class="a">Christmas</span><span class="b">Clash</span></h1>
   <p class="tag"><b>49 fighters.</b> Four skills, a secret combo and a super each. Free in your browser.</p>
   <div class="cta">
-   <a class="btn xl" href="play.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play now</a>
+   <a class="btn xl" href="v2/"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play V2</a>
+   <a class="btn ghost" href="play.html">Play the original</a>
    <a class="btn ghost apk" href="https://github.com/socrateskratos3-dotcom/christmas-clash/releases/download/android-latest/ChristmasClash.apk" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.7-.4l-1.86 3.22a11.4 11.4 0 0 0-9.76 0L5.26 5.9a.4.4 0 1 0-.7.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Android APK</a>
-   <a class="btn ghost" href="play.html?cards=1">Card Battle</a>
    <a class="btn ghost" href="#trailer">Watch trailer</a>
   </div>
  </div>
@@ -216,6 +217,14 @@ h1 .b{color:#ffd0e0;text-shadow:0 0 6px #fff,0 0 24px var(--red),0 0 60px rgba(2
 <div class="ticker" aria-hidden="true"><div id="tk"></div></div>
 
 <main>
+<section id="v2" style="padding-top:0"><div class="wrap">
+ <div class="mode" style="--c:#ff2e63;padding:clamp(22px,4vw,44px);text-align:center;background:linear-gradient(135deg,rgba(255,46,99,.28),rgba(255,210,74,.12));border-color:rgba(255,46,99,.55)">
+  <span class="new">NEW</span><span class="kick">Christmas Clash V2</span>
+  <h2 style="margin:6px 0 10px">Sleigh <span class="r">or be slain</span></h2>
+  <p style="max-width:60ch;margin:0 auto 22px;color:var(--mute)">The 1v1 fighter, rebuilt. All 49 fighters have new names, plus air combos, parries, Secret Arts and MAX supers in 6 new 3D arenas. Sign in with your Christmas Clash account: your wins, mastery and Gauntlet records count on the same leaderboards.</p>
+  <a class="btn xl" href="v2/">Play V2</a>
+ </div>
+</div></section>
 <section id="cardbattle" style="padding-top:0"><div class="wrap">
  <div class="mode" style="--c:#ff7ad9;padding:clamp(22px,4vw,44px);text-align:center;background:linear-gradient(135deg,rgba(192,91,255,.22),rgba(255,122,217,.12));border-color:rgba(255,122,217,.45)">
   <span class="new">NEW</span><span class="kick">Card Battle</span>
