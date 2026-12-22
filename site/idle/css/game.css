@@ -323,3 +323,9 @@ table.odds td:last-child,table.odds th:last-child{text-align:right}
 .slot .iart{width:52px;height:52px}
 .icard .iname{font:800 12px var(--font-h);letter-spacing:.3px;line-height:1.1}
 .stars{color:#ffd34d;letter-spacing:1px;font-size:11px}
+
+/* Cloud save */
+#cloud.synced .ic{color:var(--gold)}
+.save-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.save-card{padding:10px;margin:0}
+@media(max-width:420px){.save-cards{grid-template-columns:1fr}}

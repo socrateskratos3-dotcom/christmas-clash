@@ -36,6 +36,7 @@
     up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
     skull: '<path d="M5 12a7 7 0 0 1 14 0v3l-2 1v3H7v-3l-2-1z"/><circle cx="9.5" cy="12" r="1.2"/><circle cx="14.5" cy="12" r="1.2"/>',
     reset: '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
+    cloud: '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>'
   };
   // filled silhouettes for the battle scene

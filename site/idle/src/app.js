@@ -6,7 +6,8 @@ const P = Progress, R = P.RARITIES, KEY = 'cc-idle-rpg-v2' + (ACCT ? ':' + ACCT 
 const today = () => new Date().toISOString().slice(0, 10);
 const fresh = () => ({ party: [], stage: 1, wins: 0, coins: 300, ts: Date.now(), battles: 0, levels: {}, promo: {}, items: [], nextItem: 1, pity: 0, speed: 1, sound: false,
   quests: { day: today(), wins: 0, pulls: 0, levels: 0, claimed: [] }, pvp: { rating: 1000, wins: 0, losses: 0, opps: [], seed: 1, uid: '', name: 'Player' } });
-let save = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {});
+const BOOT_RAW = localStorage.getItem(KEY);
+let save = Object.assign(fresh(), JSON.parse(BOOT_RAW || 'null') || {});
 if (!save.pvp.uid) save.pvp.uid = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
 if (!save.pvp.name) save.pvp.name = 'Player';
 if (save.quests.day !== today()) save.quests = { day: today(), wins: 0, pulls: 0, levels: 0, claimed: [] };
@@ -34,8 +35,8 @@ P.roleOf = (id) => (F(id) || {}).role;
     if (it.owner && F(it.owner) && !EQ.canEquip(it, o.slot, F(it.owner).role)) it.owner = null;
   });
 })();
-let syncHook = null;
-const store = () => { save.ts = Date.now(); localStorage.setItem(KEY, JSON.stringify(save)); if (syncHook) syncHook(); };
+let syncHook = null, bootGate = null, frozen = false; // frozen: the stored save was replaced or erased, a reload is coming
+const store = () => { if (frozen) return; save.ts = Date.now(); localStorage.setItem(KEY, JSON.stringify(save)); if (syncHook) syncHook(); };
 const rnd = Math.random;
 const artUrl = (id) => `assets/fighters/${String(id).padStart(2, '0')}.webp`;
 const dname = (f) => (f.name === 'ARCHANGEL' ? 'Archangel' : f.name.replace('FIGHTER ', 'Hero '));
@@ -330,10 +331,19 @@ let auth = JSON.parse(localStorage.getItem('cc-idle-auth') || 'null');
 async function authCall(path, body) { const r = await fetch(CFG.url + '/auth/v1/' + path, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json(); }
 function setAuth(j, user) { auth = { user, access: j.access_token, refresh: j.refresh_token }; localStorage.setItem('cc-idle-auth', JSON.stringify(auth)); }
 function clearAuth() { auth = null; localStorage.removeItem('cc-idle-auth'); }
-async function rpc(fn, args, retried) {
-  const r = await fetch(`${CFG.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (auth ? auth.access : CFG.key) }, body: JSON.stringify(args || {}) });
-  if (r.status === 401 && auth && !retried) { const j = await authCall('token?grant_type=refresh_token', { refresh_token: auth.refresh });
-    if (j.access_token) { setAuth(j, auth.user); return rpc(fn, args, true); } clearAuth(); renderArena(); }
+let refreshing = null;
+// Refresh tokens work once, so parallel calls share one refresh and a token already renewed by another tab is reused.
+function refreshAuth(used) {
+  const saved = JSON.parse(localStorage.getItem('cc-idle-auth') || 'null');
+  if (saved && auth && saved.user === auth.user && saved.access !== used) { auth = saved; return Promise.resolve(true); }
+  if (auth.access !== used) return Promise.resolve(true);
+  if (!refreshing) refreshing = authCall('token?grant_type=refresh_token', { refresh_token: auth.refresh }).then((j) => { if (j.access_token) setAuth(j, auth.user); return !!j.access_token; }).finally(() => { refreshing = null; });
+  return refreshing;
+}
+async function rpc(fn, args, retried, opt) {
+  const used = auth && auth.access, body = JSON.stringify(args || {});
+  const r = await fetch(`${CFG.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (used || CFG.key) }, body, keepalive: !!(opt && opt.keepalive) && body.length < 20000 }); // browsers cap keepalive bodies at 64 KB
+  if (r.status === 401 && auth && !retried) { if (await refreshAuth(used)) return rpc(fn, args, true, opt); clearAuth(); renderArena(); }
   if (!r.ok) throw new Error('http ' + r.status); return r.json();
 }
 async function signIn(create) {
@@ -423,7 +433,7 @@ async function challenge(uid) {
 function renderArena() {
   const acct = !online() ? '<span class="muted sm">Online arena is not set up yet. Practice teams work offline.</span>' : auth
     ? `Signed in as <b>${esc(auth.user)}</b> <button class="btn sm ghost" data-act="out">Sign out</button> <span class="muted sm">${save.party.length === 5 ? esc(syncState || 'Your squad build is saved online automatically') : 'Fill your squad of 5 to appear on the leaderboard'}</span>`
-    : `<input id="un" placeholder="username" maxlength="16" aria-label="Username"> <input id="pw" type="password" placeholder="password" aria-label="Password"> <button class="btn sm" data-act="si">Sign in</button> <button class="btn sm go" data-act="su">Create account</button><div class="muted sm" style="margin-top:6px">Sign in to fight other players' saved builds and join the leaderboard.</div>`;
+    : `<input id="un" placeholder="username" maxlength="16" aria-label="Username"> <input id="pw" type="password" placeholder="password" aria-label="Password"> <button class="btn sm" data-act="si">Sign in</button> <button class="btn sm go" data-act="su">Create account</button><div class="muted sm" style="margin-top:6px">Sign in to play the same progress on every device, fight other players' saved builds and join the leaderboard.</div>`;
   const tab = view.at || 'fight';
   const head = `<div class="panel"><div class="panel-h">${ic('arena')}Arena · ${save.pvp.rating} · ${save.pvp.wins}W/${save.pvp.losses}L</div><div style="margin-bottom:8px">${acct}</div>
     <div class="tabs"><button class="tab ${tab === 'fight' ? 'on' : ''}" data-at="fight">Opponents</button>${online() ? `<button class="tab ${tab === 'ranks' ? 'on' : ''}" data-at="ranks">Leaderboard</button>` : ''}</div></div>`;
@@ -461,7 +471,7 @@ function show(name) {
 }
 function stepHero(dir) { const l = heroList(), cur = view.hero || save.party[0] || 1, i = Math.max(0, l.findIndex((f) => f.id === cur)); view.hero = l[(i + dir + l.length) % l.length].id; renderHeroes(); }
 const ACT = {
-  go: toggleRun, claim: claimIdle, out: () => { store(); clearAuth(); location.reload(); }, board: loadBoard, si: () => signIn(false), su: () => signIn(true),
+  go: toggleRun, claim: claimIdle, board: loadBoard, si: () => signIn(false), su: () => signIn(true),
   refresh: () => refreshOpps(false),
 };
 document.addEventListener('click', (e) => {
@@ -482,7 +492,6 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('change', (e) => { const s = e.target; if (s.dataset && s.dataset.eq) equip(+s.dataset.eq, s.dataset.slot, s.value); });
 $('snd').onclick = () => { save.sound = !save.sound; store(); renderTop(); sfx([660, 880]); };
-$('reset').onclick = () => openModal({ title: 'Erase save?', body: '<p>This deletes your squad, gear, coins and progress on this device. It cannot be undone.</p>', actions: [{ label: 'Cancel' }, { label: 'Erase everything', cls: 'no', fn: () => { localStorage.removeItem(KEY); location.reload(); } }] });
 window.addEventListener('beforeunload', () => store());
 setInterval(() => { const a = $('idle-amt'); if (!a) return; const st = idleStored(); a.textContent = fmt(st); $('idle-bar').style.width = Math.min(100, st / (idleRate() * OFFLINE_CAP) * 100) + '%'; $('idle-btn').disabled = st < 1; }, 1000);
 if (!save.pvp.opps.length) save.pvp.opps = P.ghostOpponents(save.pvp.rating, rnd, FIGHTERS.length, 5);
@@ -497,7 +506,7 @@ if (offline) openModal({ title: 'Welcome back', body: `<p class="muted">Away for
   const sn = $('tsnow'); for (let i = 0; i < 30; i++) { const e = document.createElement('i'); e.className = 'flake'; e.style.cssText = `left:${(i * 3.4) % 100}%;--s:${3 + (i % 4) * 2}px;animation-duration:${5 + (i % 6)}s;animation-delay:${-(i % 8)}s`; sn.appendChild(e); }
   // Only the title art and fonts gate the Enter button; the rest of the roster loads in the background.
   const urls = ids.map(artUrl); let done = 0; const bar = $('loadbar').firstElementChild, btn = $('enter');
-  let isReady = false; const ready = () => { if (isReady) return; isReady = true; bar.style.animation = 'none'; bar.style.width = '100%'; btn.disabled = false; $('loadtxt').textContent = 'Ready'; btn.focus(); FIGHTERS.forEach((f) => { new Image().src = artUrl(f.id); }); };
+  let isReady = false; const ready = () => { if (bootGate) { $('loadtxt').textContent = 'Checking your cloud save'; bootGate.then(() => { bootGate = null; if (!frozen) ready(); }); return; } if (isReady) return; isReady = true; bar.style.animation = 'none'; bar.style.width = '100%'; btn.disabled = false; $('loadtxt').textContent = 'Ready'; btn.focus(); FIGHTERS.forEach((f) => { new Image().src = artUrl(f.id); }); };
   const tick = () => { done++; bar.style.width = Math.round(done / (urls.length + 1) * 100) + '%'; if (done >= urls.length + 1) ready(); };
   urls.forEach((u) => { const im = new Image(); im.onload = im.onerror = tick; im.src = u; });
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(tick, tick);
