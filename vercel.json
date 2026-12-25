@@ -16,6 +16,15 @@
       ]
     },
     {
+      "source": "/cards2/a/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
       "source": "/v2/a/(.*)",
       "headers": [
         {
